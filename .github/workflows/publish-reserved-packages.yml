@@ -1,0 +1,74 @@
+name: Publish Reserved Packages
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: 'What to publish'
+        required: true
+        default: all
+        type: choice
+        options:
+          - all
+          - pypi
+          - npm
+
+permissions:
+  contents: read
+
+jobs:
+  publish-pypi:
+    if: inputs.target == 'all' || inputs.target == 'pypi'
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        package: [aimovie, aifilm]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install build tools
+        run: pip install build twine
+
+      - name: Publish ${{ matrix.package }} to PyPI
+        working-directory: packages/pypi/${{ matrix.package }}
+        env:
+          TWINE_USERNAME: __token__
+          TWINE_PASSWORD: ${{ secrets.PYPI_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${TWINE_PASSWORD:-}" ]; then
+            echo "PYPI_TOKEN secret is required"
+            exit 1
+          fi
+          python -m build
+          python -m twine upload dist/* --non-interactive
+
+  publish-npm:
+    if: inputs.target == 'all' || inputs.target == 'npm'
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        package: [aimovie, aifilm]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          registry-url: https://registry.npmjs.org
+
+      - name: Publish ${{ matrix.package }} to npm
+        working-directory: packages/npm/${{ matrix.package }}
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${NODE_AUTH_TOKEN:-}" ]; then
+            echo "NPM_TOKEN secret is required"
+            exit 1
+          fi
+          npm publish --access public

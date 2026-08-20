@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aimovie"
+version = "0.0.1"
+description = "Reserved namespace for PraisonAI. Not yet implemented."
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "MIT" }
+authors = [{ name = "Mervin Praison", email = "mervin@praison.ai" }]
+classifiers = [
+  "Development Status :: 1 - Planning",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+]
+
+[project.urls]
+Homepage = "https://github.com/MervinPraison/praisonai-film"
+Repository = "https://github.com/MervinPraison/praisonai-film"
+
+[tool.setuptools.packages.find]
+where = ["src"]
