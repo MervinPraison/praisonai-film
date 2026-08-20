@@ -22,7 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        package: [aimovie, aifilm]
+        package: [aimovie, aifilm, aiagent, aiagents]
     steps:
       - uses: actions/checkout@v4
 
@@ -52,7 +52,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        package: [aimovie, aifilm]
+        package: [aimovie, aifilm, aiagent, aiagents]
     steps:
       - uses: actions/checkout@v4
 

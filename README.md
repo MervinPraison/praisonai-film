@@ -8,16 +8,16 @@ Placeholder releases hold these namespaces:
 
 | Name | PyPI | npm |
 |------|------|-----|
-| `aimovie` | https://pypi.org/project/aimovie/ | pending |
-| `aifilm` | https://pypi.org/project/aifilm/ | pending |
+| `aimovie` | https://pypi.org/project/aimovie/ | https://www.npmjs.com/package/aimovie |
+| `aifilm` | https://pypi.org/project/aifilm/ | https://www.npmjs.com/package/aifilm |
+| `aiagent` | https://pypi.org/project/aiagent/ | https://www.npmjs.com/package/aiagent |
+| `aiagents` | https://pypi.org/project/aiagents/ | https://www.npmjs.com/package/aiagents |
 
 Source layout:
 
 ```
-packages/pypi/aimovie/
-packages/pypi/aifilm/
-packages/npm/aimovie/
-packages/npm/aifilm/
+packages/pypi/{aimovie,aifilm,aiagent,aiagents}/
+packages/npm/{aimovie,aifilm,aiagent,aiagents}/
 ```
 
 ## Publish reserved names
