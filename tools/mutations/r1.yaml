@@ -1,0 +1,126 @@
+# Mutations for docs/gaps.md R1 (pfix, 22 Nov 2026): checks that preqa's unproven_rules listed with no mutation. Each
+# switches the check off (it reports nothing) and runs the gate fixture seeded with exactly its mistake
+# (tests/test_gate.py SEEDS), which must then fail. The rules still without one are listed in docs/gaps.md "P3".
+- name: R1a lint reports nothing
+  gaps: R1
+  k: tests/test_gate.py::G0-unknown-key
+  edits:
+  - file: src/checks/lint.py
+    old: '    return ctx.problems("lint")'
+    new: '    return []'
+- name: R1b shot_geometry reports nothing
+  gaps: R1
+  k: tests/test_gate.py::G2-face-hidden
+  edits:
+  - file: src/checks/shot_geometry.py
+    old: '    out = list(ctx.problems("shot"))'
+    new: '    return []'
+- name: R1c brow_mood reports nothing
+  gaps: R1
+  k: tests/test_gate.py::G3-frowning-mood
+  edits:
+  - file: src/checks/brow_mood.py
+    old: |2-
+          out, seen = [], set()
+          for t in moments(ctx):
+    new: |2-
+          return []
+          for t in moments(ctx):
+- name: R1d bubble_tail reports nothing
+  gaps: R1
+  k: tests/test_gate.py::G3-tail-less-bubble
+  edits:
+  - file: src/checks/bubble_tail.py
+    old: '    pg = ctx.full_page()                   # full size'
+    new: '    return []  # pg = ctx.full_page()      # full size'
+- name: R1e night_room_light reports nothing
+  gaps: R1
+  k: tests/test_gate.py::G3-day-lit-night-room
+  edits:
+  - file: src/checks/night_room_light.py
+    old: |2-
+      def run(ctx):
+          pg = ctx.page()
+    new: |2-
+      def run(ctx):
+          return []
+# The picture rules preqa's unproven_rules listed with no mutation (eng, 22 Nov 2026): each switched off (its reason never
+# written) must fail its made case in tests/test_rule_cases.py.
+- name: R1f head_cut writes no reason
+  gaps: R1
+  k: tests/test_rule_cases.py::head_cut
+  edits:
+  - file: src/rules/head_cut.js
+    old: "why.push(`cuts ${hc}'s head off`);"
+    new: "void (`cuts ${hc}'s head off`);"
+- name: R1g loses_subject writes no reason
+  gaps: R1
+  k: tests/test_rule_cases.py::loses_subject
+  edits:
+  - file: src/rules/loses_subject.js
+    old: "why.push('loses the subject out of frame');"
+    new: "void ('loses the subject out of frame');"
+- name: R1h near_prop writes no reason
+  gaps: R1
+  k: tests/test_rule_cases.py::near_prop
+  edits:
+  - file: src/rules/near_prop.js
+    old: 'why.push(`a near prop covers ${Math.round(fg * 100)}% of the frame`);'
+    new: 'void (`a near prop covers ${Math.round(fg * 100)}% of the frame`);'
+- name: R1i small_hand writes no reason
+  gaps: R1
+  k: tests/test_rule_cases.py::small_hand
+  edits:
+  - file: src/rules/small_hand.js
+    old: "why.push(`${s.who}'s hand is drawn too small to read`);"
+    new: "void (`${s.who}'s hand is drawn too small to read`);"
+- name: R1j too_far_out writes no reason
+  gaps: R1
+  k: tests/test_rule_cases.py::too_far_out
+  edits:
+  - file: src/rules/too_far_out.js
+    old: 'why.push(`too far out (set ${Math.round(fl.set * 100)}% of the width, subject ${Math.round(fl.subj * 100)}% of the height)`);'
+    new: 'void (`too far out (set ${Math.round(fl.set * 100)}% of the width, subject ${Math.round(fl.subj * 100)}% of the height)`);'
+- name: R1k view_blocked writes no reason
+  gaps: R1
+  k: tests/test_rule_cases.py::view_blocked
+  edits:
+  - file: src/rules/view_blocked.js
+    old: "why.push(`view blocked by ${b.join(', ')}`);"
+    new: "void (`view blocked by ${b.join(', ')}`);"
+# The gate checks preqa's unproven_rules listed (eng): each reports nothing, its seeded fixture (tests/test_gate.py SEEDS) must fail.
+- name: R1l actors_overlap reports nothing
+  gaps: R1
+  k: tests/test_gate.py::G1-two-on-one-spot
+  edits:
+  - file: src/checks/actors_overlap.py
+    old: '    return [m for m in ctx.problems("sim") if " overlap (" in m]'
+    new: '    return []'
+- name: R1m inside_prop reports nothing
+  gaps: R1
+  k: tests/test_gate.py::G1-walker-through-a-prop
+  edits:
+  - file: src/checks/inside_prop.py
+    old: '    return [m for m in ctx.problems("sim") if PAT.search(m)]'
+    new: '    return []'
+- name: R1n route_and_timing reports nothing
+  gaps: R1
+  k: tests/test_gate.py::G1-step-after-leaving
+  edits:
+  - file: src/checks/route_and_timing.py
+    old: '    return [m for m in ctx.problems("sim") if m not in other]'
+    new: '    return []'
+- name: R1o face_hidden reports nothing
+  gaps: R1
+  k: tests/test_gate.py::G2-face-hidden-in-a-shot
+  edits:
+  - file: src/checks/face_hidden.py
+    old: "        return [f\"{m['hidden']:.0%} of {m['id']}'s face hidden\"]"
+    new: '        return []'
+- name: R1p zebra_on_green reports nothing
+  gaps: R1
+  k: tests/test_gate.py::G1-on-the-road
+  edits:
+  - file: src/checks/zebra_on_green.py
+    old: '    return [f"{who} {what} from {a} to {b} s" if b > a else f"{who} {what} at {a} s" for who, _, a, b, what in spans][:8]'
+    new: '    return []'

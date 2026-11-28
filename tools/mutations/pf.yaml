@@ -1,0 +1,60 @@
+# Mutations for docs/gaps.md rows P1-P4 (pfix, 22 Nov 2026): orphan remote jobs, preflight speed, the light cap.
+- name: P1a a runner told to stop does not kill its remote job first
+  gaps: P1
+  k: tests/test_run_guard.py::remote_job_before_its_parent
+  edits:
+  - file: tools/run.py
+    old: |2-
+                  stop["remote_killed"] = "killing"
+                  stop["remote_killed"] = kill_remote(cfg, rec)
+    new: |2-
+                  pass
+- name: P1b runs.py lists no remote job whose runner is gone
+  gaps: P1
+  k: tests/test_run_guard.py::runner_is_gone
+  edits:
+  - file: tools/runs.py
+    old: '            if not n or n in live or "tools/runs.py" in r["args"]:'
+    new: '            if True or not n or n in live or "tools/runs.py" in r["args"]:'
+- name: P2a a queued higher-priority run does not go first
+  gaps: P2
+  k: tests/test_run_guard.py::higher_priority_run_starts_first
+  edits:
+  - file: tools/run.py
+    old: '                first = ahead(a)'
+    new: '                first = None'
+- name: P2b --prefer is ignored
+  gaps: P2
+  k: tests/test_run_guard.py::prefer_takes_the_warm_host
+  edits:
+  - file: tools/run.py
+    old: '                            cands.append((h == prefer, free(c), h))'
+    new: '                            cands.append((False, free(c), h))'
+- name: P2c preflight runs a step whose inputs did not change
+  gaps: P2
+  k: tests/test_flow_pkg.py::inputs_did_not_change
+  edits:
+  - file: praisonai_motion/preflight/core.py
+    old: '                hit = cache.get(task.id, key) if key and resume else None'
+    new: '                hit = None'
+- name: P2d the guarded executor sends no priority
+  gaps: P2
+  k: tests/test_flow_pkg.py::priority_and_the_warm_host
+  edits:
+  - file: praisonai_motion/flow/core.py
+    old: '            a += ["--priority", str(pr)]'
+    new: '            pass'
+- name: P2e local runs start with the worktree's cold film cache
+  gaps: P2
+  k: tests/test_run_guard.py::local_run_shares
+  edits:
+  - file: tools/run.py
+    old: '        env["FILM_CACHE_DIR"] = os.path.expanduser(str(cfg["cache_dir"]))'
+    new: '        pass'
+- name: P4a a light run is judged against the heavy cap
+  gaps: P4
+  k: tests/test_run_guard.py::light_run_is_admitted_up_to_the_light_cap
+  edits:
+  - file: tools/run.py
+    old: '        cap = float(cfg.get("max_load_light", cap))'
+    new: '        cap = float(cfg["max_load"])'

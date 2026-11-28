@@ -1,0 +1,12 @@
+# The predictors of bin/film preqa (tools/preqa/_core.py), cheap first. One row each: name (tools/preqa/NAME.py with
+# run(pc) -> [issue dict]), scope (static: once, before any film; film: once per film, films in parallel worker
+# processes; global: once, after every film, with their data), doc. Add one = drop a file + a line here.
+- {name: inline_rules, scope: static, doc: "camera rules still inline in src/edit.js (why.push branches), not plugins (M5)"}
+- {name: unproven_rules, scope: static, doc: "a rule in src/rules or check in src/checks with no mutation whose test can fail without it"}
+- {name: gate_tiers, scope: film, doc: "every gate tier G0-G3 (src/checks/_tiers.yaml) run in full, never stopping at the first tier"}
+- {name: rule_verdicts, scope: film, doc: "every rule plugin (src/rules) measured per shot of every automatic edit, as tests/test_rules_g.py does"}
+- {name: label_verdicts, scope: film, doc: "every rule and frame check at the reviewer's labelled times (tests/labels/<film>.yaml)"}
+- {name: determinism, scope: film, doc: "the same frame-time twice, a second page load, and the unused cameras turned down: any difference"}
+- {name: stale_xfail, scope: global, doc: "a tests/known id whose test now passes (from rule_verdicts; --run-known runs the rest)"}
+- {name: rule_agreement, scope: global, doc: "per rule: labelled faults caught, ok frames flagged; fault classes no rule catches"}
+- {name: judge, scope: film, doc: "screen-space judge on id-pass stills (bin/film_judge.py, tier judge): face hidden, edge cut, drawn through, subject small; and at the labelled times"}

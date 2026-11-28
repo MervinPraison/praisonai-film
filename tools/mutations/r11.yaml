@@ -1,0 +1,8 @@
+# Mutations for lane r11 (docs/gaps.md "Round 11 score", R11a).
+- name: R11a a least-bad shot may settle for too far out on a tie
+  gaps: R11a
+  k: test_auto_edit_obeys_its_rules and tea
+  edits:
+  - file: library/edit/weights.yaml
+    old: "  - {match: 'too far out|blocked|hidden behind|head off', weight: 7}"
+    new: "  - {match: 'too far out|blocked|hidden behind|head off', weight: 6}"

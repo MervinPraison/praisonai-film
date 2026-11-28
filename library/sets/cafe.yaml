@@ -1,0 +1,28 @@
+doc: "A cafe: a serving counter with mugs and a kettle, small tables with chairs, a bookcase, plants and a lamp"
+ground: {type: floor, kind: tile, color: '#efe3cf', tile: 10}
+bounds: [0, 0, 134, 120]
+base: 3
+props:
+  - {id: room, type: room, at: [60, 60], h: 0, width: 110, depth: 110, door: front, door_at: 25, window: left, window_w: 40, color: '#f6dfc9'}
+  - {id: counter, type: counter, at: [22, 50], h: 0, length: 50, sink: false, color: '#c96a4f'}
+  - {id: kettle, type: kettle, atop: counter, at: [22, 70]}
+  - {id: mug1, type: mug, atop: counter, at: [24, 36]}
+  - {id: mug2, type: mug, atop: counter, at: [24, 41], color: mint}
+  - {id: mug3, type: mug, atop: counter, at: [21, 46], color: mustard}
+  - {id: shelf, type: shelf, at: [14, 96], h: 0, width: 22}
+  - {id: table1, type: table, at: [72, 32], h: 0, length: 14, depth: 14}
+  - {id: t1a, type: chair, at: [72, 20], h: 90, cushion: mint}
+  - {id: t1b, type: chair, at: [72, 44], h: -90, cushion: mint}
+  - {id: cup1, type: mug, atop: table1, at: [71, 31], color: cobalt}
+  - {id: table2, type: table, at: [72, 84], h: 0, length: 14, depth: 14}
+  - {id: t2a, type: chair, at: [72, 72], h: 90}
+  - {id: t2b, type: chair, at: [72, 96], h: -90}
+  - {id: plant1, type: plant, at: [104, 12]}
+  - {id: plant2, type: plant, at: [104, 108], height: 16}
+  - {id: lamp, type: lamp, at: [44, 108]}
+marks:
+  A: {at: t1a.front, sit: t1a.seat, note: "table 1, first seat"}
+  B: {at: t1b.front, sit: t1b.seat, note: "table 1, second seat"}
+  C: {at: t2a.front, sit: t2a.seat, note: "table 2, first seat"}
+  D: {at: t2b.front, sit: t2b.seat, note: "table 2, second seat"}
+  E: {at: counter.front, note: "at the counter"}

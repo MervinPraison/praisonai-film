@@ -1,0 +1,58 @@
+# Mutations for docs/gaps.md rows OP* (lane ops, 22 Nov 2026): preflight's cold critical path, the merge flow.
+# Entry: name (its id first), gaps, k (pytest -k, or tests/<file>.py::k), edits: [{file, old, new}] (tools/mutate.py).
+- name: OP1a a step with affinity on itself forgets its last host
+  gaps: OP1
+  k: tests/test_flow_pkg.py::last_host_and_starts_the_slowest
+  edits:
+  - file: praisonai_motion/preflight/core.py
+    old: '                ex.hosts.setdefault(tid, h)'
+    new: '                pass'
+- name: OP1b per-film steps start in file order, not the slowest film first
+  gaps: OP1
+  k: tests/test_flow_pkg.py::last_host_and_starts_the_slowest
+  edits:
+  - file: praisonai_motion/preflight/core.py
+    old: '        return sorted(items, key=lambda it: -work(it))    # stable: equal ones keep their order'
+    new: '        return list(items)'
+- name: OP1c a --no-resume pass stores nothing for the next pass
+  gaps: OP1
+  k: tests/test_flow_pkg.py::inputs_did_not_change
+  edits:
+  - file: praisonai_motion/preflight/core.py
+    old: '                    if (cache and s.run and s.inputs is not None) else None'
+    new: '                    if (cache and resume and s.run and s.inputs is not None) else None'
+- name: OP2a a conflict in a code file is resolved by keeping both sides
+  gaps: OP2
+  k: tests/test_merge_flow.py::conflicting_branch_is_aborted
+  edits:
+  - file: tools/merge_step.py
+    old: '        other = [f for f in conf if not any(fnmatch.fnmatch(f, g) for g in UNION)]'
+    new: '        other = []'
+- name: OP2b the merge flow pushes main though a branch failed
+  gaps: OP2
+  k: tests/test_merge_flow.py::failing_check_stops
+  edits:
+  - file: tools/flows/merge.yaml
+    old: '    needs: [stage1]'
+    new: '    after: [stage1]'
+- name: OP2c a union holding a mutation id twice is kept
+  gaps: OP2
+  k: tests/test_merge_flow.py::id_twice_is_refused
+  edits:
+  - file: tools/merge_step.py
+    old: '        if bad:'
+    new: '        if False:'
+- name: OP2d chain is ignored (the next branch merges before the last one's checks)
+  gaps: OP2
+  k: tests/test_merge_flow.py::failing_check_stops
+  edits:
+  - file: praisonai_motion/flow/core.py
+    old: '                    t.needs.append(prev[i - 1].id)'
+    new: '                    pass'
+- name: OP2e the union refuses duplicates both sides already had
+  gaps: OP2
+  k: tests/test_merge_flow.py::test_a_gaps_table_that_already_repeats_a_row_name_is_not_refused
+  edits:
+  - file: tools/merge_step.py
+    old: '        bad = [b for b in check(merged) if b not in had]'
+    new: '        bad = check(merged)'

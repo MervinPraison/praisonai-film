@@ -1,0 +1,15 @@
+# The gate's clean fixture (tests/test_gate.py): two friends at the bus stop, a hand-written cut (no measured edit, so
+# G2 measures each shot directly). Each seeded mistake is this film with one thing changed.
+title: Gate
+set: street_corner
+cast:
+  ana: {from: ada, at: bench.front, facing: [40, 128], mood: happy}
+  ben: {from: leo, at: [40, 128], mood: happy}
+action:
+  - {who: ben, do: walk, to: ana}
+  - {who: ana, do: say, text: "Morning!", to: ben, mood: happy}
+  - {who: ben, do: say, text: "Shall we sit?", to: ana, after: prev}
+cameras:
+  wide: {preset: master}
+edits:
+  cut: [[0, wide]]

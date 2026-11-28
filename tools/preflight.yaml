@@ -1,0 +1,90 @@
+# bin/film preflight: every cheap check before a round's real work, one issue register (out/preflight/issues.yaml).
+# Runner: the generic praisonai_motion.preflight (no film code in it); the film steps are these entries + the hooks in
+# tools/preflight_hooks.py. Add a step = one entry here (a command with `run:` and an optional `parse:`, or a `hook:`).
+#   id      the step's name (the register's `step` column; tools/preqa/_lanes.yaml by_step gives its owner area)
+#   tier    cost: lower runs first; --fast stops after the first tier with an error
+#   per     films: once per film, films in parallel over every host (tools/run.py --host auto); omitted: once
+#   run     a shell command ({film} is the film's name), run through the executor below; or
+#   hook    tools/preflight_hooks.py function fn(ctx) -> [issue], run here
+#   parse   fn(outcome, ctx) -> [issue] for a command's output (default: a non-zero exit is one error)
+#   needs   steps that must pass first (per film for per-film steps: a film that fails compile skips its gate)
+#   after   steps that must END first, pass or fail (order only)
+#   host, cpus, timeout, wait   for tools/run.py (admission by cpus; wait = seconds queued for a free host)
+#   priority  queued runs of a higher priority start first (executor default 10: preflight's short checks go ahead of
+#             other lanes' long jobs, within the same caps; P2)
+#   affinity  [step]: run on the host the same film's step ran on (its film cache holds that film's measured cut),
+#             waiting up to prefer_wait seconds for it; affinity on the step itself: the host it ran on last pass
+#             (out/preflight/last.json, which also starts the film that was slowest last pass first)
+#   inputs / inputs_from   the files the step reads: when none changed since the last pass, the step is not run again
+#             and its issues are taken from then (out/preflight/cache.json; --no-resume runs every step)
+items:
+  films: {glob: films/*.yaml}
+executor: {kind: runpy, run_py: tools/run.py, wait: 900, prefix: pf, priority: 10, prefer_wait: 45}
+hooks: tools/preflight_hooks.py
+areas: area_of
+register: out/preflight/issues.yaml
+steps:
+  - {id: host_health, tier: 0, hook: host_health, min_free_gb: 8, doc: "ssh, venv, disk, load per host; our stale runs and orphans"}
+  - {id: mutations, tier: 0, hook: mutations, doc: "tools/mutate.py --check; a mutation id used twice"}
+  - {id: known_ids, tier: 0, hook: known_ids, doc: "tests/known ids whose test no longer exists"}
+  # verified: all pixel tests passed on the Mac with the drawing code of 71d60a3 (clean-room src/engine.js + 9x16 bubble tail + robot ear depth sort + cinematic director style:
+  # byte-identical default 16x9 fast path verified on reference.json, reference_cams.json, chars_reference.json, life-unchanged, worlds-old-films)
+  - {id: pixel_refs, tier: 0, hook: ref_freshness, verified: {tests/reference.json: 71d60a3, tests/reference_cams.json: 71d60a3, tests/chars_reference.json: 71d60a3}, doc: "pixel references older than a drawing-code commit"}
+  - id: compile
+    tier: 1
+    per: films
+    run: python3 bin/film check films/{film}.yaml
+    parse: parse_check
+    affinity: [compile]      # the host it ran on last pass (out/preflight/last.json): its film cache is warm there
+    prefer_wait: 30          # (demo-life's measured cut: 244 s cold on another host, 4 s warm; ops 22 Nov; WD15: capped so cold runs spread)
+    inputs: ["films/{film}.yaml"]
+    inputs_from: {yaml: src/load.yaml, key: engine}     # the engine: every src/, library/, bin/ file a film depends on
+    host: auto
+    cpus: 1
+    timeout: 900
+  - id: gate
+    tier: 2
+    per: films
+    needs: [compile]
+    run: python3 bin/film gate films/{film}.yaml --json
+    parse: parse_gate
+    affinity: [compile]      # compile's host holds this film's measured cut in its cache: the gate reads it there
+    inputs: ["films/{film}.yaml"]
+    inputs_from: {yaml: src/load.yaml, key: engine}
+    ok_rc: [0, 1]            # a gate that stops is issues, not a broken step: preqa still runs
+    host: auto
+    cpus: 1
+    timeout: 1200
+  - id: least_bad
+    tier: 2
+    per: films
+    needs: [compile]
+    run: python3 tools/preqa/_least_bad.py {film}
+    parse: parse_least_bad
+    affinity: [compile]
+    inputs: ["films/{film}.yaml", "tools/preqa/**/*.py", "tools/preqa/*.yaml"]
+    inputs_from: {yaml: src/load.yaml, key: engine}
+    host: auto
+    cpus: 1
+    timeout: 900
+  - id: preqa
+    tier: 3
+    per: films
+    needs: [compile]
+    # the rule + predictor register of one film (gate_tiers left out: the gate step runs those tiers)
+    run: >-
+      mkdir -p out/preflight-w && python3 bin/film preqa --worker films/{film}.yaml --worker-out out/preflight-w/{film}.json
+      --only rule_verdicts,label_verdicts,determinism,judge && echo @@PREFLIGHT_JSON@@ && cat out/preflight-w/{film}.json && echo
+    parse: parse_preqa
+    affinity: [gate, compile]
+    inputs: ["films/{film}.yaml", "tools/preqa/**/*.py", "tools/preqa/*.yaml", "tests/labels/**/*"]
+    inputs_from: {yaml: src/load.yaml, key: engine}
+    host: auto
+    cpus: 2
+    timeout: 1800
+  - id: preqa_global
+    tier: 4
+    after: [preqa]
+    hook: preqa_global
+    predictors: [inline_rules, unproven_rules, stale_xfail, rule_agreement]
+    doc: "static + global preqa predictors (stale strict xfails among them) over the per-film results"

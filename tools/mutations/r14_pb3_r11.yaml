@@ -1,0 +1,15 @@
+# Round 14 mutations for P-B3 (tools/run.py PgidStripper) and R11 (bin/film_chromium.py screenshot retry).
+- name: PB3a runner stream pump drops buffered __ prefix on EOF instead of flushing
+  gaps: P-B3
+  k: tests/test_r14_pb3_r11.py::test_pb3_stream_pump_keeps_first_line_across_split_chunks_and_eof
+  edits:
+  - file: tools/run.py
+    old: '        rem, self._buf = self._buf, b""'
+    new: '        rem, self._buf = b"", b""'
+- name: R11b bin/film_chromium.screenshot stops retrying on transient wait
+  gaps: R11
+  k: tests/test_r14_pb3_r11.py::test_r11_screenshot_retries_on_transient_wait
+  edits:
+  - file: bin/film_chromium.py
+    old: '            if "Timeout" not in type(e).__name__ or k == tries - 1:'
+    new: '            if True:'

@@ -1,0 +1,46 @@
+# Mutations for docs/gaps.md rows PJ* (tools/mutate.py loads every tools/mutations/*.yaml as one list).
+# Entry: name (its id first: the runner picks by it), gaps (docs/gaps.md rows), k (pytest -k; a k that starts with
+# "tests/<file>.py::" runs that file instead of tests/test_film*.py), edits: [{file, old, new}] (each old found exactly
+# once; files under src/, bin/, tools/ or render/, never tools/mutate.py). Add yours to its area's file (or a new one).
+- name: PJ1 the judge sees a speaker turned away or covered
+  gaps: PJ1
+  k: tests/test_judge.py::turned_away or covered_by_another
+  edits:
+  - file: src/checks/judge_face_hidden.py
+    old: '            if s < BAR:'
+    new: '            if False:'
+- name: PJ1b see-through shapes are left out of the id pass
+  gaps: PJ1
+  k: tests/test_judge.py::counts_the_frame_it_shows
+  edits:
+  - file: bin/film_judge.py
+    old: '    el.style.visibility = ''hidden''; } }"""'
+    new: '    {} } }"""'
+- name: PJ2 the judge sees a head cut by the frame edge
+  gaps: PJ2
+  k: tests/test_judge.py::head_cut_by_the_frame_edge
+  edits:
+  - file: src/checks/judge_edge_cut.py
+    old: '            if HEAD_LO < s < HEAD_HI and aid not in seen:'
+    new: '            if False:'
+- name: PJ3 the judge sees two bodies drawn into each other
+  gaps: PJ3
+  k: tests/test_judge.py::drawn_into_each_other
+  edits:
+  - file: src/checks/judge_draw_through.py
+    old: '            if ov >= BODY * min(n, nb) and gap < SLIVER * h or ov >= COVER * min(n, nb):'
+    new: '            if False:'
+- name: PJ4 the judge sees a tiny subject or an empty frame
+  gaps: PJ4
+  k: tests/test_judge.py::tiny_subject
+  edits:
+  - file: src/checks/judge_subject_small.py
+    old: '        if r and (r[1] - r[0]) / (y1 - y0) < MIN_H:'
+    new: '        if False:'
+- name: PJ5 the automatic edit never consults the judge
+  gaps: PJ5
+  k: tests/test_judge.py::never_consults_it
+  edits:
+  - file: bin/film_gate.py
+    old: '        _FRAME["rows"] = [cs[n] for r in tiers(cs) if r["tier"] == "frame" for n in r["checks"]]'
+    new: '        _FRAME["rows"] = [cs[n] for r in tiers(cs) if r["tier"] in ("frame", "judge") for n in r["checks"]]'

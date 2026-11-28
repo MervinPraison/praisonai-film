@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mira's letter</title>
+</head><body>
+<script src="../../src/fonts.js"></script>
+<script src="../../src/engine.js"></script>
+<script src="../../src/util.js"></script>
+<script src="../../src/rig.js"></script>
+<script src="../../src/world.js"></script>
+<script src="../../src/camera.js"></script>
+<script src="../../src/film.js"></script>
+<script>
+/* MIRA'S LETTER (18 s): the front door opens; Mira walks out along the stepping stones to the mailbox, opens it,
+   takes out a letter, turns to the camera and waves with it.
+   Edits:   film = one moving camera (the first test film, frame for frame)
+            cut  = the same action covered from several angles and cut together
+   Cameras: main, wide, low, eye, top, reverse, ots (see CAMERAS below); `cam:<name>` renders one camera's coverage. */
+
+const BASE = 3, DUR = 18;
+const PATH = makePath([[73, 142], [110, 142], [156, 58], [159, 30]]);   // ends beside the mailbox door, not in its swing
+const FACE_BOX = Math.atan2(MAILBOX.post[1] - 30, MAILBOX.post[0] - 159);  // turned toward the box
+const TREE = [52, 46], BUSHES = [[80, 118, 7], [80, 172, 6.5], [128, 186, 8]];
+const WALK_T0 = 2.2, SPEED = 21, WALK_T1 = WALK_T0 + PATH.len / SPEED;     // 21 units/s: Mira is 31 units tall, ~1.2 m/s
+const BOARD_R = [-24, -10, 206, 206];
+
+function story(t, film){
+  const st = { door: ease(seg(t, .5, 1.7)), mdoor: 0, flag: 1, t };
+  const d = clamp((t - WALK_T0) * SPEED, 0, PATH.len), [x, y] = PATH.at(d);
+  let h = PATH.heading(d);
+  const walk = (t > WALK_T0 && t < WALK_T1) ? clamp(Math.min((t - WALK_T0)/.35, (WALK_T1 - t)/.35)) : 0;
+  const phase = d / 23 * 2*Math.PI;                                           // one stride = 23 units
+  const tTurn = WALK_T1, tReach = tTurn + .7, tOpen = tReach + .5, tIn = tOpen + .9, tTake = tIn + .5, tShow = tTake + .8, tFace = tShow + .6, tWave = tFace + .7;
+  if (t > tTurn) h = angLerp(h, FACE_BOX, ease(seg(t, tTurn, tTurn + .7)));   // face the mailbox
+  if (t > tFace) h = angLerp(h, film.camYaw('main', t) * Math.PI/180, ease(seg(t, tFace, tFace + .8)));   // face the main camera
+  st.mdoor = ease(seg(t, tOpen, tOpen + .7));
+  st.flag = 1 - ease(seg(t, tTake, tTake + .6));
+  const handle = [MAILBOX.x1 + 1.5, 40, MAILBOX.z1 - 1.5], inside = [MAILBOX.x1 - 1, 40, 34.5];
+  const target = lerp3(handle, inside, ease(seg(t, tOpen + .5, tIn)));
+  const reach = t < tReach ? 0 : ease(seg(t, tReach, tReach + .5));
+  st.hold = t > tTake;
+  st.mira = { x, y, h, phase, walk, reach: t > tTake ? 1 : reach, target, hold: ease(seg(t, tTake, tShow)), wave: ease(seg(t, tWave, tWave + .5)), t };
+  st.card = t < 2.4 ? 1 - seg(t, 1.9, 2.4) : 0;
+  return st;
+}
+
+function scene(st){
+  const clip = boardTop(...BOARD_R, BASE, 10), M = st.mira, show = id => !st.hide.has(id);
+  let s = board(...BOARD_R, BASE, 10, WORLD_COLORS.grass) + stones(PATH, BASE);
+  const mr = person(M, { ground: BASE }, letterSvg);
+  let sh = '';
+  if (show('house')) sh += castShadow(houseShadowPts(), BASE, clip);
+  if (show('tree')) sh += castShadow(treeShadowPts(TREE), BASE, clip);
+  if (show('mailbox')) sh += castShadow(mailboxShadowPts(), BASE, clip);
+  for (const b of BUSHES) sh += castShadow(bushShadowPts(b), BASE, clip);
+  if (st.t >= 1.25) sh += castShadow(mr.shadowPts, BASE, clip);
+  s += `<g opacity=".85">${sh}</g>`;
+  const parts = [...house(st), tree(TREE), mailbox(st), ...BUSHES.map(b => bush(b)),
+    st.t >= 1.25 ? { id: 'mira', box: mr.box, svg: st.t < 1.6 ? `<g opacity="${f(seg(st.t, 1.25, 1.6))}">${mr.svg}</g>` : mr.svg } : null];
+  return s + byDepth(parts.filter(p => p && show(p.id)));
+}
+
+const miraAt = t => { const [x, y] = PATH.at(clamp((t - WALK_T0) * SPEED, 0, PATH.len)); return [x, y, 18]; };
+
+const CAMERAS = {
+  main: [                                                    // the first test film's single moving camera
+    { t: 0,    yaw: 28, pitch: 30, c: [100, 110, 30], e: 118 },
+    { t: 2.2,  yaw: 36, pitch: 30, c: [92, 128, 28],  e: 92 },
+    { t: 5.0,  yaw: 52, pitch: 28, c: 'follow', e: 62 },
+    { t: 8.4,  yaw: 64, pitch: 26, c: 'follow', e: 50 },
+    { t: 11.6, yaw: 70, pitch: 26, c: [153, 36, 20], e: 40 },
+    { t: 15.4, yaw: 64, pitch: 26, c: [155, 35, 19], e: 40 },
+    { t: 18,   yaw: 30, pitch: 30, c: [100, 105, 30], e: 116 },
+  ],
+  wide:    [{ t: 0, yaw: 30, pitch: 32, c: [100, 105, 30], e: 120 }],                               // locked-off master
+  low:     [{ t: 0, yaw: 95, pitch: 9,  c: 'follow', e: 44, lift: 4 }, { t: 18, yaw: 115, pitch: 9, c: 'follow', e: 44, lift: 4 }],   // low angle
+  eye:     [{ t: 0, yaw: 80, pitch: 2,  c: 'follow', e: 48, lift: 4 }],                                      // eye level
+  top:     [{ t: 0, yaw: 45, pitch: 80, c: 'follow', e: 60 }],                                      // straight down
+  reverse: [{ t: 0, yaw: 215, pitch: 26, c: 'follow', e: 55 }],                                    // from behind the house
+  ots:     { keys: [{ t: 0, yaw: 330, pitch: 16, c: [153, 36, 32], e: 22 }] },                       // over her shoulder at the mailbox
+};
+const EDITS = {
+  film: [[0, 'main']],
+  cut:  [[0, 'wide'], [2.4, 'main'], [4.6, 'low'], [7.0, 'top'], [8.6, 'main'], [9.7, 'ots'], [12.9, 'main']],
+};
+
+mountFilm({ title: "Mira's letter", card: "MIRA'S LETTER", duration: DUR, size: [230, 216, 90], center: [91, 98],
+  story, scene, follow: miraAt, cameras: CAMERAS, edits: EDITS, light: { az: 105, world: true } });
+</script></body></html>

@@ -1,0 +1,12 @@
+kind: human
+doc: "Mira: the first character, in a pink t-shirt and blue jeans, hair in a bun"
+age: adult
+build: average
+skin: "#f6c9a4"
+hair: {style: bun, color: "#5a3a28"}
+top: {style: tshirt, color: blush}
+bottom: {style: trousers, color: "#465a92"}
+shoes: "#2a2420"
+variants:                       # from: mira/winter (bin/film merges a variant over Mira)
+  winter: {wear: [winter-coat], mood: happy}
+  sleepy: {mood: sad, hair: {style: long}, top: {style: hoodie, color: lilac}}

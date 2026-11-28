@@ -1,0 +1,17 @@
+# How a film page is put together (bin/film plugin_files, tools/build_cast_sheet.py). Data, so a new core file, plugin
+# folder or plugin type is one line here, not an edit in each tool (docs/gaps.md M1).
+# core: loaded first, in this order. Then every other src/*.js (sorted), then the plugin folders: plugin_dirs_first in
+# this order, then every other folder of src/ by itself (sorted), each folder's *.js recursively.
+core: [src/fonts.js, src/engine.js, src/util.js, src/rig.js, src/world.js, src/camera.js, src/film.js, src/registry.js, src/draw.js, src/style.js, src/canvas.js]
+plugin_dirs_first: [kinds, props, sets, actions, cameras, parts]
+# the cast sheet draws characters only: it does not load the scene rig
+sheet_skip: [src/rig.js]
+# plugin types (PM.define(type, ...)) and how bin/film list names them; must match src/registry.js TYPES (a test checks)
+types: {kind: kinds, prop: props, ground: grounds, action: actions, camera: cameras, part: parts, env: env presets,
+        backdrop: backdrops, size: sizes, camfx: camfx, life: life, look: looks, style: visual styles, rule: edit rules, cut: edit cut rules,
+        standard: staging standards}
+# the files a film's result depends on (docs/gaps.md M7), one list for every tool that asks: the gate's stamp
+# (bin/film_gate.py engine_hash), the shared cache's code key (bin/filmcache.py: the bin/ files among them, the code that
+# measures) and test impact (tools/impact.py: a change under any of their folders, or to a film, reselects the tests that
+# ran bin/film or bin/render as a command)
+engine: [src/**/*, styles/**/*, library/**/*, schema/**/*, bin/film, bin/*.py, bin/render]

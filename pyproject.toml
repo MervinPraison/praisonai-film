@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "praisonai-motion"
+version = "0.1.0"
+description = "Generic DAG runner (flow) and preflight issue register used by the film engine and auto-video"
+license = {file = "LICENSE"}
+requires-python = ">=3.9"
+dependencies = ["PyYAML>=6"]
+
+[project.scripts]
+pm-flow = "praisonai_motion.flow.__main__:main"
+pm-preflight = "praisonai_motion.preflight.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["praisonai_motion*"]

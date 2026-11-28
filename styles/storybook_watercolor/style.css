@@ -1,0 +1,34 @@
+/* storybook_watercolor: warm picture-book paper & sepia chrome */
+html, body {
+  background: #f6eedc;
+}
+#pm-over .pm-b {
+  background: #fffaf0;
+  border: 2.5px solid #4a3525;
+  border-radius: 28px;
+  box-shadow: 4px 5px 0 rgba(74, 53, 37, 0.28);
+  color: #3b281a;
+  font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+}
+#pm-over .pm-b b {
+  color: #9c5b34;
+}
+#pm-over .pm-tail path:first-child {
+  fill: #fffaf0;
+  stroke: #4a3525;
+  stroke-width: 2.5;
+}
+#pm-over .pm-tail path:last-child {
+  stroke: #fffaf0;
+}
+#pm-over #pm-cap {
+  background: rgba(59, 40, 26, 0.90);
+  color: #fff6e5;
+  font-family: Georgia, "Iowan Old Style", serif;
+}
+#card {
+  background: #fff6e5;
+  color: #3b281a;
+  border: 2.5px solid #4a3525;
+  box-shadow: 4px 5px 0 rgba(74, 53, 37, 0.30);
+}

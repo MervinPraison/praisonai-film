@@ -1,0 +1,22 @@
+# Mutations for lane stg (docs/gaps.md FK2, rs3: backs of heads and hidden faces caused by staging).
+- name: STGa a turn takes the short way round, by the back
+  gaps: FK2
+  k: tests/test_standards_stg.py::test_a_turn_goes_round_by_the_front_never_by_the_back
+  edits:
+  - file: src/standards/turn_front.js
+    old: '    const ws = worst(d), wl = worst(alt); if (!(wl > ws + me.GAIN)) return;'
+    new: '    const ws = worst(d), wl = worst(alt); if (true) return;'
+- name: STGb the listener looks straight at the speaker
+  gaps: FK2
+  k: tests/test_standards_stg.py::test_the_listener_looks_toward_the_front_while_spoken_to
+  edits:
+  - file: src/standards/listener_open.js
+    old: '    p.listen = { id: o, h, z: W.actors[o].H * .9, ease: Math.min(me.EASE, p.dur / 3), t0: W.start, step: b.step.i };'
+    new: '    p.listen = null;'
+- name: STGc an animal subject's back is not judged
+  gaps: FK2
+  k: tests/test_standards_stg.py::test_an_animal_subject_s_back_is_judged_like_a_person_s
+  edits:
+  - file: src/rules/back_of_head.js
+    old: "    const beast = id => PM.film.ANIMAL_FACE.includes(W.actors[id].ch.kind) && subject.includes(id) && still(id);"
+    new: "    const beast = id => false;"

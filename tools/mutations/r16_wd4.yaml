@@ -1,0 +1,22 @@
+# Mutations for WD4/WD7 (Round 16): non-exact pin auto-split across subject reversal + nextPin separation
+- name: WD4a a failing non-exact pin across a subject reversal never splits
+  gaps: WD4
+  k: tests/test_hand_adjust.py::test_a_pin_across_a_subject_reversal_splits_and_adjusts_each_half
+  edits:
+  - file: src/edit.js
+    old: "        if (faults.length && !s.pin.exact && PM.film.adjustOffsets && s.who && W.actors[s.who] && s.t1 - s.t0 >= 2 * o.min_shot - .1){"
+    new: "        if (false && faults.length && !s.pin.exact && PM.film.adjustOffsets && s.who && W.actors[s.who] && s.t1 - s.t0 >= 2 * o.min_shot - .1){"
+- name: WD4b split pin ignores subject turn angle and splits even without reversal
+  gaps: WD4
+  k: tests/test_hand_adjust.py::test_a_pin_across_a_subject_reversal_splits_and_adjusts_each_half
+  edits:
+  - file: src/edit.js
+    old: "          const tSplit = splits.find(t => turnAt(t) > 80);"
+    new: "          const tSplit = null;"
+- name: SSH1a remote sync never retries transient SSH MaxStartups resets
+  gaps: WD15
+  k: tests/test_run_guard.py::test_remote_sync_retries_transient_ssh_reset
+  edits:
+  - file: tools/run.py
+    old: "            if attempt < 2 and any(tok in err_txt for tok in _TRANSIENT):"
+    new: "            if False and attempt < 2 and any(tok in err_txt for tok in _TRANSIENT):"

@@ -1,0 +1,15 @@
+# Round 14 mutations for WD8 (judge_draw_through foreground prop across upper body) and WD9 (action_seen doer of named action).
+- name: WD8a judge_draw_through misses a solid prop drawn 100% in front of an actor's upper body
+  gaps: WD8
+  k: tests/test_r14_wd8_wd9.py::test_wd8_foreground_solid_prop_across_upper_body_is_judged
+  edits:
+  - file: src/checks/judge_draw_through.py
+    old: '            elif p_front >= FRONT_MIN:'
+    new: '            elif False and p_front >= FRONT_MIN:'
+- name: WD9a action_seen ignores the actor who actually performed a spoken action
+  gaps: WD9
+  k: tests/test_r14_wd8_wd9.py::test_wd9_action_seen_checks_the_actor_who_did_the_named_action
+  edits:
+  - file: src/rules/action_seen.js
+    old: '      if (doer) res.push({ s, who: doer.who, act, thing: null, said: true, ref: true });'
+    new: '      if (false && doer) res.push({ s, who: doer.who, act, thing: null, said: true, ref: true });'

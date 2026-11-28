@@ -1,0 +1,84 @@
+# Mutations for docs/gaps.md rows E* (tools/mutate.py loads every tools/mutations/*.yaml as one list).
+# Entry: name (its id first: the runner picks by it), gaps (docs/gaps.md rows), k (pytest -k; a k that starts with
+# "tests/<file>.py::" runs that file instead of tests/test_film*.py), edits: [{file, old, new}] (each old found exactly
+# once; files under src/, bin/, tools/ or render/, never tools/mutate.py). Add yours to its area's file (or a new one).
+- name: 3 cut to the speaker (no cut mid-line)
+  gaps: E2
+  k: picture_rules_hold or no_cut_away_from_a_speaker
+  edits:
+  - file: src/edit.js
+    old: if (!talk && last.beat && last.beat.do === 'say' && last.beat.t1 > t0 + .05){
+    new: if (false){
+- name: 8 automatic coverage (grid search)
+  gaps: E1
+  k: least_bad
+  edits:
+  - file: src/edit.js
+    old: '        if (!who) return [];'
+    new: '        return [];'
+- name: 26 re-film the shot before rather than jump-cut
+  gaps: E10
+  k: least_bad and tea or re_films_the_shot_before
+  edits:
+  - file: src/edit.js
+    old: '        if (alt){ const last = explain[explain.length - 1]; edit[edit.length - 1][1] = alt.name;'
+    new: '        if (false){ const last = explain[explain.length - 1]; edit[edit.length - 1][1] = alt.name;'
+- name: 32 shots cut in time order
+  gaps: E11
+  k: time_order
+  edits:
+  - file: src/edit.js
+    old: reqs.sort((x, y) => x.t0 - y.t0 || x.n - y.n).forEach(
+    new: reqs.forEach(
+- name: 42 a walk over inside the opening asks for no shot
+  gaps: E11
+  k: over_before_the_opening or over_inside_the_opening
+  edits:
+  - file: src/edit.js
+    old: if (beat && beat.t1 <= o.establish + .3) return;
+    new: if (false) return;
+- name: '42f a failed least-bad pick: its next best measured in the same round'
+  gaps: E13
+  k: roof_over_the_face
+  edits:
+  - file: bin/film
+    old: '                        for alt in r.get("alternates") or []:'
+    new: '                        for alt in []:'
+- name: 50f any beat over inside the opening asks for no shot, not only a walk
+  gaps: E14
+  k: over_inside_the_opening
+  edits:
+  - file: src/edit.js
+    old: if (beat && beat.t1 <= o.establish + .3) return;
+    new: if (beat && MOVE.includes(beat.do) && beat.t1 <= o.establish + .3) return;
+- name: 56g the face-best pick is retried when a later shot has no clean angle
+  gaps: E15
+  k: least_bad_shot and park-day
+  edits:
+  - file: src/edit.js
+    old: '      if (before.length && pass < 3){ plainFace.add('
+    new: '      if (false){ plainFace.add('
+- name: 56h a conversation two-shot shows both faces
+  gaps: E16
+  k: both_faces
+  edits:
+  - file: src/edit.js
+    old: const f = PM.film.faceShare(W, id, t, c); if (f < LISTEN) return [id, f]; } }
+    new: const f = PM.film.faceShare(W, id, t, c); if (false) return [id, f]; } }
+- name: 65 a conversation is offered the two-shots that show both faces
+  gaps: E16
+  k: opens_on_both_faces
+  edits:
+  - file: src/edit.js
+    old: '...bothFaces(s, a, b), '
+    new: ''
+  - file: src/edit.js
+    old: 'const both = pair ? bothFaces(s, who[0], who[1], { yaws: true }) : [];'
+    new: const both = [];
+- name: E16e-a skin_warmth measures a beard as skin again
+  gaps: E16e
+  k: tests/test_gate.py::skin_warmth_measures_skin_not_a_beard
+  edits:
+  - file: src/checks/skin_warmth.py
+    old: '    return math.dist(v, h) < math.dist(v, s_)'
+    new: '    return False'

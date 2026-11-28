@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=./film.schema.json
+# Change the title or choose another style, then render again.
+title: Hello from Film
+card_seconds: 1
+style: studio_ink
+duration: 2
+set: garden
+cast:
+  mira: {from: mira, at: [100, 80]}
+action:
+  - {who: mira, do: wave, at: 0, dur: 1}
+cameras:
+  portrait: {preset: medium, who: mira}
+edits:
+  cut: [[0, portrait]]

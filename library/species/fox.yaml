@@ -1,0 +1,7 @@
+doc: "a red fox: long legs, a pointed snout, big pointed ears and a bushy white-tipped tail"
+# sizes in units at size 1 (a mid-sized dog's back is 11 high); see src/kinds/quad.js for every key
+body: {backH: 9, bodyL: 11.5, backR: 2.7, rumpR: 2.9, headR: 2.6, headLong: 1.0, neckL: 3.6, neckR: 1.5, legW: 1.7, rootDrop: 1.3, pawR: .7, legR: .85, legH: 1.03, stride: 15, runStride: 24}
+tail: {n: 6, len: 7.5, r: 1.25, curl: .9, lift: .55, wag: .25, wagHz: 3, sitWrap: 2.2}
+face: {snout: long, snoutLen: 2.2, ears: pointy, earSize: 1.35, earInner: "#3d3935", whiskers: false, nose: "#272421", eyes: "#3a2a10"}
+look: {color: "#d9692f", belly: "#fbf3e2", socks: "#3d3935", tailTip: "#fbfaf3"}
+speed: 22

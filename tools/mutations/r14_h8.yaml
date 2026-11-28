@@ -1,0 +1,8 @@
+# Round 14 mutation for H8: background-only crowd wanderers are ignored by edgeCut and edit picture rules.
+- name: H8a film.edgeCut flags background-only crowd wanderers at the frame edge
+  gaps: H8
+  k: tests/test_r14_h8.py::test_h8_background_wanderer_is_not_flagged_by_edge_cut
+  edits:
+  - file: src/stage.js
+    old: '    for (const id of Object.keys(W.actors)){ if (bg.has(id)) continue; const q = W.pose(id, t);'
+    new: '    for (const id of Object.keys(W.actors)){ const q = W.pose(id, t);'

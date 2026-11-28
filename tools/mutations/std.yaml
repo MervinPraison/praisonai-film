@@ -1,0 +1,74 @@
+# Staging standards (docs/gaps.md Z2, lane std1).
+- name: STD1 staging standards never applied
+  gaps: Z2
+  k: tests/test_standards.py::test_a_new_standard_is_one_file_and_one_line
+  edits:
+  - file: src/stage.js
+    old: "for (const sd of on) if (sd.adjust){"
+    new: "for (const sd of []) if (sd.adjust){"
+- name: STD2a approach to a prop keeps the place given
+  gaps: Z2a
+  k: tests/test_standards.py::test_an_approach_to_a_prop_ends_facing_the_audience_half
+  edits:
+  - file: src/standards/approach_to_prop.js
+    old: "    b.params = Object.assign({}, b.params, { to: best.P });"
+    new: "    return;"
+  - file: src/standards/approach_to_prop.js
+    old: "    wp.hEnd = h;"
+    new: "    wp.hEnd = hp;"
+- name: STD2a2 a walk's end turn stops short
+  gaps: Z2a
+  k: tests/test_standards.py::test_an_approach_to_a_prop_ends_facing_the_audience_half
+  edits:
+  - file: src/stage.js
+    old: "ease(seg(u, T - .7, T))"
+    new: "ease(seg(u, T - .45, T + .25))"
+- name: STD2b a line keeps facing the sink
+  gaps: Z2b
+  k: tests/test_standards.py::test_a_line_is_said_into_the_audience_half_never_into_the_sink
+  edits:
+  - file: src/standards/speaker_facing.js
+    old: "    const h = A.into(want, me.TURN);"
+    new: "    const h = want;"
+- name: STD2c a walk up to a partner keeps the place given
+  gaps: Z2c
+  k: tests/test_standards.py::test_two_people_talking_stand_in_a_v_open_to_the_cameras
+  edits:
+  - file: src/standards/conversation_v.js
+    old: "    b.params = Object.assign({}, b.params, { to: sides[0].P });"
+    new: "    return;"
+- name: STD2h the gate never asks whether a camera can film the staging
+  gaps: Z2h
+  k: tests/test_gate.py::test_a_shot_no_camera_can_film_cleanly_fails_the_gate_at_g1
+  edits:
+  - file: src/checks/no_clean_camera.py
+    old: "            if not why.startswith(\"nothing passed\"):"
+    new: "            if True:"
+- name: STD2h2 the strict list is never read
+  gaps: Z2h
+  k: tests/test_gate.py::test_a_shot_no_camera_can_film_cleanly_fails_the_gate_at_g1
+  edits:
+  - file: src/checks/no_clean_camera.py
+    old: "    if Path(str(ctx.path)).stem in strict():"
+    new: "    if False:"
+- name: STD2a3 an approach keeps a stop behind the prop
+  gaps: Z2a
+  k: tests/test_standards.py::test_an_approach_never_ends_with_the_prop_between_the_walker_and_the_audience
+  edits:
+  - file: src/standards/approach_to_prop.js
+    old: "    if (A.side(E, c) >= 0) return;"
+    new: "    return;"
+- name: STD3 standards restage actors a hand edit frames
+  gaps: Z2
+  k: tests/test_standards.py::test_a_standard_never_restages_someone_a_hand_edit_frames
+  edits:
+  - file: src/stage.js
+    old: "      const on = (SC.handHeld.has(s.who) ? STD.filter(sd => sd.handHeld) : STD).filter(sd => { try {"
+    new: "      const on = STD.filter(sd => { try {"
+- name: STD4 a moved stop may land on another actor's goal
+  gaps: Z2
+  k: tests/test_standards.py::test_a_moved_stop_never_lands_on_another_actor_s_goal
+  edits:
+  - file: src/stage.js
+    old: "      if (pts.some(t => Math.hypot(P[0] - t[0], P[1] - t[1]) < .6 * (H + a.H))) return false; }"
+    new: "      if (false) return false; }"

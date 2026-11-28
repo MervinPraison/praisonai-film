@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=../schema/film.schema.json
+# Life and looks (docs/architecture.md "Life and looks"): two friends meet in the garden. They blink and breathe (life:),
+# Mira's face blends from happy to surprised and back (say mood_in:), Leo's wave is springy (ease: spring), his jump
+# crouches first and lands with a squash that settles (anticipate:, squash:, settle:), all drawn as a storybook
+# (look: storybook: moves on twos, boiling warm ink, lilac shadows, cream paper). Mira's happy bob at the end is keyed by
+# hand (do: keys, an ease per key).
+title: Two friends, alive
+name: demo-life
+doc: "Mira and Leo meet by the mailbox: blinks, breathing, a blended surprise, a springy wave and a jump with anticipation, a hand-keyed bob, in the storybook look (garden)"
+set: garden
+look: storybook
+life: {blink: {every: [2, 5], on_turn: 30}, breathe: .4}
+cast:
+  mira: {from: mira, at: [100, 80], facing: [140, 72]}
+  leo: {from: leo}
+action:
+  - {who: leo, do: enter, from: right, to: [130, 66]}   # round 4: at [125, 70] the high two-shot drew his head over Mira's shins (on her toes) and the closing shot pressed him into her leg (R4-8)
+  - {id: hi, who: mira, do: say, text: "Leo! You came!", to: leo, mood: surprised, mood_in: .6, after: prev}
+  - {who: leo, do: turn, to: [117, 39], dur: 0.2, with: hi}   # E16c: Leo opens out of the line as Mira greets him (the stage cheat), so the 4.7 s two-shot shows both faces
+  - {who: leo, do: say, text: "I have news!", to: mira, mood: happy, mood_in: .4, after: hi}   # after her line, not after his turn
+  - {id: wave, who: leo, do: wave, to: mira, ease: spring}
+  - {who: mira, do: look, at: leo, ease: back, dur: .6, with: wave}
+  - {id: jump, who: leo, do: jump, anticipate: .3, squash: .6, settle: spring, height: 9}
+  - {who: leo, do: turn, to: [117, 39], dur: 0.2, after: jump}   # E16: Leo opens out of the line (the stage cheat), so a two-shot shows both faces
+  - {who: mira, do: say, text: "What news?", to: leo, mood: happy, mood_in: .5, after: prev}   # rsA: eager (neutral, her mouth drawn level read as corners down from the medium on her, G3 brow_mood)
+  - {who: leo, do: say, text: "A letter for you!", to: mira, mood: happy}
+  - {who: mira, do: turn, to: [110, 52], dur: 0.3, after: prev}   # rsA: she opens out of the line for her bob, clear of Leo (R3: the edit's medium of her showed Leo's back)
+  - {who: mira, do: keys, with: prev, track: {nod: [[0, 0], [.3, 1, back], [.9, 0, spring]], squash: [[0, 0], [.25, .3], [.7, 0, spring]]}}
+cameras:
+  wide: {preset: master, yaw: 30}
+  pair: {preset: two_shot, who: [mira, leo]}
+  mira: {preset: medium, who: mira}
+  leo: {preset: medium, who: leo}
+  push: {keys: [{t: 0, yaw: 20, pitch: 30, c: box.front, e: 70}, {t: 6, yaw: 60, pitch: 22, c: box.front, e: 40, ease: spring}]}
+edits:
+  cut: {auto: true, seed: 1}

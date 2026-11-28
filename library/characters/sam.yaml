@@ -1,0 +1,11 @@
+kind: human
+doc: "Sam: a broad, bearded baker in a white shirt and brown trousers"
+age: adult
+build: broad
+skin: "#dca47e"
+hair: {style: short, color: "#6b4428"}
+top: {style: shirt, color: "#fbfaf3"}
+bottom: {style: trousers, color: "#8e6236"}
+shoes: "#2a2420"
+extras: [beard]
+mood: happy

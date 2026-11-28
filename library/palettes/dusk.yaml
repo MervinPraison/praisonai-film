@@ -1,0 +1,8 @@
+doc: "a film theme: the five core colours turned to an evening palette (theme: dusk); any film colour name can be remapped"
+credit: "praisonai-motion"
+theme:
+  blush: "#c58fb8"
+  tomato: "#d9634f"
+  mustard: "#e0a53a"
+  mint: "#6fae9a"
+  cobalt: "#5a6fb8"

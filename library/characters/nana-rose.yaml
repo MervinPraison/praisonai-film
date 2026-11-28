@@ -1,0 +1,10 @@
+kind: human
+doc: "Nana Rose: a grandmother with a silver bun, a long cobalt coat, a red scarf and glasses"
+age: elder
+skin: "#f6d3b3"
+hair: {style: bun, color: "#d9d6cf"}
+top: {style: coat, color: cobalt}
+bottom: {style: skirt, color: "#3d3935"}
+shoes: "#55504a"
+extras: [glasses, scarf]
+mood: happy

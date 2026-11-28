@@ -1,0 +1,58 @@
+# A round, as a DAG: bin/film flow tools/flows/round.yaml [--dry-run] [--resume] [--items films=a,b]
+# (runner: praisonai_motion.flow; docs/next-round.md "How a round runs"). Independent nodes start at once through
+# tools/run.py (admission by cpus over every host); a failed node stops only what needs it; --resume skips a node whose
+# outputs are newer than its inputs. Fixing what preflight finds is lane work (people and agents), so a failing
+# preflight stops the flow there with the issue list. A node: id, cmd, needs, per (films), host, cpus, timeout, inputs, outputs.
+name: round
+items:
+  films: {glob: films/*.yaml}
+vars:
+  hosts: mac,dgxspark:3,massedcomputemain
+  out: out/round
+executor: {kind: runpy, run_py: tools/run.py, wait: 1800, prefix: round}
+nodes:
+  - id: preflight
+    cmd: python3 bin/film preflight
+    host: mac               # it spreads its own film steps over the hosts
+    cpus: 0                 # light: its children are admitted by cpus themselves
+    timeout: 1800
+    on_fail: "the issue list is out/preflight/issues.yaml: fix in the lanes it names, then run the flow again"
+  - id: stage1
+    needs: [preflight]
+    cmd: python3 tools/stagetest.py --stage 1
+    host: mac
+    cpus: 0
+    timeout: 1800
+  - id: stage2
+    needs: [stage1]
+    per: films
+    cmd: python3 tools/stagetest.py --stage 2 {film}
+    host: mac
+    cpus: 0                 # stagetest admits its own jobs (tools/run.py --host auto)
+    timeout: 2400
+  - id: render
+    needs: [preflight]
+    per: films
+    cmd: >-
+      mkdir -p {out}/{film} && python3 bin/film render films/{film}.yaml --hosts {hosts} --out {out}/{film}/{film}.mp4
+      --skip-gate "bin/film preflight passed: its gate step ran G0-G3 on every film"
+    host: mac               # bin/film render --hosts spreads the shots itself
+    cpus: 1
+    timeout: 3600
+    inputs: ["films/{film}.yaml", src, library, bin]
+    outputs: ["{out}/{film}/{film}.mp4"]
+  - id: stills
+    needs: [render]
+    per: films
+    cmd: python3 bin/film stills films/{film}.yaml --edit cut --times 1,4,8 --dir {out}/{film}/stills
+    host: auto
+    cpus: 1
+    timeout: 900
+    inputs: ["{out}/{film}/{film}.mp4"]
+    outputs: ["{out}/{film}/stills"]
+  - id: score
+    needs: [stills, stage2]
+    cmd: python3 bin/film preqa --score {out}
+    host: mac
+    cpus: 0
+    timeout: 600

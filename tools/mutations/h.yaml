@@ -1,0 +1,151 @@
+# Mutations for docs/gaps.md rows H* (tools/mutate.py loads every tools/mutations/*.yaml as one list).
+# Entry: name (its id first: the runner picks by it), gaps (docs/gaps.md rows), k (pytest -k; a k that starts with
+# "tests/<file>.py::" runs that file instead of tests/test_film*.py), edits: [{file, old, new}] (each old found exactly
+# once; files under src/, bin/, tools/ or render/, never tools/mutate.py). Add yours to its area's file (or a new one).
+- name: 64 a person outdoors sheds the grade's colour cast (skin keeps its warmth)
+  gaps: H13
+  k: keeps_its_warmth
+  edits:
+  - file: src/env/_env.js
+    old: '  const BODY_KEY = 1; '
+    new: '  const BODY_KEY = 0; '
+- name: H1 a library colour name is a colour
+  gaps: H
+  k: chars_palette
+  edits:
+  - file: src/kinds/_cast.js
+    old: '      const lib = PM.palette && PM.palette.lookup(c); if (lib) return lib;'
+    new: '      const lib = null; if (lib) return lib;'
+- name: H2 a film theme remaps colour names
+  gaps: H
+  k: chars_palette
+  edits:
+  - file: src/palette.js
+    old: '      if (!T || typeof c !== ''string'') return c;'
+    new: '      if (true) return c;'
+- name: H3 a person's proportions are drawn
+  gaps: H
+  k: chars_proportions
+  edits:
+  - file: src/kinds/human.js
+    old: for (const k of PROPS) if (own[k] != null) A[k] = own[k];
+    new: for (const k of PROPS) if (false) A[k] = own[k];
+- name: H4 an animal's proportions are drawn
+  gaps: H
+  k: chars_proportions
+  edits:
+  - file: src/kinds/_cast.js
+    old: '    if (!p || ![''head'', ''leg'', ''torso'', ''arm'', ''width''].some(k => p[k] != null)) return Q;'
+    new: '    return Q;'
+- name: H5 outfits add to the extras
+  gaps: H
+  k: chars_outfits
+  edits:
+  - file: bin/film_chars.py
+    old: '        return a + [x for x in b if _item_key(x) not in have]'
+    new: '        return b'
+- name: H6 a variant is merged over its character
+  gaps: H
+  k: chars_outfits
+  edits:
+  - file: bin/film_chars.py
+    old: '    return resolve(film, path, v, tuple(depth) + (name,), base=got)'
+    new: '    return got'
+- name: H7 a moved part draws its old pixels
+  gaps: H
+  k: chars_old_films
+  edits:
+  - file: src/parts/head/cap.js
+    old: .85*r + .55*r*Math.cos(a)
+    new: .85*r + .6*r*Math.cos(a)
+- name: H8 extras choices come from the loaded parts
+  gaps: H
+  k: chars_parts_are
+  edits:
+  - file: src/kinds/human.js
+    old: get extras(){ return PM.parts.names('human', 'extra'); }
+    new: 'extras: [''glasses'', ''beard'', ''moustache'', ''cap'', ''hat'', ''backpack'', ''scarf'', ''bag'']'
+- name: H9 parts that exclude each other are refused
+  gaps: H
+  k: chars_parts_are
+  edits:
+  - file: src/parts/_part.js
+    old: if (a !== b && ((a.def.excludes || []).includes(b.name)))
+    new: if (false)
+- name: H10 a gripped umbrella carries the hand up
+  gaps: H
+  k: chars_new_parts
+  edits:
+  - file: src/parts/hand/umbrella.js
+    old: 'fits: [''human''], grip: true,'
+    new: 'fits: [''human''], grip: false,'
+- name: H11 seed pools keep the old looks
+  gaps: H
+  k: chars_old_films
+  edits:
+  - file: src/kinds/_pool.js
+    old: '    const r = rng(seed), out = {};'
+    new: '    const r = rng(Number(seed) + 1), out = {};'
+- name: H12 a crowd keeps its gap
+  gaps: H
+  k: chars_a_seeded_crowd
+  edits:
+  - file: bin/film_chars.py
+    old: if all((x - a) ** 2 + (y - c) ** 2 >= gap * gap for a, c in taken) and
+    new: if all(True for a, c in taken) and
+- name: H13 a wandering crowd is never the edit's subject
+  gaps: H
+  k: chars_a_seeded_crowd
+  edits:
+  - file: src/edit.js
+    old: '    const skip = s => isSkip(s.r.do) || !!(s.def && s.def.background);'
+    new: '    const skip = s => isSkip(s.r.do);'
+- name: H14 a species' own colours
+  gaps: H
+  k: chars_a_new_animal
+  edits:
+  - file: src/kinds/quad.js
+    old: for (const [k, v] of Object.entries(s.look || {})) if (out[k] == null) out[k] = v;
+    new: for (const [k, v] of Object.entries(s.look || {})) if (false) out[k] = v;
+- name: H15 a species' own body sizes
+  gaps: H
+  k: chars_a_new_animal
+  edits:
+  - file: src/kinds/quad.js
+    old: const s = sp(look), b = s.body || {}, tl = s.tail || {}
+    new: const s = sp(look), b = {}, tl = s.tail || {}
+- name: H16 a hemmed-in wanderer steps aside
+  gaps: H5
+  k: hemmed_in
+  edits:
+  - file: src/actions/wander.js
+    old: for (let c = 0; c < 24 && !got; c++){ const a = r() * 2 * Math.PI
+    new: for (let c = 0; c < 0 && !got; c++){ const a = r() * 2 * Math.PI
+- name: H18 an afro is solid hair from the front
+  gaps: H7
+  k: afro_is_solid
+  edits:
+  - file: src/parts/hair/afro.js
+    old: 'crown: faceOn ? CAST.blob('
+    new: 'crown: false ? CAST.blob('
+- name: H19 a palette's shade keeps skin warm
+  gaps: H13
+  k: monk_skin
+  edits:
+  - file: src/palette.js
+    old: const hex = String(table[name]).toLowerCase(), S = shades[name];
+    new: const hex = String(table[name]).toLowerCase(), S = null;
+- name: H20 a wanderer seeded too close may walk away
+  gaps: H14
+  k: crowd_strolls
+  edits:
+  - file: src/actions/wander.js
+    old: 'lim[id] = o && !o.off ? Math.min(g, Math.hypot(o.x - q0[0], o.y - q0[1]) - 1e-6) : g;'
+    new: lim[id] = g;
+- name: H17 bin/film character draws the still sheet
+  gaps: H
+  k: bin_film_character
+  edits:
+  - file: bin/film_chars.py
+    old: p.pg.evaluate("n => window.__seek('sheet:' + n, 0)", label)
+    new: p.pg.evaluate("n => window.__seek('char:' + n, 0)", label)

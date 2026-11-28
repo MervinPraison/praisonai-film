@@ -1,10 +1,10 @@
 {
   "name": "aifilm",
   "version": "0.0.1",
-  "description": "Reserved namespace for PraisonAI. Not yet implemented.",
+  "description": "PraisonAI Film npm package namespace (free for personal, non-commercial use; paid licence for commercial use).",
   "main": "index.js",
-  "license": "MIT",
-  "author": "Mervin Praison",
+  "license": "SEE LICENSE IN LICENSE",
+  "author": "PraisonAI",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/MervinPraison/praisonai-film.git"
@@ -12,10 +12,16 @@
   "homepage": "https://github.com/MervinPraison/praisonai-film",
   "files": [
     "index.js",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "keywords": [
     "praisonai",
-    "reserved"
-  ]
+    "praisonai-film",
+    "aifilm"
+  ],
+  "private": true,
+  "scripts": {
+    "prepack": "node -e \"require('node:fs').copyFileSync('../../../LICENSE','LICENSE')\""
+  }
 }

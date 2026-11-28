@@ -1,0 +1,38 @@
+/* blueprint_ink: technical cyanotype drafting sheet chrome */
+html, body {
+  background: #0d2744;
+}
+#pm-over .pm-b {
+  background: rgba(9, 28, 50, 0.94);
+  border: 2px solid #9bd4ff;
+  border-radius: 4px;
+  box-shadow: 4px 4px 0 rgba(155, 212, 255, 0.25);
+  color: #eaf7ff;
+  font-family: "PM Mono", ui-monospace, Menlo, monospace;
+}
+#pm-over .pm-b b {
+  color: #79d2ff;
+  letter-spacing: 0.1em;
+}
+#pm-over .pm-tail path:first-child {
+  fill: #091c32;
+  stroke: #9bd4ff;
+  stroke-width: 2;
+}
+#pm-over .pm-tail path:last-child {
+  stroke: #091c32;
+}
+#pm-over #pm-cap {
+  background: rgba(7, 22, 40, 0.94);
+  color: #dff4ff;
+  border: 1.5px solid #79c4ff;
+  border-radius: 4px;
+  font-family: "PM Mono", ui-monospace, Menlo, monospace;
+}
+#card {
+  background: rgba(9, 28, 50, 0.95);
+  color: #eaf7ff;
+  border: 2px solid #9bd4ff;
+  border-radius: 4px;
+  box-shadow: 4px 4px 0 rgba(155, 212, 255, 0.25);
+}

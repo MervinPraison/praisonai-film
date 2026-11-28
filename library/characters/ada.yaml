@@ -1,0 +1,12 @@
+kind: human
+doc: "Ada: a tall engineer with long dark hair, a mustard jacket and glasses"
+age: adult
+build: slim
+height: 1.05
+skin: "#a86d45"
+hair: {style: long, color: "#1c1a1a"}
+top: {style: jacket, color: mustard}
+bottom: {style: trousers, color: "#2f3a52"}
+shoes: "#3d3935"
+extras: [glasses, bag]
+mood: happy

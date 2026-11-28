@@ -1,0 +1,50 @@
+# Mutations for Round 16 SDK validation fixes (speaker cids, action_seen exclusive end, tree canopy footprint, sofa seat, bodies_overlap weight)
+- name: SDK1a speaker single-subject shot demands listener in frame too (loses_subject)
+  gaps: SDK
+  k: tests/test_sdk_stories.py::test_unseen_sdk_story_compiles_cleanly_with_zero_least_bad[living_room_evening]
+  edits:
+  - file: src/edit.js
+    old: "        const cids = (s.idiom === 'speaker' || (s.idiom === 'conversation' && !['two_shot', 'over_shoulder'].includes(cam.preset))) && cam.preset !== 'over_shoulder' && cam.preset !== 'two_shot' && s.who"
+    new: "        const cids = false && (s.idiom === 'speaker' || (s.idiom === 'conversation' && !['two_shot', 'over_shoulder'].includes(cam.preset))) && cam.preset !== 'over_shoulder' && cam.preset !== 'two_shot' && s.who"
+- name: SDK1b action_seen demands an actor whose action starts only after the line ends
+  gaps: SDK
+  k: tests/test_sdk_stories.py::test_unseen_sdk_story_compiles_cleanly_with_zero_least_bad[park_meetup]
+  edits:
+  - file: src/rules/action_seen.js
+    old: "      const doer = W.steps.find(a => a.who && a.who !== s.who && a.r && a.r.do === act && a.end != null && a.end >= s.start - 3 && a.start < s.end - .05 && !a.bad && !a.failed);"
+    new: "      const doer = W.steps.find(a => a.who && a.who !== s.who && a.r && a.r.do === act && a.end != null && a.end >= s.start - 3 && a.start <= s.end && !a.bad && !a.failed);"
+- name: SDK1c canopy prop standing check uses whole canopy box instead of ground-level trunk pieces
+  gaps: SDK
+  k: tests/test_sdk_stories.py::test_unseen_sdk_story_compiles_cleanly_with_zero_least_bad[garden_visit]
+  edits:
+  - file: src/stage.js
+    old: "        const boxes = trunkOnly && inst.def && inst.def.canopy && p.pieces && p.pieces.length ? p.pieces : [p.box];   // a tree's canopy hangs above head height: standing under it checks only ground-level trunk pieces (SDK)"
+    new: "        const boxes = [p.box];"
+- name: SDK1d sofa seat anchor puts a seated child's knees inside the sofa base
+  gaps: SDK
+  k: tests/test_sdk_stories.py::test_child_sitting_on_sofa_seat_keeps_knees_clear_of_sofa_base
+  edits:
+  - file: src/props/sofa.js
+    old: "    return { seat: F.at(5.2, 0, 8.6), seat_l: F.at(5.2, L / 2 - 1, 8.6), seat_r: F.at(5.2, -L / 2 + 1, 8.6), front: F.at(16, 0, 0) }; },"
+    new: "    return { seat: F.at(2.5, 0, 8.6), seat_l: F.at(2.5, L / 2 - 1, 8.6), seat_r: F.at(2.5, -L / 2 + 1, 8.6), front: F.at(16, 0, 0) }; },"
+- name: SDK1e bodies_overlap has weight 0 so least-bad picks overlapping bodies over an edge-cropped prop
+  gaps: SDK
+  k: tests/test_film.py::test_two_bodies_are_never_drawn_over_each_other
+  edits:
+  - file: src/rules/bodies_overlap.js
+    old: "  weight: 6,                // a picture fault: when nothing passes, it outweighs a style rule (src/edit.js least bad)"
+    new: "  weight: 0,"
+- name: SDK1f solo fallback in conversation still labels explain subject as pair
+  gaps: SDK
+  k: tests/test_film.py::test_a_near_prop_never_splits_a_two_shot
+  edits:
+  - file: src/edit.js
+    old: "      explain.push({ t0: +s.t0.toFixed(2), t1: +s.t1.toFixed(2), idiom: s.idiom, subject: s.pair && ['two_shot', 'over_shoulder'].includes(pick.preset) ? s.pair.join(' + ') : s.who, beat: s.beat ? s.beat.label : null,"
+    new: "      explain.push({ t0: +s.t0.toFixed(2), t1: +s.t1.toFixed(2), idiom: s.idiom, subject: s.pair ? s.pair.join(' + ') : s.who, beat: s.beat ? s.beat.label : null,"
+- name: SDK1g named ground cast placement uses 0.45 clearance so turning at a set mark steps on nearby furniture
+  gaps: SDK
+  k: tests/test_sdk_stories.py::test_every_library_set_mark_stays_clear_of_props_at_every_heading
+  edits:
+  - file: src/stage.js
+    old: "        if (typeof cs.at === 'string' && !(p[2] > W.base + 1)){ const q = film.clearOfProps(W, a.id, p[0], p[1], .8); a.pose0.x = q[0]; a.pose0.y = q[1]; }   // a named place on the ground: feet stay clear of nearby props at any turn (SDK)"
+    new: "        if (typeof cs.at === 'string' && !(p[2] > W.base + 1)){ const q = film.clearOfProps(W, a.id, p[0], p[1], .45); a.pose0.x = q[0]; a.pose0.y = q[1]; }"

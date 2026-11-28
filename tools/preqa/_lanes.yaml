@@ -1,0 +1,26 @@
+# Which lane owns an issue (bin/film preqa's `lane` column): first by rule or predictor name, then by fix kind. Data:
+# a new lane or a reassignment is one line here.
+by_rule:
+  determinism: cams2
+  inline_rules: mod5
+  unproven_rules: preqa
+  stale_xfail: preqa
+  rule_agreement: pixjudge
+  none: pixjudge          # a reviewer fault no rule judges: a missing rule
+  preqa: preqa
+by_fix:
+  restage: rs3
+  engine: cams2
+  modularity: mod5
+  rule-calibration: preqa
+default: lead
+by_step:                  # bin/film preflight steps (tools/preflight.yaml), after by_rule and by_fix
+  host_health: lead
+  mutations: preqa
+  known_ids: preqa
+  pixel_refs: pixjudge
+  compile: rs3
+  gate: rs3
+  least_bad: rs3
+  preqa: preqa
+  preqa_global: preqa

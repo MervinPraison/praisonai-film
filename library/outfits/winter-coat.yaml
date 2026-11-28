@@ -1,0 +1,3 @@
+doc: "winter coat: a long warm coat, a scarf and a beanie"
+top: {style: coat, color: navy}
+extras: [{type: scarf, color: tomato}, beanie]

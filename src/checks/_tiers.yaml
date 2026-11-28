@@ -1,0 +1,34 @@
+# The gate's tiers, in order (bin/film gate FILM): each tier runs its checks; the gate stops at the first tier with a
+# problem, so a cheap mistake never waits for a render. A check is one file in this folder (src/checks/NAME.py: NAME,
+# KIND: check, TIER, DOC, run(ctx) -> [problems]); a check file not listed below runs in its own TIER after the listed
+# ones, so adding a check is one new file. A film's own .py plugin with KIND = "check" joins the same way.
+# Tier `frame` is not a gate stage: it is what the measured edit (bin/film check) judges on each rendered frame, and a
+# shot that fails one is turned down for another camera (picture_faults). per_edit: the tier runs on every edit of
+# the film (the automatic cut and every hand-written one; bin/film gate --edit NAME: that one only).
+- tier: G0
+  name: lint
+  doc: the schema, ids and references (no page drawn beyond the compile)
+  checks: [lint]
+- tier: G1
+  name: simulation
+  doc: the planned action over time (routes, collisions, marks, the crossing)
+  checks: [actors_overlap, inside_prop, route_and_timing, zebra_on_green, no_clean_camera]
+- tier: G2
+  name: per-shot geometry
+  per_edit: true
+  doc: what bin/film check measures now (blank paper, people cut by the frame, faces hidden, pinned shots' faults)
+  checks: [shot_geometry, paper_at_frame_edge]
+- tier: G3
+  name: keyframe stills
+  per_edit: true
+  doc: 2-3 stills per shot at a quarter size, measured on the drawn frame
+  checks: [brow_mood, bubble_tail, skin_warmth, night_room_light, face_contrast, style_contract]
+- tier: frame
+  name: picture faults
+  doc: judged on one measured frame by the automatic edit (bin/film check); not a gate stage
+  checks: [cut_by_frame_edge, face_hidden, steam_over_actor]
+- tier: judge
+  name: on-screen judge
+  gate: false
+  doc: what is on screen, counted on id-pass stills (bin/film judge, bin/film_judge.py); a referee, never consulted by the automatic edit, and not a gate stage (gate false)
+  checks: [judge_face_hidden, judge_edge_cut, judge_draw_through, judge_subject_small, judge_half_empty]

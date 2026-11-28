@@ -1,0 +1,5 @@
+doc: "the choices a seeded four-legged animal from library/species is drawn from (slots as in human.yaml)"
+slots:
+  - {set: species, pick: [fox, fox, rabbit]}
+  - {set: size, from: .85, span: .3, round: 2}
+  - {set: collar, pick: [null, null, null, tomato, mint]}

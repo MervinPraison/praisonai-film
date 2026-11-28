@@ -1,0 +1,235 @@
+# Mutations for docs/gaps.md rows W* (tools/mutate.py loads every tools/mutations/*.yaml as one list).
+# Entry: name (its id first: the runner picks by it), gaps (docs/gaps.md rows), k (pytest -k; a k that starts with
+# "tests/<file>.py::" runs that file instead of tests/test_film*.py), edits: [{file, old, new}] (each old found exactly
+# once; files under src/, bin/, tools/ or render/, never tools/mutate.py). Add yours to its area's file (or a new one).
+- name: W1 old films draw the same bytes (the default sky)
+  gaps: W
+  k: tests/test_worlds.py::old_films
+  edits:
+  - file: src/stage.js
+    old: 'const SK = W.env ? W.env.sky : SKY,'
+    new: 'const SK = W.env ? W.env.sky : [''#78b0e0'', ''#bcd9eb''],'
+- name: W2 the env grade is applied
+  gaps: W
+  k: tests/test_worlds.py::grades_the_scene
+  edits:
+  - file: src/env/_env.js
+    old: wrap(svg, cls){ if (!svg || !this.graded
+    new: wrap(svg, cls){ if (true || !this.graded
+- name: W3 the sky is never graded
+  gaps: W
+  k: tests/test_worlds.py::grades_the_scene
+  edits:
+  - file: src/env/_env.js
+    old: '      let out = this.defs(X) + L.sky;'
+    new: '      let out = this.defs(X) + this.wrap(L.sky, true);'
+- name: W4 lamps come on at night
+  gaps: W
+  k: tests/test_worlds.py::night_lights
+  edits:
+  - file: src/env/_env.js
+    old: '      if (this.lamps) for (const inst of Object.values(W.props)){'
+    new: '      if (false) for (const inst of Object.values(W.props)){'
+- name: W5 a lit room is warm inside
+  gaps: W
+  k: tests/test_worlds.py::night_lights
+  edits:
+  - file: src/env/_env.js
+    old: '      E.matrixIn = E.inside ? gradeM(E.inside) : E.matrix;'
+    new: '      E.matrixIn = E.matrix;'
+- name: W6 no rain indoors
+  gaps: W
+  k: tests/test_worlds.py::rain_never
+  edits:
+  - file: src/env/rain.js
+    old: '      if (X.covered(d.x, d.y)) continue;'
+    new: '      if (false) continue;'
+- name: W7 snow whitens the tops outdoors
+  gaps: W
+  k: tests/test_worlds.py::snow_lightens
+  edits:
+  - file: src/env/_env.js
+    old: 'cls === ''out'' && this.snowy ? ''pm-grade-out'' : cls === ''body'''
+    new: 'false ? ''pm-grade-out'' : cls === ''body'''
+- name: W8 wind sways trees
+  gaps: W
+  k: tests/test_worlds.py::wind_sways
+  edits:
+  - file: src/env/_env.js
+    old: '      if (!b || !(this.wind > 0) || ![''tree'', ''bush'']'
+    new: '      if (true || !b || !(this.wind > 0) || ![''tree'', ''bush'']'
+- name: W9 a film's colour wins over the season
+  gaps: W
+  k: tests/test_worlds.py::wind_sways
+  edits:
+  - file: src/env/_env.js
+    old: '        if (!p || p.color != null) return p;'
+    new: '        if (!p) return p;'
+- name: W11 auto picks the backdrop from the ground
+  gaps: W
+  k: tests/test_worlds.py::backdrop_auto
+  edits:
+  - file: src/backdrops/_backdrop.js
+    old: 'const AUTO = { grass: ''hills'', plain: ''hills'', floor: ''treeline'', street: ''skyline'', sand: ''sea'' };'
+    new: 'const AUTO = { grass: ''hills'', plain: ''hills'', floor: ''hills'', street: ''hills'', sand: ''sea'' };'
+- name: W12 the bands are anchored to the world
+  gaps: W
+  k: tests/test_worlds.py::backdrop_slides
+  edits:
+  - file: src/backdrops/_backdrop.js
+    old: azOf = x => yaw + sx * (x - xc) / frame[2] * FOV;
+    new: azOf = x => sx * (x - xc) / frame[2] * FOV;
+- name: W13 a crowded mark is refused
+  gaps: W
+  k: tests/test_worlds.py::refuses_two_actors
+  edits:
+  - file: src/marks/marks.js
+    old: '        if (ids.length <= cap) continue;'
+    new: '        if (true) continue;'
+- name: W14 sit on a mark sits on its seat
+  gaps: W
+  k: tests/test_worlds.py::marks_walk_and_sit
+  edits:
+  - file: src/marks/marks.js
+    old: else if (isMark(q[key])) q[key] = resolve(q[key], ['action', i, key], r.who, i, key === 'on' && r.do === 'sit');
+    new: else if (isMark(q[key])) q[key] = resolve(q[key], ['action', i, key], r.who, i, false);
+- name: W15 a mark is held until its actor steps away
+  gaps: W
+  k: tests/test_worlds.py::refuses_two_actors
+  edits:
+  - file: src/marks/marks.js
+    old: if (q.off || Math.hypot(q.x - p0.x, q.y - p0.y) > r) break;
+    new: break;
+- name: W16 place keeps a way from the door
+  gaps: W
+  k: tests/test_worlds.py::keeps_a_way
+  edits:
+  - file: src/layout/place.py
+    old: '            if lost:
+
+      '
+    new: '            if False:
+
+      '
+- name: W17 face turns a prop to its target
+  gaps: W
+  k: tests/test_worlds.py::solves_words
+  edits:
+  - file: src/layout/place.py
+    old: '            h = math.degrees(math.atan2(face["at"][1] - at[1], face["at"][0] - at[0]))'
+    new: '            pass'
+- name: 'W18 against a wall: back to it'
+  gaps: W
+  k: tests/test_worlds.py::solves_words
+  edits:
+  - file: src/layout/place.py
+    old: '        off = d / 2 + .6'
+    new: '        off = d / 2 + 6'
+- name: W19 a generator's seed decides the set
+  gaps: W
+  k: tests/test_worlds.py::gen_kitchen
+  edits:
+  - file: src/layout/worlds.py
+    old: random.Random(f"{name}:{params.get('seed')}")
+    new: random.Random(f"{name}")
+- name: W20 a recipe's optional piece that does not fit is left out
+  gaps: W
+  k: tests/test_worlds.py::gen_kitchen or expand_prints
+  edits:
+  - file: src/layout/worlds.py
+    old: drop = set(i for i, _ in probs if out[i].get("_optional"))
+    new: drop = set()
+  - file: src/layout/worlds.py
+    old: '        if not out[i].get("_optional"):'
+    new: '        if True:'
+- name: W21 the street makes its crossing only when asked
+  gaps: W
+  k: tests/test_worlds.py::gen_street
+  edits:
+  - file: src/generators/street.py
+    old: '    cross = (mid - 20, mid + 20) if params.get("crossing") else None'
+    new: '    cross = (mid - 20, mid + 20)'
+- name: W22 clutter keeps apart and out of the sink
+  gaps: W
+  k: tests/test_worlds.py::dress_counter
+  edits:
+  - file: src/dress/counter_clutter.py
+    old: if all(abs(v - t) > 6 for t in taken)]
+    new: if True]
+- name: W23 no bush in front of a gate
+  gaps: W
+  k: tests/test_worlds.py::dress_bushes
+  edits:
+  - file: src/dress/fence_bushes.py
+    old: '            if abs(v) > gate:'
+    new: '            if True:'
+- name: W24 street furniture only where it fits
+  gaps: W
+  k: tests/test_worlds.py::dress_street
+  edits:
+  - file: src/dress/street_furniture.py
+    old: '            if ctx.fits(p, props + out, gap=4):'
+    new: '            if True:'
+- name: W25 a rug goes under the chairs too
+  gaps: W
+  k: tests/test_worlds.py::dress_counter
+  edits:
+  - file: src/dress/rug_under.py
+    old: '[c for c in props if c.get("type") == "chair"'
+    new: '[c for c in props if c.get("type") == "armchair"'
+- name: W26 a parenthetical mood becomes the line's mood
+  gaps: W
+  k: tests/test_worlds.py::from_script_maps
+  edits:
+  - file: src/importers/fountain.py
+    old: '                if it[3] in MOODS:'
+    new: '                if False:'
+- name: W27 an action it cannot map is a TODO, never dropped
+  gaps: W
+  k: tests/test_worlds.py::from_script_maps
+  edits:
+  - file: src/importers/fountain.py
+    old: "        if not m:\n            steps.append((\"# TODO\", line))"
+    new: "        if not m:\n            pass"
+- name: 'W28 place turns a prop by turn: (the kitchen''s table end-on to the back wall)'
+  gaps: W22
+  k: tests/test_worlds.py::without_going_round
+  edits:
+  - file: src/layout/place.py
+    old: '        h = (h + turn) % 360 if turn else h'
+    new: '        h = h'
+- name: W29 a sitter comes to a tucked-in chair from the nearer side
+  gaps: W23
+  k: tests/test_worlds.py::tucked_in or without_going_round
+  edits:
+  - file: src/actions/sit.js
+    old: '...[pt(Math.PI / 2), pt(-Math.PI / 2)].sort((a, b) => far(a) - far(b))'
+    new: '...[pt(Math.PI / 2), pt(-Math.PI / 2)]'
+- name: W30 dusk keeps the grass a place, not grey paper
+  gaps: W25
+  k: tests/test_film.py::void and dusk
+  edits:
+  - file: src/env/dusk.js
+    old: 'grade: { sat: 1, tint: [.84, .7, .82]'
+    new: 'grade: { sat: .8, tint: [.84, .7, .82]'
+- name: W31 a room at night is dark away from its lamp
+  gaps: W26
+  k: tests/test_worlds.py::a_room_at_night
+  edits:
+  - file: src/env/_env.js
+    old: 'E.matrixDim = E.inside && E.insideDark ? gradeM(E.insideDark) : null;'
+    new: E.matrixDim = null;
+- name: W31b the lamp's pool is the lit area of a dark room
+  gaps: W26
+  k: tests/test_worlds.py::a_room_at_night
+  edits:
+  - file: src/env/_env.js
+    old: "      if (!this.matrixDim) return '';\n      let s = '';"
+    new: "      return '';\n      let s = '';"
+- name: W31c a person in the dark keeps a key light
+  gaps: W26
+  k: tests/test_worlds.py::a_room_at_night
+  edits:
+  - file: src/env/_env.js
+    old: '  const KEY = .4;'
+    new: '  const KEY = 0;'

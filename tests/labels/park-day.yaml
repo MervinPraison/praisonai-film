@@ -1,0 +1,101 @@
+# Labelled frames of park-day from the reviewer's examples-r10/park-day/review.md (tools/preqa/labels.py; edit by hand to correct a label). faults: what the reviewer flagged, its
+# class and the rule ids that should catch it ([] = no rule plugin judges it); ok: times not flagged.
+film: park-day
+source: /Volumes/Mervin Praison/praisonai-motion-tmp/examples-r10/park-day/review.md
+duration_s: 37.42
+faults:
+- t0: 8.5
+  t1: 9.5
+  class: unclassified
+  rules: []
+  text: the swing frame's leg runs up against the side of Nana's face as she walks past it
+- t0: 17.5
+  t1: 19.5
+  class: cut by the frame edge
+  rules:
+  - edge_crop
+  - cut_by_frame_edge
+  text: 'Pip''s flight: a bird alone in empty sky, a lamp post cut by the left edge and a tree crown cut by the bottom'
+- t0: 20.5
+  t1: 21.5
+  class: back of head
+  rules:
+  - back_of_head
+  text: 'high wide of Pip on the pond: Pip lies flat on the water (reads as drowned, not landed); Nana on the bench and Leo by the pond both backs
+    of heads'
+- t0: 22.5
+  t1: 27.5
+  class: unclassified
+  rules: []
+  text: 'two-shot: Pip''s crest touches the sole of Nana''s shoe (her foot right above the bird on the rock)'
+- t0: 33.5
+  t1: 34.5
+  class: cut by the frame edge
+  rules:
+  - edge_crop
+  - cut_by_frame_edge
+  text: 'Pip''s departure: Pip drawn across the trunk under the crown (wings over the tree), Leo stares at camera; Nana''s head cut by the left
+    edge'
+ok:
+- 0.5
+- 1.5
+- 2.5
+- 3.5
+- 4.5
+- 5.5
+- 6.5
+- 7.5
+- 10.5
+- 11.5
+- 12.5
+- 13.5
+- 14.5
+- 15.5
+- 16.5
+- 28.5
+- 29.5
+- 30.5
+- 31.5
+- 32.5
+- 35.5
+- 36.5
+skipped: []
+ok_from: every still outside every fault range
+stills:
+- 0.5
+- 1.5
+- 2.5
+- 3.5
+- 4.5
+- 5.5
+- 6.5
+- 7.5
+- 8.5
+- 9.5
+- 10.5
+- 11.5
+- 12.5
+- 13.5
+- 14.5
+- 15.5
+- 16.5
+- 17.5
+- 18.5
+- 19.5
+- 20.5
+- 21.5
+- 22.5
+- 23.5
+- 24.5
+- 25.5
+- 26.5
+- 27.5
+- 28.5
+- 29.5
+- 30.5
+- 31.5
+- 32.5
+- 33.5
+- 34.5
+- 35.5
+- 36.5

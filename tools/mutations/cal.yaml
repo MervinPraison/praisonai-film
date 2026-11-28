@@ -1,0 +1,34 @@
+# Mutations for docs/gaps.md "Calibration" (lane calib: rules measured against the reviewer's labels; tools/mutate.py
+# loads every tools/mutations/*.yaml as one list). Entry: name (its id first: the runner picks by it), gaps, k (pytest -k;
+# "tests/<file>.py::" runs that file), edits: [{file, old, new}] (each old found exactly once).
+- name: CAL1 back of head measured on one camera at one time
+  gaps: Calibration (calib)
+  k: tests/test_rules_g.py::back_of_head_rule_is_measured
+  edits:
+  - file: src/rules/back_of_head.js
+    old: '  function at(W, t, built, seen, c, speaker, skip, subject){ if (!c) return [];'
+    new: '  function at(W, t, built, seen, c, speaker, skip, subject){ return [];'
+- name: CAL2 a limb through a post between its joints
+  gaps: Calibration (calib), PJ3
+  k: tests/test_rules_g.py::limb_through_a_post
+  edits:
+  - file: src/rules/interpenetration.js
+    old: '      for (const k of [.25, .5, .75]){ out[`hip_${s}${k}`] = lerp(an.hip, kn, k); out[`knee_${s}${k}`] = lerp(kn, an[''foot_'' + s], k); }'
+    new: '      for (const k of []){ out[`hip_${s}${k}`] = lerp(an.hip, kn, k); out[`knee_${s}${k}`] = lerp(kn, an[''foot_'' + s], k); }'
+  - file: src/rules/interpenetration.js
+    old: '        for (const k of [.25, .5, .75]){ out[`elbow_${s}${k}`] = lerp(sh, el, k); out[`hand_${s}${k}`] = lerp(el, hd, k); } } }'
+    new: '        for (const k of []){ out[`elbow_${s}${k}`] = lerp(sh, el, k); out[`hand_${s}${k}`] = lerp(el, hd, k); } } }'
+- name: CAL3 a small back of the shot's main person
+  gaps: Calibration (calib), G1, G1b
+  k: tests/test_rules_g.py::small_back_of_the_shot
+  edits:
+  - file: src/rules/back_of_head.js
+    old: '      const f = share(id, t); if (f < BACK_SHARE) out[id]'
+    new: '      const f = share(id, t); if (false) out[id]'
+- name: CAL4 an action too small to read
+  gaps: Calibration (calib), G7
+  k: tests/test_rules_g.py::too_small_to_read
+  edits:
+  - file: src/rules/action_seen.js
+    old: '          if (h < ACT_MIN_H) out.push('
+    new: '          if (false) out.push('

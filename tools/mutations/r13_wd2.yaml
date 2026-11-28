@@ -1,0 +1,29 @@
+# Mutations for lane r13-wd2 (docs/gaps.md WD2: gesture_open standard).
+- name: WD2a wave or point toward back of set turns the actor away from the held half
+  gaps: WD2
+  k: tests/test_r13_wd2.py::test_wave_to_target_behind_held_half_keeps_face_open
+  edits:
+  - file: src/standards/gesture_open.js
+    old: "    if (A.facing(want) >= Math.cos(me.OPEN * D)) return;"
+    new: "    if (true) return;"
+- name: WD2b gesture_open forgets to recompute step duration when pre-turn changes
+  gaps: WD2
+  k: tests/test_r13_wd2.py::test_wave_to_target_behind_held_half_keeps_face_open
+  edits:
+  - file: src/standards/gesture_open.js
+    old: "    const h = A.into(want, me.TURN);"
+    new: "    const h = want;"
+- name: WD2c listener_open ignores wave recipients (wave.js never applies p.listen)
+  gaps: WD2
+  k: tests/test_r13_wd2.py::test_wave_recipient_opposite_master_opens_face_to_held_half
+  edits:
+  - file: src/actions/wave.js
+    old: "    if (p.listen && PM.has('standard', 'listener_open')) PM.get('standard', 'listener_open').look(F, p.listen, p.dur);"
+    new: "    if (false && p.listen && PM.has('standard', 'listener_open')) PM.get('standard', 'listener_open').look(F, p.listen, p.dur);"
+- name: WD2d listener_open does not centre near-opposite recipients toward the master
+  gaps: WD2
+  k: tests/test_r13_wd2.py::test_wave_recipient_opposite_master_opens_face_to_held_half
+  edits:
+  - file: src/standards/listener_open.js
+    old: "    const lim = A.facing(want) < -.7 ? me.OPPOSITE : me.OPEN;"
+    new: "    const lim = me.OPEN;"

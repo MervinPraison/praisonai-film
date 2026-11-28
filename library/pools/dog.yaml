@@ -1,0 +1,9 @@
+doc: "the choices a seeded dog is drawn from (slots as in human.yaml)"
+slots:
+  - set: [color, belly]
+    pick: [["#c98a4b", "#f3e2c4"], ["#3d3935", "#e8e1cf"], ["#f0d9a8", "#fbf3e2"], ["#8a5a3a", "#d9b48a"], ["#e8e4dc", "#fbfaf3"], ["#b07038", "#3d3935"]]
+  - {set: size, from: .75, span: .5, round: 2}
+  - {set: ears, pick: [floppy, floppy, pointy, small]}
+  - {set: tail, pick: [long, long, curly, short]}
+  - {set: spots, chance: .25, value: "#3d3935", else: null}
+  - {set: collar, pick: [tomato, cobalt, mint, null]}

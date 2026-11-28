@@ -1,0 +1,2 @@
+doc: "realistic: closer to real adult proportions (a smaller head, longer legs) than the default toy look"
+proportions: {head: .8, leg: 1.12, torso: 1.04, arm: 1.06, width: .94}

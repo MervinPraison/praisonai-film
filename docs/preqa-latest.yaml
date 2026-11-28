@@ -1,0 +1,1916 @@
+# bin/film preqa (tools/preqa/_core.py): every predicted issue, errors first
+films:
+- demo-cams
+- demo-chars
+- demo-life
+- demo-street
+- demo-worlds
+- miras-letter
+- park-day
+- street-corner
+- tea-time
+seconds: 0.1
+film_seconds:
+  demo-cams:
+    gate_tiers: 340.5
+    rule_verdicts: 0.6
+    label_verdicts: 36.6
+    determinism: 31.5
+  demo-chars:
+    gate_tiers: 607.3
+    rule_verdicts: 0.4
+    label_verdicts: 43.1
+    determinism: 58.0
+  demo-life:
+    gate_tiers: 47.3
+    rule_verdicts: 0.2
+    label_verdicts: 1.4
+    determinism: 23.3
+  demo-street:
+    gate_tiers: 194.3
+    rule_verdicts: 0.2
+    label_verdicts: 34.7
+    determinism: 23.7
+  demo-worlds:
+    gate_tiers: 73.0
+    rule_verdicts: 0.1
+    label_verdicts: 19.8
+    determinism: 7.4
+  miras-letter:
+    gate_tiers: 84.3
+    rule_verdicts: 0.1
+    label_verdicts: 11.5
+    determinism: 7.2
+  park-day:
+    gate_tiers: 1200.0
+    rule_verdicts: 0.9
+    label_verdicts: 0.0
+    determinism: 143.2
+  street-corner:
+    gate_tiers: 170.0
+    rule_verdicts: 0.1
+    label_verdicts: 48.6
+    determinism: 12.4
+  tea-time:
+    gate_tiers: 111.7
+    rule_verdicts: 0.2
+    label_verdicts: 24.6
+    determinism: 17.7
+counts:
+  error: 36
+  warn: 49
+  info: 59
+data:
+  agreement:
+    rules:
+      back_of_head:
+        faults: 10
+        caught: 0
+        ok: 47
+        ok_flagged: 0
+      edge_crop:
+        faults: 7
+        caught: 4
+        ok: 47
+        ok_flagged: 3
+      cut_by_frame_edge:
+        faults: 7
+        caught: 0
+        ok: 47
+        ok_flagged: 1
+      interpenetration:
+        faults: 19
+        caught: 2
+        ok: 47
+        ok_flagged: 0
+      action_seen:
+        faults: 7
+        caught: 1
+        ok: 47
+        ok_flagged: 0
+      face_hidden:
+        faults: 2
+        caught: 0
+        ok: 47
+        ok_flagged: 0
+      bubble_tail:
+        faults: 2
+        caught: 0
+        ok: 47
+        ok_flagged: 0
+      empty_frame:
+        faults: 7
+        caught: 5
+        ok: 47
+        ok_flagged: 4
+      last_shot_medium:
+        faults: 3
+        caught: 0
+        ok: 47
+        ok_flagged: 0
+      hangs_from:
+        faults: 1
+        caught: 0
+        ok: 47
+        ok_flagged: 0
+    classes:
+      back of head:
+        n: 10
+        caught: 0
+        rules:
+        - back_of_head
+      tangent behind a head:
+        n: 1
+        caught: 0
+        rules: []
+      cut by the frame edge:
+        n: 6
+        caught: 5
+        rules:
+        - edge_crop
+        - cut_by_frame_edge
+      body through body or furniture:
+        n: 16
+        caught: 2
+        rules:
+        - interpenetration
+      action not seen:
+        n: 2
+        caught: 0
+        rules:
+        - action_seen
+      speaker small on a wide:
+        n: 1
+        caught: 0
+        rules: []
+      bubble without tail:
+        n: 2
+        caught: 0
+        rules:
+        - bubble_tail
+      mostly empty ground:
+        n: 4
+        caught: 4
+        rules:
+        - empty_frame
+        - last_shot_medium
+      drawing fault:
+        n: 2
+        caught: 0
+        rules: []
+      last shot too wide:
+        n: 1
+        caught: 0
+        rules:
+        - last_shot_medium
+      unclassified:
+        n: 2
+        caught: 0
+        rules: []
+    ok_frames: 47
+issues:
+- film: demo-cams
+  time_s: 0.6
+  shot: hand
+  rule: shot_geometry
+  gap: G2
+  severity: error
+  measured: null
+  bar: null
+  fix: restage
+  lane: rs3
+  predictor: gate_tiers
+  what: 'edit hand 0.6-2.2 s (glide): rex cut by the left edge at 1.4 s (measured on the frame)'
+- film: demo-cams
+  time_s: 2.2
+  shot: hand
+  rule: shot_geometry
+  gap: G2
+  severity: error
+  measured: null
+  bar: null
+  fix: restage
+  lane: rs3
+  predictor: gate_tiers
+  what: 'edit hand 2.2-6.5 s (blend_2_glide_mira_mcu): rex cut by the left edge at 2.5 s (measured on the frame)'
+- film: demo-cams
+  time_s: 2.4
+  shot: cut:auto_two_shot_sam_mira_two_shot_g60_31_38
+  rule: edge_crop
+  gap: G
+  severity: error
+  measured: null
+  bar: null
+  fix: restage
+  lane: rs3
+  predictor: rule_verdicts
+  what: 'edit cut, shot 2.40-6.46 s (auto_two_shot_sam_mira_two_shot_g60_31_38, conversation): the flower_bed bed1 cut by the frame edge'
+- film: demo-cams
+  time_s: 2.4
+  shot: cut:auto_two_shot_sam_mira_two_shot_g60_31_38
+  rule: edge_crop
+  gap: G
+  severity: error
+  measured: null
+  bar: null
+  fix: restage
+  lane: rs3
+  predictor: rule_verdicts
+  what: 'edit cut, shot 2.40-6.46 s (auto_two_shot_sam_mira_two_shot_g60_31_38, conversation): the flower_bed bed2 cut by the frame edge'
+- film: demo-cams
+  time_s: 2.4
+  shot: cut:auto_two_shot_sam_mira_two_shot_g60_31_38
+  rule: empty_frame
+  gap: G
+  severity: error
+  measured: 0.533
+  bar: 0.4
+  fix: rule-calibration
+  lane: preqa
+  predictor: rule_verdicts
+  what: 'edit cut, shot 2.40-6.46 s (auto_two_shot_sam_mira_two_shot_g60_31_38, conversation): more than 40% of the frame empty ground'
+- film: demo-cams
+  time_s: 6.46
+  shot: cut:sam_ots
+  rule: edge_crop
+  gap: G
+  severity: error
+  measured: null
+  bar: null
+  fix: restage
+  lane: rs3
+  predictor: rule_verdicts
+  what: 'edit cut, shot 6.46-9.46 s (sam_ots, pin): the bench bench cut by the frame edge'
+- film: demo-cams
+  time_s: 6.5
+  shot: cut
+  rule: shot_geometry
+  gap: G2
+  severity: error
+  measured: null
+  bar: null
+  fix: restage
+  lane: rs3
+  predictor: gate_tiers
+  what: 'edit cut 6.5-9.5 s (sam_ots): pinned, but the bench bench cut by the frame edge'
+- film: demo-cams
+  time_s: 6.5
+  shot: hand
+  rule: shot_geometry
+  gap: G2
+  severity: error
+  measured: null
+  bar: null
+  fix: restage
+  lane: rs3
+  predictor: gate_tiers
+  what: 'edit hand 6.5-9.2 s (sam_ots): sam cut by the bottom edge at 6.7 s (measured on the frame)'
+- film: demo-cams
+  time_s: 9.46
+  shot: cut:auto_two_shot_sam_mira_two_shot_g190_31_38_irex
+  rule: edge_crop
+  gap: G
+  severity: error
+  measured: null
+  bar: null
+  fix: restage
+  lane: rs3
+  predictor: rule_verdicts
+  what: 'edit cut, shot 9.46-12.36 s (auto_two_shot_sam_mira_two_shot_g190_31_38_irex, conversation): the tree tree1 cut by the frame edge'
+- film: demo-cams
+  time_s: 9.46
+  shot: cut:auto_two_shot_sam_mira_two_shot_g190_31_38_irex
+  rule: empty_frame
+  gap: G
+  severity: error
+  measured: 0.6198
+  bar: 0.4
+  fix: rule-calibration
+  lane: preqa
+  predictor: rule_verdicts
+  what: 'edit cut, shot 9.46-12.36 s (auto_two_shot_sam_mira_two_shot_g190_31_38_irex, conversation): more than 40% of the frame empty ground'
+- film: demo-cams
+  time_s: 10.8
+  shot: hand
+  rule: shot_geometry
+  gap: G2
+  severity: error
+  measured: null
+  bar: null
+  fix: restage
+  lane: rs3
+  predictor: gate_tiers
+  what: 'edit hand 10.8-12.4 s (mira_mcu): sam cut by the bottom edge; mira cut by the bottom edge at 11.0 s (measured on the frame)'
+- film: demo-cams
+  time_s: 12.36
+  shot: cut:auto_medium_sam_medium_g90_28_16_imira_rex_th_inc
+  rule: edge_crop
+  gap: G
+  severity: error
+  measured: null
+  bar: null
+  fix: restage
+  lane: rs3
+  predictor: rule_verdicts
+  what: 'edit cut, shot 12.36-16.36 s (auto_medium_sam_medium_g90_28_16_imira_rex_th_inc, speaker): the picnic_table picnic cut by the frame edge'
+- film: demo-chars
+  time_s: 2.4
+  shot: cut:auto_two_shot_mira_bo_two_shot_g30_31_38
+  rule: empty_frame
+  gap: G
+  severity: error
+  measured: 0.5903
+  bar: 0.4
+  fix: rule-calibration
+  lane: preqa
+  predictor: rule_verdicts
+  what: 'edit cut, shot 2.40-6.41 s (auto_two_shot_mira_bo_two_shot_g30_31_38, conversation): more than 40% of the frame empty ground'
+- film: demo-chars
+  time_s: 6.41
+  shot: cut:auto_two_shot_mira_bo_two_shot_g98_63_16
+  rule: empty_frame
+  gap: G
+  severity: error
+  measured: 0.6771
+  bar: 0.4
+  fix: rule-calibration
+  lane: preqa
+  predictor: rule_verdicts
+  what: 'edit cut, shot 6.41-9.41 s (auto_two_shot_mira_bo_two_shot_g98_63_16, conversation): more than 40% of the frame empty ground'
+- film: demo-chars
+  time_s: 9.41
+  shot: cut:auto_two_shot_mira_lin_two_shot_g0_52_38
+  rule: empty_frame
+  gap: G
+  severity: error
+  measured: 0.849
+  bar: 0.4
+  fix: rule-calibration
+  lane: preqa
+  predictor: rule_verdicts
+  what: 'edit cut, shot 9.41-13.61 s (auto_two_shot_mira_lin_two_shot_g0_52_38, conversation): more than 40% of the frame empty ground'
+- film: demo-chars
+  time_s: 13.61
+  shot: cut:auto_two_shot_mira_bo__1_25_high
+  rule: empty_frame
+  gap: G
+  severity: error
+  measured: 0.6424
+  bar: 0.4
+  fix: rule-calibration
+  lane: preqa
+  predictor: rule_verdicts
+  what: 'edit cut, shot 13.61-18.01 s (auto_two_shot_mira_bo__1_25_high, conversation): more than 40% of the frame empty ground'
+- film: demo-life
+  time_s: 7
+  shot: leo
+  rule: determinism
+  gap: D
+  severity: error
+  measured: 0.0
+  bar: 0
+  fix: engine
+  lane: cams2
+  predictor: determinism
+  what: 'the automatic cut''s cameras turned down: pose leo differs by 1.78e-15 (first worst at 7.00 s)'
+- film: demo-street
+  time_s: 12.17
+  shot: cut:auto_two_shot_ada_sam_two_shot_g15_32_38
+  rule: empty_frame
+  gap: G
+  severity: error
+  measured: 0.5747
+  bar: 0.4
+  fix: rule-calibration
+  lane: preqa
+  predictor: rule_verdicts
+  what: 'edit cut, shot 12.17-16.17 s (auto_two_shot_ada_sam_two_shot_g15_32_38, conversation): more than 40% of the frame empty ground'
+- film: demo-worlds
+  time_s: 2.5
+  shot: nana
+  rule: determinism
+  gap: D
+  severity: error
+  measured: 0.0
+  bar: 0
+  fix: engine
+  lane: cams2
+  predictor: determinism
+  what: 'the automatic cut''s cameras turned down: cam nana differs by 2.84e-14 (first worst at 2.50 s)'
+- film: demo-worlds
+  time_s: 2.5
+  shot: low
+  rule: determinism
+  gap: D
+  severity: error
+  measured: 0.0
+  bar: 0
+  fix: engine
+  lane: cams2
+  predictor: determinism
+  what: 'the automatic cut''s cameras turned down: cam low differs by 2.84e-14 (first worst at 2.50 s)'
+- film: demo-worlds
+  time_s: 11.6
+  shot: cut
+  rule: night_room_light
+  gap: G3
+  severity: error
+  measured: null
+  bar: null
+  fix: restage
+  lane: rs3
+  predictor: gate_tiers
+  what: 'edit cut: the room is lit like day at 11.6 s: its floor away from the lamps is 1.3x as bright as the ground outside (at most 1.25x at night)'
+- film: miras-letter
+  time_s: 8.82
+  shot: auto:auto_wide_mira_wide_g90_59_16
+  rule: empty_frame
+  gap: G
+  severity: error
+  measured: 0.4861
+  bar: 0.4
+  fix: rule-calibration
+  lane: preqa
+  predictor: rule_verdicts
+  what: 'edit auto, shot 8.82-10.52 s (auto_wide_mira_wide_g90_59_16, arriving): more than 40% of the frame empty ground'
+- film: park-day
+  time_s: 5.38
+  shot: cut:auto_wide_nana_wide_g255_83_16
+  rule: edge_crop
+  gap: G
+  severity: error
+  measured: null
+  bar: null
+  fix: restage
+  lane: rs3
+  predictor: rule_verdicts
+  what: 'edit cut, shot 5.38-9.15 s (auto_wide_nana_wide_g255_83_16, moving): the picnic_table picnic cut by the frame edge'
+- film: park-day
+  time_s: 9.15
+  shot: cut:auto_wide_nana_wide_g240_44_16
+  rule: edge_crop
+  gap: G
+  severity: error
+  measured: null
+  bar: null
+  fix: restage
+  lane: rs3
+  predictor: rule_verdicts
+  what: 'edit cut, shot 9.15-11.47 s (auto_wide_nana_wide_g240_44_16, moving): the picnic_table picnic cut by the frame edge'
+- film: park-day
+  time_s: 11.47
+  shot: cut:auto_wide_nana_wide_g105_57_38
+  rule: empty_frame
+  gap: G
+  severity: error
+  measured: 0.6337
+  bar: 0.4
+  fix: rule-calibration
+  lane: preqa
+  predictor: rule_verdicts
+  what: 'edit cut, shot 11.47-13.17 s (auto_wide_nana_wide_g105_57_38, arriving): more than 40% of the frame empty ground'
+- film: park-day
+  time_s: 13.17
+  shot: cut:auto_medium_nana_medium_g0_30_38
+  rule: empty_frame
+  gap: G
+  severity: error
+  measured: 0.4497
+  bar: 0.4
+  fix: rule-calibration
+  lane: preqa
+  predictor: rule_verdicts
+  what: 'edit cut, shot 13.17-15.39 s (auto_medium_nana_medium_g0_30_38, arrived): more than 40% of the frame empty ground'
+- film: park-day
+  time_s: 15.39
+  shot: cut:auto_wide_pip_wide_g330_85_38
+  rule: edge_crop
+  gap: G
+  severity: error
+  measured: null
+  bar: null
+  fix: restage
+  lane: rs3
+  predictor: rule_verdicts
+  what: 'edit cut, shot 15.39-18.39 s (auto_wide_pip_wide_g330_85_38, moving): the fence fence cut by the frame edge'
+- film: park-day
+  time_s: 15.39
+  shot: cut:auto_wide_pip_wide_g330_85_38
+  rule: edge_crop
+  gap: G
+  severity: error
+  measured: null
+  bar: null
+  fix: restage
+  lane: rs3
+  predictor: rule_verdicts
+  what: 'edit cut, shot 15.39-18.39 s (auto_wide_pip_wide_g330_85_38, moving): the tree tree3 cut by the frame edge'
+- film: park-day
+  time_s: 15.39
+  shot: cut:auto_wide_pip_wide_g330_85_38
+  rule: edge_crop
+  gap: G
+  severity: error
+  measured: null
+  bar: null
+  fix: restage
+  lane: rs3
+  predictor: rule_verdicts
+  what: 'edit cut, shot 15.39-18.39 s (auto_wide_pip_wide_g330_85_38, moving): the swing swing cut by the frame edge'
+- film: park-day
+  time_s: 15.39
+  shot: cut:auto_wide_pip_wide_g330_85_38
+  rule: edge_crop
+  gap: G
+  severity: error
+  measured: null
+  bar: null
+  fix: restage
+  lane: rs3
+  predictor: rule_verdicts
+  what: 'edit cut, shot 15.39-18.39 s (auto_wide_pip_wide_g330_85_38, moving): the tree tree2 cut by the frame edge'
+- film: park-day
+  time_s: 20.09
+  shot: cut:auto_two_shot_leo_nana_two_shot_g0_58_38_ipip
+  rule: edge_crop
+  gap: G
+  severity: error
+  measured: null
+  bar: null
+  fix: restage
+  lane: rs3
+  predictor: rule_verdicts
+  what: 'edit cut, shot 20.09-23.29 s (auto_two_shot_leo_nana_two_shot_g0_58_38_ipip, conversation): the picnic_table picnic cut by the frame edge'
+- film: park-day
+  time_s: 20.09
+  shot: cut:auto_two_shot_leo_nana_two_shot_g0_58_38_ipip
+  rule: edge_crop
+  gap: G
+  severity: error
+  measured: null
+  bar: null
+  fix: restage
+  lane: rs3
+  predictor: rule_verdicts
+  what: 'edit cut, shot 20.09-23.29 s (auto_two_shot_leo_nana_two_shot_g0_58_38_ipip, conversation): the tree tree2 cut by the frame edge'
+- film: park-day
+  time_s: 20.09
+  shot: cut:auto_two_shot_leo_nana_two_shot_g0_58_38_ipip
+  rule: empty_frame
+  gap: G
+  severity: error
+  measured: 0.5642
+  bar: 0.4
+  fix: rule-calibration
+  lane: preqa
+  predictor: rule_verdicts
+  what: 'edit cut, shot 20.09-23.29 s (auto_two_shot_leo_nana_two_shot_g0_58_38_ipip, conversation): more than 40% of the frame empty ground'
+- film: street-corner
+  time_s: 2.5
+  shot: pair
+  rule: determinism
+  gap: D
+  severity: error
+  measured: 0.0
+  bar: 0
+  fix: engine
+  lane: cams2
+  predictor: determinism
+  what: 'the automatic cut''s cameras turned down: cam pair differs by 1.42e-14 (first worst at 2.50 s)'
+- film: street-corner
+  time_s: 3.5
+  shot: walk
+  rule: determinism
+  gap: D
+  severity: error
+  measured: 0.0
+  bar: 0
+  fix: engine
+  lane: cams2
+  predictor: determinism
+  what: 'the automatic cut''s cameras turned down: cam walk differs by 1.42e-14 (first worst at 3.50 s)'
+- film: tea-time
+  time_s: 9.67
+  shot: cut:auto_closeup_nana_in_139_high
+  rule: action_seen
+  gap: G
+  severity: error
+  measured: null
+  bar: null
+  fix: restage
+  lane: rs3
+  predictor: rule_verdicts
+  what: 'edit cut, shot 9.67-14.17 s (auto_closeup_nana_in_139_high, arrived): the counter of nana''s put out of frame'
+- film: demo-cams
+  time_s: 2.8
+  shot: auto_two_shot_sam_mira_two_shot_g60_31_38
+  rule: back_of_head
+  gap: G
+  severity: warn
+  measured: null
+  bar: null
+  fix: rule-calibration
+  lane: pixjudge
+  predictor: rule_agreement
+  what: 'labelled fault not caught (back of head): Sam seen from behind/3-4 back in the two-shot, only beard edge and one eye visible while Mira talks to him'
+- film: demo-cams
+  time_s: 2.8
+  shot: null
+  rule: none
+  gap: G
+  severity: warn
+  measured: null
+  bar: null
+  fix: engine
+  lane: pixjudge
+  predictor: rule_agreement
+  what: 'missing rule: reviewer fault ''tangent behind a head'' no rule judges: grey rock sits directly behind Mira''s head (reads as a bun/hood)'
+- film: demo-cams
+  time_s: 9.86
+  shot: auto_two_shot_sam_mira_two_shot_g190_31_38_irex
+  rule: action_seen
+  gap: G
+  severity: warn
+  measured: null
+  bar: null
+  fix: rule-calibration
+  lane: pixjudge
+  predictor: rule_agreement
+  what: 'labelled fault not caught (action not seen): Rex''s jump not visible in any sampled frame; he stands/walks, Mira says "What a jump!" over a dog on the ground'
+- film: demo-cams
+  time_s: 9.86
+  shot: auto_two_shot_sam_mira_two_shot_g190_31_38_irex
+  rule: interpenetration
+  gap: G
+  severity: warn
+  measured: null
+  bar: null
+  fix: rule-calibration
+  lane: pixjudge
+  predictor: rule_agreement
+  what: 'labelled fault not caught (body through body or furniture): Rex''s head is inside the near flower planter (body overlapping its box)'
+- film: demo-cams
+  time_s: 9.86
+  shot: auto_two_shot_sam_mira_two_shot_g190_31_38_irex
+  rule: interpenetration
+  gap: G
+  severity: warn
+  measured: null
+  bar: null
+  fix: rule-calibration
+  lane: pixjudge
+  predictor: rule_agreement
+  what: 'labelled fault not caught (body through body or furniture): Sam stands behind the bench with the seat cutting his legs: reads as standing inside the bench'
+- film: demo-cams
+  time_s: 12.76
+  shot: null
+  rule: none
+  gap: G
+  severity: warn
+  measured: null
+  bar: null
+  fix: engine
+  lane: pixjudge
+  predictor: rule_agreement
+  what: 'missing rule: reviewer fault ''speaker small on a wide'' no rule judges: "speaker" shot on Sam is a high wide: Sam small (head ~8% of frame height), not
+    a medium'
+- film: demo-chars
+  time_s: 2.8
+  shot: auto_two_shot_mira_bo_two_shot_g30_31_38
+  rule: back_of_head/face_hidden
+  gap: G
+  severity: warn
+  measured: null
+  bar: null
+  fix: rule-calibration
+  lane: pixjudge
+  predictor: rule_agreement
+  what: 'labelled fault not caught (back of head): Mira''s line: Bo''s afro (back of head) fills the frame centre-left, Mira half hidden behind it; Lin stands apart
+    in profile looking away whil'
+- film: demo-chars
+  time_s: 2.8
+  shot: auto_two_shot_mira_bo_two_shot_g30_31_38
+  rule: bubble_tail
+  gap: G
+  severity: warn
+  measured: null
+  bar: null
+  fix: rule-calibration
+  lane: pixjudge
+  predictor: rule_agreement
+  what: 'labelled fault not caught (bubble without tail): Mira speaking but bubble is a corner box without tail while she is on screen'
+- film: demo-chars
+  time_s: 6.0
+  shot: auto_two_shot_mira_bo_two_shot_g30_31_38
+  rule: back_of_head
+  gap: G
+  severity: warn
+  measured: null
+  bar: null
+  fix: rule-calibration
+  lane: pixjudge
+  predictor: rule_agreement
+  what: 'labelled fault not caught (back of head): Bo''s line: Mira and Lin both shown from behind (back of beanie, back of head) in the foreground'
+- film: demo-chars
+  time_s: 9.0
+  shot: auto_two_shot_mira_bo_two_shot_g98_63_16
+  rule: back_of_head/interpenetration
+  gap: G
+  severity: warn
+  measured: null
+  bar: null
+  fix: rule-calibration
+  lane: pixjudge
+  predictor: rule_agreement
+  what: 'labelled fault not caught (back of head): Lin''s line: Bo''s afro, back to camera, fills the lower centre; Lin''s head pushed into the umbrella canopy (hair
+    overlaps the canopy rim, top'
+- film: demo-chars
+  time_s: 13.2
+  shot: auto_two_shot_mira_lin_two_shot_g0_52_38
+  rule: back_of_head/interpenetration
+  gap: G
+  severity: warn
+  measured: null
+  bar: null
+  fix: rule-calibration
+  lane: pixjudge
+  predictor: rule_agreement
+  what: 'labelled fault not caught (back of head): Bo''s last line: Lin and Mira from behind; umbrella shaft runs down through the back of Lin''s head'
+- film: demo-life
+  time_s: 5.13
+  shot: auto_medium_mira_medium_g240_57_16
+  rule: back_of_head/interpenetration
+  gap: G
+  severity: warn
+  measured: null
+  bar: null
+  fix: rule-calibration
+  lane: pixjudge
+  predictor: rule_agreement
+  what: 'labelled fault not caught (back of head): two-shot staged with Leo directly in front of Mira''s legs (his head at her hip, bodies overlap): reads as Leo
+    standing inside Mira, and Leo '
+- film: demo-life
+  time_s: 5.13
+  shot: auto_medium_mira_medium_g240_57_16
+  rule: bubble_tail
+  gap: G
+  severity: warn
+  measured: null
+  bar: null
+  fix: rule-calibration
+  lane: pixjudge
+  predictor: rule_agreement
+  what: 'labelled fault not caught (bubble without tail): "Leo! You came!" bubble tail is a long horizontal spike reaching across to Mira''s ear'
+- film: demo-life
+  time_s: 17.33
+  shot: auto_closeup_mira_25_high
+  rule: back_of_head/action_seen/last_shot_medium
+  gap: G
+  severity: warn
+  measured: null
+  bar: null
+  fix: rule-calibration
+  lane: pixjudge
+  predictor: rule_agreement
+  what: 'labelled fault not caught (back of head): last shot (Mira keys): Leo shown from behind (back of head + backpack fill the frame centre) and no keys/gesture
+    is visible, Mira just looks'
+- film: demo-street
+  time_s: 9.89
+  shot: auto_wide_ada_wide_g0_159_16_isam
+  rule: back_of_head
+  gap: G
+  severity: warn
+  measured: null
+  bar: null
+  fix: rule-calibration
+  lane: pixjudge
+  predictor: rule_agreement
+  what: 'labelled fault not caught (back of head): Ada seen only from behind for the whole approach (~4 s) before the line'
+- film: demo-street
+  time_s: 10.29
+  shot: auto_wide_ada_wide_g0_159_16_isam
+  rule: interpenetration
+  gap: G
+  severity: warn
+  measured: null
+  bar: null
+  fix: rule-calibration
+  lane: pixjudge
+  predictor: rule_agreement
+  what: 'labelled fault not caught (body through body or furniture): lamp post runs in front of Sam on the bench (pole through his legs) as Ada approaches'
+- film: demo-street
+  time_s: 14.07
+  shot: auto_two_shot_ada_sam_two_shot_g15_32_38
+  rule: interpenetration
+  gap: G
+  severity: warn
+  measured: null
+  bar: null
+  fix: rule-calibration
+  lane: pixjudge
+  predictor: rule_agreement
+  what: 'labelled fault not caught (body through body or furniture): Sam seated on the bench with his legs/knees drawn through the bench slats and back (bench in
+    front of and through his body)'
+- film: demo-worlds
+  time_s: 5.46
+  shot: auto_closeup_nana_in214_high
+  rule: action_seen
+  gap: G
+  severity: warn
+  measured: null
+  bar: null
+  fix: rule-calibration
+  lane: pixjudge
+  predictor: rule_agreement
+  what: 'labelled fault not caught (action not seen): rain is not visible anywhere: the "rain" is only dark ground with puddle rings outside the room, nothing falls,
+    though the line is "Listen t'
+- film: demo-worlds
+  time_s: 10.08
+  shot: auto_medium_nana_medium_g0_54_16
+  rule: edge_crop/cut_by_frame_edge
+  gap: G
+  severity: warn
+  measured: null
+  bar: null
+  fix: rule-calibration
+  lane: pixjudge
+  predictor: rule_agreement
+  what: 'labelled fault not caught (cut by the frame edge): potted plant''s crown sits right behind Nana''s head (reads as growing out of it) at the cut to the table
+    shot; lamp shade cut by the bottom e'
+- film: demo-worlds
+  time_s: 10.08
+  shot: auto_medium_nana_medium_g0_54_16
+  rule: interpenetration
+  gap: G
+  severity: warn
+  measured: null
+  bar: null
+  fix: rule-calibration
+  lane: pixjudge
+  predictor: rule_agreement
+  what: 'labelled fault not caught (body through body or furniture): arrives at the table: she stands against the table corner, body touching/inside its edge before
+    sitting, ~1.7 s of standing still'
+- film: demo-worlds
+  time_s: 11.78
+  shot: auto_medium_nana_medium_g45_54_16
+  rule: interpenetration
+  gap: G
+  severity: warn
+  measured: null
+  bar: null
+  fix: rule-calibration
+  lane: pixjudge
+  predictor: rule_agreement
+  what: 'labelled fault not caught (body through body or furniture): seated line: her far arm overlaps the chair back (arm through chair post)'
+- film: miras-letter
+  time_s: 10.1
+  shot: auto_wide_mira_wide_g90_59_16
+  rule: back_of_head/action_seen
+  gap: G
+  severity: warn
+  measured: null
+  bar: null
+  fix: rule-calibration
+  lane: pixjudge
+  predictor: rule_agreement
+  what: 'labelled fault not caught (back of head): OTS at the mailbox is the back of Mira''s head and shoulders with the mailbox''s underside filling the top: her
+    face is never seen and nothing'
+- film: miras-letter
+  time_s: 12.5
+  shot: null
+  rule: none
+  gap: G
+  severity: warn
+  measured: null
+  bar: null
+  fix: engine
+  lane: pixjudge
+  predictor: rule_agreement
+  what: 'missing rule: reviewer fault ''drawing fault'' no rule judges: mailbox opened toward camera reads as a black disc with a white card; the open door is a flat
+    red ellipse floating beside the pole, with a l'
+- film: miras-letter
+  time_s: 17.67
+  shot: auto_eye_level_mira_in_9
+  rule: last_shot_medium
+  gap: G
+  severity: warn
+  measured: null
+  bar: null
+  fix: rule-calibration
+  lane: pixjudge
+  predictor: rule_agreement
+  what: 'labelled fault not caught (last shot too wide): last shot pulls back to the wide: Mira and the letter tiny for the final ~2 s, the payoff is lost'
+- film: street-corner
+  time_s: 8.57
+  shot: auto_medium_priya__35_high
+  rule: interpenetration
+  gap: G
+  severity: warn
+  measured: null
+  bar: null
+  fix: rule-calibration
+  lane: pixjudge
+  predictor: rule_agreement
+  what: 'labelled fault not caught (body through body or furniture): Rex''s head/snout pushed into the end of the bench (dog through the bench)'
+- film: street-corner
+  time_s: 8.57
+  shot: auto_medium_priya__35_high
+  rule: interpenetration/face_hidden
+  gap: G
+  severity: warn
+  measured: null
+  bar: null
+  fix: rule-calibration
+  lane: pixjudge
+  predictor: rule_agreement
+  what: 'labelled fault not caught (body through body or furniture): two-shot: Priya stands pressed against Sam, her cap/head overlapping his shoulder and arm (bodies
+    intersect); she is in profile, face hidden'
+- film: street-corner
+  time_s: 11.37
+  shot: auto_medium_priya__35_high
+  rule: back_of_head
+  gap: G
+  severity: warn
+  measured: null
+  bar: null
+  fix: rule-calibration
+  lane: pixjudge
+  predictor: rule_agreement
+  what: 'labelled fault not caught (back of head): Priya''s line: Sam seen from behind (back of head) in the centre of the frame'
+- film: street-corner
+  time_s: 14.37
+  shot: auto_two_shot_shot_priya_sam_both44_level_inc
+  rule: interpenetration
+  gap: G
+  severity: warn
+  measured: null
+  bar: null
+  fix: rule-calibration
+  lane: pixjudge
+  predictor: rule_agreement
+  what: 'labelled fault not caught (body through body or furniture): Rex''s head/snout pushed into the end of the bench (dog through the bench)'
+- film: street-corner
+  time_s: 20.67
+  shot: auto_medium_priya_medium_g0_21_38_inc
+  rule: interpenetration
+  gap: G
+  severity: warn
+  measured: null
+  bar: null
+  fix: rule-calibration
+  lane: pixjudge
+  predictor: rule_agreement
+  what: 'labelled fault not caught (body through body or furniture): traffic-light post and lamp post run full height through the right third of the frame in front
+    of the scene'
+- film: street-corner
+  time_s: 20.67
+  shot: auto_medium_priya_medium_g0_21_38_inc
+  rule: interpenetration/action_seen
+  gap: G
+  severity: warn
+  measured: null
+  bar: null
+  fix: rule-calibration
+  lane: pixjudge
+  predictor: rule_agreement
+  what: 'labelled fault not caught (body through body or furniture): "Priya sits" shot: nobody sits: Sam stands in front of the bench facing camera, Priya stands;
+    Rex''s body overlaps Sam''s hip'
+- film: tea-time
+  time_s: 14.57
+  shot: auto_two_shot_nana_cat_two_shot_g300_57_16
+  rule: interpenetration
+  gap: G
+  severity: warn
+  measured: null
+  bar: null
+  fix: rule-calibration
+  lane: pixjudge
+  predictor: rule_agreement
+  what: 'labelled fault not caught (body through body or furniture): cat walks into the chair legs under the table (overlaps the chair)'
+- film: tea-time
+  time_s: 14.57
+  shot: null
+  rule: none
+  gap: G
+  severity: warn
+  measured: null
+  bar: null
+  fix: engine
+  lane: pixjudge
+  predictor: rule_agreement
+  what: 'missing rule: reviewer fault ''unclassified'' no rule judges: both lines play on wides: Nana''s head ~6-8% of frame height, face hard to read'
+- film: tea-time
+  time_s: 21.14
+  shot: auto_medium_nana_medium_g75_54_16
+  rule: interpenetration/edge_crop/cut_by_frame_edge
+  gap: G
+  severity: warn
+  measured: null
+  bar: null
+  fix: rule-calibration
+  lane: pixjudge
+  predictor: rule_agreement
+  what: 'labelled fault not caught (body through body or furniture): seated Nana: table corner cuts into her lap and her legs pass through the table''s near leg'
+- film: tea-time
+  time_s: 21.14
+  shot: null
+  rule: none
+  gap: G
+  severity: warn
+  measured: null
+  bar: null
+  fix: engine
+  lane: pixjudge
+  predictor: rule_agreement
+  what: 'missing rule: reviewer fault ''drawing fault'' no rule judges: cat''s tail is a straight vertical stick (reads as a pole growing from its back)'
+- film: tea-time
+  time_s: 22.84
+  shot: auto_two_shot_nana_cat_two_shot_g0_51_16
+  rule: interpenetration
+  gap: G
+  severity: warn
+  measured: null
+  bar: null
+  fix: rule-calibration
+  lane: pixjudge
+  predictor: rule_agreement
+  what: 'labelled fault not caught (body through body or furniture): seated Nana at the end: the chair-back post runs through her arm/side'
+- film: tea-time
+  time_s: 22.84
+  shot: null
+  rule: none
+  gap: G
+  severity: warn
+  measured: null
+  bar: null
+  fix: engine
+  lane: pixjudge
+  predictor: rule_agreement
+  what: 'missing rule: reviewer fault ''unclassified'' no rule judges: both lines play on wides: Nana''s head ~6-8% of frame height, face hard to read'
+- film: null
+  time_s: null
+  shot: null
+  rule: actors_overlap
+  gap: R1
+  severity: warn
+  measured: 0
+  bar: 1
+  fix: engine
+  lane: preqa
+  predictor: unproven_rules
+  what: 'src/checks/actors_overlap.py: no mutation in tools/mutations.yaml edits it: never shown to fail without the rule'
+- film: null
+  time_s: null
+  shot: null
+  rule: back_of_head
+  gap: R1
+  severity: warn
+  measured: 1
+  bar: 1
+  fix: engine
+  lane: preqa
+  predictor: unproven_rules
+  what: 'src/rules/back_of_head.js: its mutations (G1a) run only tests listed in tests/known, which fail anyway: the rule is never shown to fail without itself'
+- film: null
+  time_s: null
+  shot: null
+  rule: brow_mood
+  gap: R1
+  severity: warn
+  measured: 0
+  bar: 1
+  fix: engine
+  lane: preqa
+  predictor: unproven_rules
+  what: 'src/checks/brow_mood.py: no mutation in tools/mutations.yaml edits it: never shown to fail without the rule'
+- film: null
+  time_s: null
+  shot: null
+  rule: bubble_tail
+  gap: R1
+  severity: warn
+  measured: 0
+  bar: 1
+  fix: engine
+  lane: preqa
+  predictor: unproven_rules
+  what: 'src/checks/bubble_tail.py: no mutation in tools/mutations.yaml edits it: never shown to fail without the rule'
+- film: null
+  time_s: null
+  shot: null
+  rule: face_hidden
+  gap: R1
+  severity: warn
+  measured: 0
+  bar: 1
+  fix: engine
+  lane: preqa
+  predictor: unproven_rules
+  what: 'src/checks/face_hidden.py: no mutation in tools/mutations.yaml edits it: never shown to fail without the rule'
+- film: null
+  time_s: null
+  shot: null
+  rule: inline_rules
+  gap: M5
+  severity: warn
+  measured: 48
+  bar: 0
+  fix: modularity
+  lane: mod5
+  predictor: inline_rules
+  what: 48 camera rules still inline in src/edit.js (why.push); 7 are plugins in src/rules (action_seen, back_of_head, edge_crop, empty_frame, hangs_from, interpenetration,
+    last_shot_medium)
+- film: null
+  time_s: null
+  shot: null
+  rule: inside_prop
+  gap: R1
+  severity: warn
+  measured: 0
+  bar: 1
+  fix: engine
+  lane: preqa
+  predictor: unproven_rules
+  what: 'src/checks/inside_prop.py: no mutation in tools/mutations.yaml edits it: never shown to fail without the rule'
+- film: null
+  time_s: null
+  shot: null
+  rule: lint
+  gap: R1
+  severity: warn
+  measured: 0
+  bar: 1
+  fix: engine
+  lane: preqa
+  predictor: unproven_rules
+  what: 'src/checks/lint.py: no mutation in tools/mutations.yaml edits it: never shown to fail without the rule'
+- film: null
+  time_s: null
+  shot: null
+  rule: night_room_light
+  gap: R1
+  severity: warn
+  measured: 0
+  bar: 1
+  fix: engine
+  lane: preqa
+  predictor: unproven_rules
+  what: 'src/checks/night_room_light.py: no mutation in tools/mutations.yaml edits it: never shown to fail without the rule'
+- film: null
+  time_s: null
+  shot: null
+  rule: paper_at_frame_edge
+  gap: R1
+  severity: warn
+  measured: 0
+  bar: 1
+  fix: engine
+  lane: preqa
+  predictor: unproven_rules
+  what: 'src/checks/paper_at_frame_edge.py: no mutation in tools/mutations.yaml edits it: never shown to fail without the rule'
+- film: null
+  time_s: null
+  shot: null
+  rule: route_and_timing
+  gap: R1
+  severity: warn
+  measured: 0
+  bar: 1
+  fix: engine
+  lane: preqa
+  predictor: unproven_rules
+  what: 'src/checks/route_and_timing.py: no mutation in tools/mutations.yaml edits it: never shown to fail without the rule'
+- film: null
+  time_s: null
+  shot: null
+  rule: shot_geometry
+  gap: R1
+  severity: warn
+  measured: 0
+  bar: 1
+  fix: engine
+  lane: preqa
+  predictor: unproven_rules
+  what: 'src/checks/shot_geometry.py: no mutation in tools/mutations.yaml edits it: never shown to fail without the rule'
+- film: null
+  time_s: null
+  shot: null
+  rule: zebra_on_green
+  gap: R1
+  severity: warn
+  measured: 0
+  bar: 1
+  fix: engine
+  lane: preqa
+  predictor: unproven_rules
+  what: 'src/checks/zebra_on_green.py: no mutation in tools/mutations.yaml edits it: never shown to fail without the rule'
+- film: demo-cams
+  time_s: null
+  shot: null
+  rule: back_of_head
+  gap: null
+  severity: info
+  measured: null
+  bar: null
+  fix: modularity
+  lane: mod5
+  predictor: rule_verdicts
+  what: 'rule back_of_head has no world measure (at): judged only inside the edit, not measurable per shot'
+- film: demo-cams
+  time_s: null
+  shot: null
+  rule: edge_crop
+  gap: RS-demo-cams-G5
+  severity: info
+  measured: 4
+  bar: null
+  fix: null
+  lane: preqa
+  predictor: stale_xfail
+  what: 'test_rules_g.py::test_no_head_or_major_prop_is_cut_by_the_frame_edge[demo-cams]: still fails (4 shot(s), first 2.4 s: the flower_bed bed1 cut by the frame
+    edge)'
+- film: demo-cams
+  time_s: null
+  shot: null
+  rule: empty_frame
+  gap: RS-demo-cams-G4
+  severity: info
+  measured: 2
+  bar: null
+  fix: null
+  lane: preqa
+  predictor: stale_xfail
+  what: 'test_rules_g.py::test_a_frame_is_never_mostly_empty_ground[demo-cams]: still fails (2 shot(s), first 2.4 s: more than 40% of the frame empty ground)'
+- film: demo-cams
+  time_s: null
+  shot: null
+  rule: hangs_from
+  gap: null
+  severity: info
+  measured: null
+  bar: null
+  fix: modularity
+  lane: mod5
+  predictor: rule_verdicts
+  what: 'rule hangs_from has no world measure (at): judged only inside the edit, not measurable per shot'
+- film: demo-cams
+  time_s: null
+  shot: null
+  rule: stale_xfail
+  gap: RS-demo-cams
+  severity: info
+  measured: null
+  bar: null
+  fix: null
+  lane: preqa
+  predictor: stale_xfail
+  what: 'test_a_back_of_head_never_fills_the_frame_or_covers_the_speaker[demo-cams]: NOT VERIFIED (not a rule test; bin/film preqa --run-known runs it)'
+- film: demo-cams
+  time_s: null
+  shot: null
+  rule: stale_xfail
+  gap: RS-demo-cams
+  severity: info
+  measured: null
+  bar: null
+  fix: null
+  lane: preqa
+  predictor: stale_xfail
+  what: 'test_a_line_never_plays_on_a_wide[demo-cams]: NOT VERIFIED (not a rule test; bin/film preqa --run-known runs it)'
+- film: demo-cams
+  time_s: null
+  shot: null
+  rule: stale_xfail
+  gap: RS-demo-cams
+  severity: info
+  measured: null
+  bar: null
+  fix: null
+  lane: preqa
+  predictor: stale_xfail
+  what: 'test_a_two_shot_shows_the_listener_more_than_in_profile[demo-cams]: NOT VERIFIED (not a rule test; bin/film preqa --run-known runs it)'
+- film: demo-cams
+  time_s: null
+  shot: null
+  rule: stale_xfail
+  gap: RS-demo-cams
+  severity: info
+  measured: null
+  bar: null
+  fix: null
+  lane: preqa
+  predictor: stale_xfail
+  what: 'test_auto_edit_never_picks_a_small_picture_in_an_empty_frame[demo-cams]: NOT VERIFIED (not a rule test; bin/film preqa --run-known runs it)'
+- film: demo-cams
+  time_s: null
+  shot: null
+  rule: stale_xfail
+  gap: RS-demo-cams
+  severity: info
+  measured: null
+  bar: null
+  fix: null
+  lane: preqa
+  predictor: stale_xfail
+  what: 'test_no_example_cut_settles_for_a_least_bad_shot[demo-cams]: NOT VERIFIED (not a rule test; bin/film preqa --run-known runs it)'
+- film: demo-cams
+  time_s: null
+  shot: null
+  rule: stale_xfail
+  gap: RS-demo-cams
+  severity: info
+  measured: null
+  bar: null
+  fix: null
+  lane: preqa
+  predictor: stale_xfail
+  what: 'test_picture_rules_hold_on_every_shot_measured[demo-cams]: NOT VERIFIED (not a rule test; bin/film preqa --run-known runs it)'
+- film: demo-cams
+  time_s: null
+  shot: null
+  rule: stale_xfail
+  gap: RS-demo-cams
+  severity: info
+  measured: null
+  bar: null
+  fix: null
+  lane: preqa
+  predictor: stale_xfail
+  what: 'test_restaged_conversations_open_on_both_faces[demo-cams]: NOT VERIFIED (not a rule test; bin/film preqa --run-known runs it)'
+- film: demo-chars
+  time_s: null
+  shot: null
+  rule: back_of_head
+  gap: null
+  severity: info
+  measured: null
+  bar: null
+  fix: modularity
+  lane: mod5
+  predictor: rule_verdicts
+  what: 'rule back_of_head has no world measure (at): judged only inside the edit, not measurable per shot'
+- film: demo-chars
+  time_s: null
+  shot: null
+  rule: empty_frame
+  gap: RS-demo-chars-G4
+  severity: info
+  measured: 4
+  bar: null
+  fix: null
+  lane: preqa
+  predictor: stale_xfail
+  what: 'test_rules_g.py::test_a_frame_is_never_mostly_empty_ground[demo-chars]: still fails (4 shot(s), first 2.4 s: more than 40% of the frame empty ground)'
+- film: demo-chars
+  time_s: null
+  shot: null
+  rule: hangs_from
+  gap: null
+  severity: info
+  measured: null
+  bar: null
+  fix: modularity
+  lane: mod5
+  predictor: rule_verdicts
+  what: 'rule hangs_from has no world measure (at): judged only inside the edit, not measurable per shot'
+- film: demo-life
+  time_s: null
+  shot: null
+  rule: back_of_head
+  gap: null
+  severity: info
+  measured: null
+  bar: null
+  fix: modularity
+  lane: mod5
+  predictor: rule_verdicts
+  what: 'rule back_of_head has no world measure (at): judged only inside the edit, not measurable per shot'
+- film: demo-life
+  time_s: null
+  shot: null
+  rule: hangs_from
+  gap: null
+  severity: info
+  measured: null
+  bar: null
+  fix: modularity
+  lane: mod5
+  predictor: rule_verdicts
+  what: 'rule hangs_from has no world measure (at): judged only inside the edit, not measurable per shot'
+- film: demo-street
+  time_s: null
+  shot: null
+  rule: back_of_head
+  gap: null
+  severity: info
+  measured: null
+  bar: null
+  fix: modularity
+  lane: mod5
+  predictor: rule_verdicts
+  what: 'rule back_of_head has no world measure (at): judged only inside the edit, not measurable per shot'
+- film: demo-street
+  time_s: null
+  shot: null
+  rule: empty_frame
+  gap: RS-demo-street-G4
+  severity: info
+  measured: 1
+  bar: null
+  fix: null
+  lane: preqa
+  predictor: stale_xfail
+  what: 'test_rules_g.py::test_a_frame_is_never_mostly_empty_ground[demo-street]: still fails (1 shot(s), first 12.17 s: more than 40% of the frame empty ground)'
+- film: demo-street
+  time_s: null
+  shot: null
+  rule: hangs_from
+  gap: null
+  severity: info
+  measured: null
+  bar: null
+  fix: modularity
+  lane: mod5
+  predictor: rule_verdicts
+  what: 'rule hangs_from has no world measure (at): judged only inside the edit, not measurable per shot'
+- film: demo-worlds
+  time_s: null
+  shot: null
+  rule: back_of_head
+  gap: null
+  severity: info
+  measured: null
+  bar: null
+  fix: modularity
+  lane: mod5
+  predictor: rule_verdicts
+  what: 'rule back_of_head has no world measure (at): judged only inside the edit, not measurable per shot'
+- film: demo-worlds
+  time_s: null
+  shot: null
+  rule: hangs_from
+  gap: null
+  severity: info
+  measured: null
+  bar: null
+  fix: modularity
+  lane: mod5
+  predictor: rule_verdicts
+  what: 'rule hangs_from has no world measure (at): judged only inside the edit, not measurable per shot'
+- film: miras-letter
+  time_s: null
+  shot: null
+  rule: back_of_head
+  gap: null
+  severity: info
+  measured: null
+  bar: null
+  fix: modularity
+  lane: mod5
+  predictor: rule_verdicts
+  what: 'rule back_of_head has no world measure (at): judged only inside the edit, not measurable per shot'
+- film: miras-letter
+  time_s: null
+  shot: null
+  rule: empty_frame
+  gap: RS-miras-letter-G4
+  severity: info
+  measured: 1
+  bar: null
+  fix: null
+  lane: preqa
+  predictor: stale_xfail
+  what: 'test_rules_g.py::test_a_frame_is_never_mostly_empty_ground[miras-letter]: still fails (1 shot(s), first 8.82 s: more than 40% of the frame empty ground)'
+- film: miras-letter
+  time_s: null
+  shot: null
+  rule: hangs_from
+  gap: null
+  severity: info
+  measured: null
+  bar: null
+  fix: modularity
+  lane: mod5
+  predictor: rule_verdicts
+  what: 'rule hangs_from has no world measure (at): judged only inside the edit, not measurable per shot'
+- film: park-day
+  time_s: null
+  shot: null
+  rule: back_of_head
+  gap: null
+  severity: info
+  measured: null
+  bar: null
+  fix: modularity
+  lane: mod5
+  predictor: rule_verdicts
+  what: 'rule back_of_head has no world measure (at): judged only inside the edit, not measurable per shot'
+- film: park-day
+  time_s: null
+  shot: null
+  rule: edge_crop
+  gap: RS-park-day-G5
+  severity: info
+  measured: 4
+  bar: null
+  fix: null
+  lane: preqa
+  predictor: stale_xfail
+  what: 'test_rules_g.py::test_no_head_or_major_prop_is_cut_by_the_frame_edge[park-day]: still fails (4 shot(s), first 5.38 s: the picnic_table picnic cut by the
+    frame edge)'
+- film: park-day
+  time_s: null
+  shot: null
+  rule: empty_frame
+  gap: RS-park-day-G4
+  severity: info
+  measured: 3
+  bar: null
+  fix: null
+  lane: preqa
+  predictor: stale_xfail
+  what: 'test_rules_g.py::test_a_frame_is_never_mostly_empty_ground[park-day]: still fails (3 shot(s), first 11.47 s: more than 40% of the frame empty ground)'
+- film: park-day
+  time_s: null
+  shot: null
+  rule: hangs_from
+  gap: null
+  severity: info
+  measured: null
+  bar: null
+  fix: modularity
+  lane: mod5
+  predictor: rule_verdicts
+  what: 'rule hangs_from has no world measure (at): judged only inside the edit, not measurable per shot'
+- film: park-day
+  time_s: null
+  shot: null
+  rule: stale_xfail
+  gap: V1
+  severity: info
+  measured: null
+  bar: null
+  fix: null
+  lane: preqa
+  predictor: stale_xfail
+  what: 'test_no_example_cut_settles_for_a_least_bad_shot[park-day]: NOT VERIFIED (not a rule test; bin/film preqa --run-known runs it)'
+- film: park-day
+  time_s: null
+  shot: null
+  rule: stale_xfail
+  gap: V1
+  severity: info
+  measured: null
+  bar: null
+  fix: null
+  lane: preqa
+  predictor: stale_xfail
+  what: 'test_auto_edit_never_picks_a_small_picture_in_an_empty_frame[park-day]: NOT VERIFIED (not a rule test; bin/film preqa --run-known runs it)'
+- film: park-day
+  time_s: null
+  shot: null
+  rule: stale_xfail
+  gap: V1
+  severity: info
+  measured: null
+  bar: null
+  fix: null
+  lane: preqa
+  predictor: stale_xfail
+  what: 'test_picture_rules_hold_on_every_shot_measured[park-day]: NOT VERIFIED (not a rule test; bin/film preqa --run-known runs it)'
+- film: park-day
+  time_s: null
+  shot: null
+  rule: stale_xfail
+  gap: V1
+  severity: info
+  measured: null
+  bar: null
+  fix: null
+  lane: preqa
+  predictor: stale_xfail
+  what: 'test_park_day_draws_nobody_on_what_they_do_not_rest_on: NOT VERIFIED (not a rule test; bin/film preqa --run-known runs it)'
+- film: park-day
+  time_s: null
+  shot: null
+  rule: stale_xfail
+  gap: V1
+  severity: info
+  measured: null
+  bar: null
+  fix: null
+  lane: preqa
+  predictor: stale_xfail
+  what: 'test_park_day_walking_feet_never_touch_a_prop_top_with_the_line_free: NOT VERIFIED (not a rule test; bin/film preqa --run-known runs it)'
+- film: street-corner
+  time_s: null
+  shot: null
+  rule: back_of_head
+  gap: null
+  severity: info
+  measured: null
+  bar: null
+  fix: modularity
+  lane: mod5
+  predictor: rule_verdicts
+  what: 'rule back_of_head has no world measure (at): judged only inside the edit, not measurable per shot'
+- film: street-corner
+  time_s: null
+  shot: null
+  rule: hangs_from
+  gap: null
+  severity: info
+  measured: null
+  bar: null
+  fix: modularity
+  lane: mod5
+  predictor: rule_verdicts
+  what: 'rule hangs_from has no world measure (at): judged only inside the edit, not measurable per shot'
+- film: tea-time
+  time_s: null
+  shot: null
+  rule: action_seen
+  gap: RS-tea-time-G7
+  severity: info
+  measured: 1
+  bar: null
+  fix: null
+  lane: preqa
+  predictor: stale_xfail
+  what: 'test_rules_g.py::test_a_named_action_is_seen_and_happens[tea-time]: still fails (1 shot(s), first 9.67 s: the counter of nana''s put out of frame)'
+- film: tea-time
+  time_s: null
+  shot: null
+  rule: back_of_head
+  gap: null
+  severity: info
+  measured: null
+  bar: null
+  fix: modularity
+  lane: mod5
+  predictor: rule_verdicts
+  what: 'rule back_of_head has no world measure (at): judged only inside the edit, not measurable per shot'
+- film: tea-time
+  time_s: null
+  shot: null
+  rule: hangs_from
+  gap: null
+  severity: info
+  measured: null
+  bar: null
+  fix: modularity
+  lane: mod5
+  predictor: rule_verdicts
+  what: 'rule hangs_from has no world measure (at): judged only inside the edit, not measurable per shot'
+- film: null
+  time_s: null
+  shot: null
+  rule: action_seen
+  gap: R1
+  severity: info
+  measured: null
+  bar: null
+  fix: null
+  lane: preqa
+  predictor: unproven_rules
+  what: 'src/rules/action_seen.js: mutation(s) G7a, G7b; last verdict NOT RUN here, NOT RUN here'
+- film: null
+  time_s: null
+  shot: null
+  rule: action_seen
+  gap: null
+  severity: info
+  measured: 1/7
+  bar: 0/47 ok flagged
+  fix: null
+  lane: pixjudge
+  predictor: rule_agreement
+  what: 'rule action_seen: caught 1 of 7 labelled faults; flagged 0 of 47 ok frames'
+- film: null
+  time_s: null
+  shot: null
+  rule: back_of_head
+  gap: null
+  severity: info
+  measured: 0/10
+  bar: 0/47 ok flagged
+  fix: null
+  lane: pixjudge
+  predictor: rule_agreement
+  what: 'rule back_of_head: caught 0 of 10 labelled faults; flagged 0 of 47 ok frames'
+- film: null
+  time_s: null
+  shot: null
+  rule: bubble_tail
+  gap: null
+  severity: info
+  measured: 0/2
+  bar: 0/47 ok flagged
+  fix: null
+  lane: pixjudge
+  predictor: rule_agreement
+  what: 'rule bubble_tail: caught 0 of 2 labelled faults; flagged 0 of 47 ok frames'
+- film: null
+  time_s: null
+  shot: null
+  rule: cut_by_frame_edge
+  gap: R1
+  severity: info
+  measured: null
+  bar: null
+  fix: null
+  lane: preqa
+  predictor: unproven_rules
+  what: 'src/checks/cut_by_frame_edge.py: mutation(s) 1b; last verdict NOT RUN here'
+- film: null
+  time_s: null
+  shot: null
+  rule: cut_by_frame_edge
+  gap: null
+  severity: info
+  measured: 0/7
+  bar: 1/47 ok flagged
+  fix: null
+  lane: pixjudge
+  predictor: rule_agreement
+  what: 'rule cut_by_frame_edge: caught 0 of 7 labelled faults; flagged 1 of 47 ok frames'
+- film: null
+  time_s: null
+  shot: null
+  rule: edge_crop
+  gap: R1
+  severity: info
+  measured: null
+  bar: null
+  fix: null
+  lane: preqa
+  predictor: unproven_rules
+  what: 'src/rules/edge_crop.js: mutation(s) G5a, G5b; last verdict NOT RUN here, NOT RUN here'
+- film: null
+  time_s: null
+  shot: null
+  rule: edge_crop
+  gap: null
+  severity: info
+  measured: 4/7
+  bar: 3/47 ok flagged
+  fix: null
+  lane: pixjudge
+  predictor: rule_agreement
+  what: 'rule edge_crop: caught 4 of 7 labelled faults; flagged 3 of 47 ok frames'
+- film: null
+  time_s: null
+  shot: null
+  rule: empty_frame
+  gap: R1
+  severity: info
+  measured: null
+  bar: null
+  fix: null
+  lane: preqa
+  predictor: unproven_rules
+  what: 'src/rules/empty_frame.js: mutation(s) G4a, G4b; last verdict NOT RUN here, NOT RUN here'
+- film: null
+  time_s: null
+  shot: null
+  rule: empty_frame
+  gap: null
+  severity: info
+  measured: 5/7
+  bar: 4/47 ok flagged
+  fix: null
+  lane: pixjudge
+  predictor: rule_agreement
+  what: 'rule empty_frame: caught 5 of 7 labelled faults; flagged 4 of 47 ok frames'
+- film: null
+  time_s: null
+  shot: null
+  rule: face_contrast
+  gap: R1
+  severity: info
+  measured: null
+  bar: null
+  fix: null
+  lane: preqa
+  predictor: unproven_rules
+  what: 'src/checks/face_contrast.py: mutation(s) R5-3; last verdict NOT RUN here'
+- film: null
+  time_s: null
+  shot: null
+  rule: face_hidden
+  gap: null
+  severity: info
+  measured: 0/2
+  bar: 0/47 ok flagged
+  fix: null
+  lane: pixjudge
+  predictor: rule_agreement
+  what: 'rule face_hidden: caught 0 of 2 labelled faults; flagged 0 of 47 ok frames'
+- film: null
+  time_s: null
+  shot: null
+  rule: hangs_from
+  gap: R1
+  severity: info
+  measured: null
+  bar: null
+  fix: null
+  lane: preqa
+  predictor: unproven_rules
+  what: 'src/rules/hangs_from.js: mutation(s) R4h; last verdict NOT RUN here'
+- film: null
+  time_s: null
+  shot: null
+  rule: hangs_from
+  gap: null
+  severity: info
+  measured: 0/1
+  bar: 0/47 ok flagged
+  fix: null
+  lane: pixjudge
+  predictor: rule_agreement
+  what: 'rule hangs_from: caught 0 of 1 labelled faults; flagged 0 of 47 ok frames'
+- film: null
+  time_s: null
+  shot: null
+  rule: interpenetration
+  gap: R1
+  severity: info
+  measured: null
+  bar: null
+  fix: null
+  lane: preqa
+  predictor: unproven_rules
+  what: 'src/rules/interpenetration.js: mutation(s) G2a, G2b; last verdict NOT RUN here, NOT RUN here'
+- film: null
+  time_s: null
+  shot: null
+  rule: interpenetration
+  gap: null
+  severity: info
+  measured: 2/19
+  bar: 0/47 ok flagged
+  fix: null
+  lane: pixjudge
+  predictor: rule_agreement
+  what: 'rule interpenetration: caught 2 of 19 labelled faults; flagged 0 of 47 ok frames'
+- film: null
+  time_s: null
+  shot: null
+  rule: last_shot_medium
+  gap: R1
+  severity: info
+  measured: null
+  bar: null
+  fix: null
+  lane: preqa
+  predictor: unproven_rules
+  what: 'src/rules/last_shot_medium.js: mutation(s) G9a; last verdict NOT RUN here'
+- film: null
+  time_s: null
+  shot: null
+  rule: last_shot_medium
+  gap: null
+  severity: info
+  measured: 0/3
+  bar: 0/47 ok flagged
+  fix: null
+  lane: pixjudge
+  predictor: rule_agreement
+  what: 'rule last_shot_medium: caught 0 of 3 labelled faults; flagged 0 of 47 ok frames'
+- film: null
+  time_s: null
+  shot: null
+  rule: skin_warmth
+  gap: R1
+  severity: info
+  measured: null
+  bar: null
+  fix: null
+  lane: preqa
+  predictor: unproven_rules
+  what: 'src/checks/skin_warmth.py: mutation(s) R5-5b, E16e-a; last verdict NOT RUN here, NOT RUN here'
+- film: null
+  time_s: null
+  shot: null
+  rule: stale_xfail
+  gap: G8
+  severity: info
+  measured: null
+  bar: null
+  fix: null
+  lane: preqa
+  predictor: stale_xfail
+  what: 'test_a_bubble_s_name_tag_shows_the_speaker_s_display_name: NOT VERIFIED (not a rule test; bin/film preqa --run-known runs it)'
+- film: null
+  time_s: null
+  shot: null
+  rule: steam_over_actor
+  gap: R1
+  severity: info
+  measured: null
+  bar: null
+  fix: null
+  lane: preqa
+  predictor: unproven_rules
+  what: 'src/checks/steam_over_actor.py: mutation(s) 32f; last verdict NOT RUN here'

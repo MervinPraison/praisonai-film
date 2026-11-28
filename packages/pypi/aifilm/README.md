@@ -1,7 +1,84 @@
-# aifilm
+# PraisonAI Film (`aifilm`)
 
-Reserved PyPI package name for the PraisonAI film project.
+Create a short animated film from editable YAML, change a shot or visual style, and render a revised MP4 locally.
 
-This placeholder release holds the namespace only. Implementation will ship in a future version.
+- **Personal, non-commercial use:** Free, including full-HD 1920×1080 local export. Generated films include a subtle transparent **`PraisonAI Film`** corner watermark by default.
+- **Commercial use:** Requires a separate paid commercial licence from PraisonAI — contact [PraisonAI](https://praison.ai/) before using the engine for client commissions, agency work, brand campaigns, or sponsored videos (licensed projects can omit the watermark with `watermark: false`).
 
-- Repository: https://github.com/MervinPraison/praisonai-film
+## Install
+
+Use Python 3.10 or newer inside a virtual environment on **macOS** or **Ubuntu/Linux** *(Windows is currently unverified)*.
+
+```sh
+python -m pip install aifilm
+```
+
+### System and browser setup (one-time)
+
+PraisonAI Film renders locally using FFmpeg (`libx264`) and Playwright's Chromium headless shell. Once installed, rendering works completely offline.
+
+- **macOS:**
+  ```sh
+  brew install ffmpeg
+  python -m playwright install --only-shell chromium
+  ```
+- **Ubuntu / Debian Linux:**
+  ```sh
+  sudo apt install -y ffmpeg libatomic1
+  python -m playwright install --with-deps --only-shell chromium
+  ```
+
+*(With Playwright 1.65.2, the macOS arm64 headless shell download measured ~101 MiB.)*
+
+## Render your first MP4 and revise it
+
+Verify your environment, create a portable starter project, and render your first preview:
+
+```sh
+aifilm doctor
+aifilm new hello
+aifilm render hello/film.yaml --out hello.mp4
+```
+
+1. Open `hello.mp4` (a two-second greeting with a title card and a waving character).
+2. Open `hello/film.yaml` and edit one field — for example, change `title: Hello from Film` to `title: Second take` (or change the spoken line).
+3. Render the revised cut:
+   ```sh
+   aifilm render hello/film.yaml --out revision.mp4
+   ```
+
+Move the entire `hello/` folder anywhere to share the editable project and its local editor schema (`./film.schema.json`).
+
+Previews render at 640×360 @ 12 fps (landscape). Add `--final` to run the G0–G3 quality checks and export 1920×1080 @ 24 fps (portrait films use vertical dimensions). A failed check reports the failing stage and leaves any previous output intact; replacing an existing file requires `--overwrite`.
+
+## Visual styles and Python SDK
+
+Six built-in visual styles ship with `aifilm` (`studio_ink`, `clean_vector`, `storybook_watercolor`, `riso_print`, `blueprint_ink`, `realistic`), and external style plugins are discovered automatically via the `praisonai_motion.styles` Python entry-point group.
+
+```sh
+aifilm style list
+aifilm render hello/film.yaml --style realistic --out realistic.mp4
+aifilm render hello/film.yaml --style blueprint_ink --out blueprint.mp4
+aifilm style new my_style --package
+python -m pip install ./praisonai-motion-style-my-style
+aifilm style validate my_style --film hello/film.yaml
+aifilm render hello/film.yaml --style my_style --out custom.mp4
+```
+
+Only load trusted films and style packs; extensions can execute Python and JavaScript.
+
+```python
+from aifilm import new_project, render
+
+film = new_project("greeting")
+render(film, "greeting.mp4")
+```
+
+Projects and outputs belong to the caller. Reusable caches are stored in `$XDG_CACHE_HOME/aifilm` or `~/.cache/aifilm` (override with `FILM_CACHE_DIR`). The installed package and built-in assets can be read-only.
+
+## Licensing and commercial contact
+
+- **Personal, non-commercial use (free):** You may use the PraisonAI Film engine free of charge for personal, non-commercial projects, including local full-HD export. Generated films carry a subtle transparent **`PraisonAI Film`** corner marker by default. See the bundled `LICENSE` file shipped inside both the wheel and source archive.
+- **Commercial use (paid licence required):** Commercial use of the engine — including paid client commissions, studio/agency deliverables, brand campaigns, or sponsored videos — requires a separate paid commercial licence from PraisonAI (commercial projects may disable the default watermark with `watermark: false` in `film.yaml`).
+- **Commercial inquiries & licensing contact:** Visit [https://praison.ai/](https://praison.ai/) (documentation: [https://docs.praison.ai/](https://docs.praison.ai/)) for commercial team licensing, monetised channels, client source handoff, subcontractors, or hosted rendering terms.
+- **Third-party notices:** Bundled fonts (Nunito Sans, JetBrains Mono, Inter) are licensed under the SIL Open Font License 1.1; full licence texts and attributions ship in `fonts/README.md` and `fonts/OFL-*.txt` inside both distributions.

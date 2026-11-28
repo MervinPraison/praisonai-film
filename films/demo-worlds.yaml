@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=../schema/film.schema.json
+# A kitchen made by a generator (seed 4), at night in the rain, with a city skyline on the horizon; Nana uses the
+# set's marks (C: at the sink, B: at the table, the chair on the cooker's side). bin/film expand films/demo-worlds.yaml
+# prints the set as plain YAML.
+title: Rainy night
+doc: "A generated kitchen at night in the rain, autumn, a skyline backdrop: Nana goes to the sink, then sits at the table (marks C and B)"
+set: {gen: kitchen, seed: 4, size: medium}
+env: {time: night, weather: rain, season: autumn, wind: .3}
+backdrop: skyline
+cast:
+  nana: {from: nana-rose, at: room.inside}
+action:
+  - {who: nana, do: walk, to: mark.C}
+  - {who: nana, do: say, text: "Listen to that rain.", mood: happy}
+  - {who: nana, do: sit, on: mark.B}
+  - {who: nana, do: say, text: "A good night for tea."}
+cameras:
+  wide: {preset: master, yaw: 40}
+  nana: {preset: follow, who: nana}
+  low: {preset: low, who: nana}
+  horizon: {preset: master, yaw: 260, pitch: 5, distance: 90}
+edits:
+  cut: {auto: true, seed: 1}

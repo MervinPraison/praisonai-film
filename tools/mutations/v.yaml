@@ -1,0 +1,11 @@
+# Mutations for docs/gaps.md rows V* (tools/mutate.py loads every tools/mutations/*.yaml as one list).
+# Entry: name (its id first: the runner picks by it), gaps (docs/gaps.md rows), k (pytest -k; a k that starts with
+# "tests/<file>.py::" runs that file instead of tests/test_film*.py), edits: [{file, old, new}] (each old found exactly
+# once; files under src/, bin/, tools/ or render/, never tools/mutate.py). Add yours to its area's file (or a new one).
+- name: V3a a line's bubble from its first frame on twos
+  gaps: V3
+  k: tests/test_film.py::test_look_on_twos_shows_a_line_s_bubble_from_its_first_frame
+  edits:
+  - file: src/stage.js
+    old: 'overlay(W, stepState(st), vb, VW, VH, spec, st.t); }'
+    new: 'overlay(W, stepState(st), vb, VW, VH, spec); }'

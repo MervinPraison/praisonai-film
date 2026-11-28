@@ -1,0 +1,4 @@
+# no_clean_camera (src/checks/no_clean_camera.py, docs/gaps.md Z2h): the films for which a least-bad shot of the
+# automatic edit is an ERROR at G1. Every other film gets a WARN line (it still has least-bad shots to clear: an error
+# would stop them all). Add a film here once its least-bad count (tools/preqa/_least_bad.py) is 0; never take one off.
+strict: [demo-cams, miras-letter]

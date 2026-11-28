@@ -1,0 +1,46 @@
+# yaml-language-server: $schema=../schema/film.schema.json
+# Mira's letter, from ONE YAML file: the same story as the hand-written page scenes/miras-letter/miras-letter.html
+# (the door opens, Mira walks the stepping stones to the mailbox, opens it, takes the letter, turns to us and waves),
+# with the same seven cameras and the same cut, plus an automatic cut.
+title: Mira's letter
+name: miras-letter-film
+doc: "Mira's letter rebuilt from films/miras-letter.yaml: a garden, Mira, seven cameras; edits film, cut and auto"
+set: garden                       # library/sets/garden.yaml: house, path, tree, box (a mailbox), bush1-3
+cast:
+  mira: {from: mira, facing: path.mid}
+action:
+  - {do: open, what: house.door, at: 0.5, dur: 1.2}           # the front door opens by itself
+  - {who: mira, do: enter, from: house.door, at: 1.25, fade: 0.35}   # Mira fades in in the doorway, as on the hand-written page
+  - {who: mira, do: walk, along: path, at: 2.2, speed: 21}     # down the stepping stones to the mailbox
+  - {who: mira, do: turn, to: box}
+  - {who: mira, do: open, what: box.door, dur: 0.7}
+  - {who: mira, do: take, what: box.letter, dur: 1.8}
+  - {do: set, what: box.flag, to: 0, with: prev, dur: 0.6}     # the flag drops as the letter comes out
+  - {who: mira, do: close, what: box.door, dur: 0.6}            # r12: she shuts the mailbox before she steps back (its open door stood out at her chest)
+  - {who: mira, do: walk, to: [166, 30]}                     # a step back from the mailbox toward the garden, so the wave never goes into it (rs3: 13.74 s auto, her hand inside the box; r12: from where she now opens it, beside the box)
+  - {who: mira, do: turn, to: "cam:main", dur: 0.8}            # she turns to the camera...
+  - {who: mira, do: wave, dur: 2.6}                            # ...and waves
+cameras:
+  main:                           # the hand-written film's one moving camera, key for key
+    keys:
+      - {t: 0,    yaw: 28, pitch: 30, c: [100, 110, 30], e: 118}
+      - {t: 2.2,  yaw: 36, pitch: 30, c: [92, 128, 28],  e: 92}
+      - {t: 5.0,  yaw: 52, pitch: 28, c: follow, e: 62}
+      - {t: 8.4,  yaw: 64, pitch: 26, c: follow, e: 50}
+      - {t: 11.6, yaw: 70, pitch: 26, c: box.front, e: 40, lift: 17}
+      - {t: 15.4, yaw: 64, pitch: 26, c: box.front, e: 40, lift: 16}
+      - {t: 18,   yaw: 30, pitch: 30, c: [100, 105, 30], e: 116}
+    who: mira
+  wide: {preset: master, yaw: 30, pitch: 32, distance: 120}
+  low: {keys: [{t: 0, yaw: 95, pitch: 9, c: follow, e: 52, lift: 4}, {t: 18, yaw: 115, pitch: 9, c: follow, e: 52, lift: 4}], who: mira}   # e 52, not the page's 44: at 44 her feet left the frame (4.75-6.75 s in `cut`)
+  eye: {preset: eye_level, who: mira, yaw: 80, distance: 48, avoid: false}
+  top: {preset: top, who: mira, yaw: 45, distance: 60}
+  reverse: {preset: reverse, who: mira, yaw: 215, pitch: 26, distance: 55, avoid: false}
+  ots: {preset: over_shoulder, who: mira, at: box}
+  path_side: {preset: wide, who: mira, yaw: 315, pitch: 16, distance: 33}   # rs3: the walk from the side, Mira whole (the top shot left her 3% of the frame and cut the roof)
+  at_box: {preset: medium, who: mira, yaw: 225, pitch: 16, distance: 50}     # rs3: her face and the mailbox at once (the ots shot was the back of her head)
+  wave: {preset: medium, who: mira, yaw: 35, pitch: 16, distance: 44, avoid: false}   # rs3: the wave held at a medium (main pulls back to the wide at the end)
+edits:
+  film: [[0, main, {exact: true}]]                                             # heritage single-camera demo matching scenes/miras-letter/miras-letter.html key for key (WD5)
+  cut: [[0, wide], [2.4, main], [4.6, low], [7.0, path_side], [8.6, main], [9.7, at_box], [12.9, main], [15.6, wave]]
+  auto: {auto: true, seed: 1}

@@ -1,0 +1,8 @@
+# Mutation for docs/gaps.md WD10: judge_half_empty (empty share per half on id pass).
+- name: WD10a judge_half_empty never flags an empty half of the frame
+  gaps: WD10
+  k: tests/test_r13_wd10.py::test_judge_half_empty_flags_empty_half_and_passes_balanced_frame
+  edits:
+  - file: src/checks/judge_half_empty.py
+    old: "        bad = [(side, sh) for side, sh in shares.items() if sh >= HALF_EMPTY]"
+    new: "        bad = []"

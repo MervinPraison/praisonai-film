@@ -1,0 +1,8 @@
+# Mutation for docs/gaps.md P3: paper_at_frame_edge (the last unproven check in preqa/unproven_rules).
+- name: R1q paper_at_frame_edge reports nothing
+  gaps: P3
+  k: tests/test_r13_p3.py::test_paper_at_frame_edge_catches_magenta_edge_band_and_passes_clean_frame
+  edits:
+  - file: src/checks/paper_at_frame_edge.py
+    old: "                if share > SHARE:"
+    new: "                if False and share > SHARE:"

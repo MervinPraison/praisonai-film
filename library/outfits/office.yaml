@@ -1,0 +1,4 @@
+doc: "office: a white shirt, navy trousers and round glasses"
+top: {style: shirt, color: ivory}
+bottom: {style: trousers, color: navy}
+extras: [round_glasses]

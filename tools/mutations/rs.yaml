@@ -1,0 +1,39 @@
+# Mutations for docs/gaps.md rows RS* (tools/mutate.py loads every tools/mutations/*.yaml as one list).
+# Entry: name (its id first: the runner picks by it), gaps (docs/gaps.md rows), k (pytest -k; a k that starts with
+# "tests/<file>.py::" runs that file instead of tests/test_film*.py), edits: [{file, old, new}] (each old found exactly
+# once; files under src/, bin/, tools/ or render/, never tools/mutate.py). Add yours to its area's file (or a new one).
+- name: RS3a a rule plugin's weight counts in the least-bad score
+  gaps: RS (rs3)
+  k: tests/test_rules_g.py::least_bad_shot_takes_a_style_fault
+  edits:
+  - file: src/edit.js
+    old: "if (r.weight) ruleWeight.set(w, r.weight);"
+    new: "if (false) ruleWeight.set(w, r.weight);"
+- name: RS3b the review rules judge at the moments their tests measure
+  gaps: RS (rs3)
+  k: tests/test_rules_g.py::least_bad_shot_takes_a_style_fault
+  edits:
+  - file: src/rules/_screen.js
+    old: "[...ctx.ts, s.t0 + .25, (s.t0 + s.t1) / 2, s.t1 - .25]"
+    new: "[...ctx.ts]"
+- name: RS3c a cap's brim hides the face from a high lens
+  gaps: RS (rs3)
+  k: tests/test_rules_g.py::brim_hides_the_face
+  edits:
+  - file: src/stage.js
+    old: "return Math.atan2(Math.tan(pi), yd) / DEG > brim ? Math.min(share, 0) : share; };"
+    new: "return share; };"
+- name: RS6c1 a bent walk keeps the side of its first leg
+  gaps: RS6c
+  k: tests/test_film.py::test_a_bent_walk_holds_the_side_of_the_line_as_it_is_at_the_cut
+  edits:
+  - file: src/edit.js
+    old: 'if (c < Math.cos(10 * PM.film.DEG)){ sides[line.key] = sideOf(at, prev.cam.at(s.t0))'
+    new: 'if (false){ sides[line.key] = sideOf(at, prev.cam.at(s.t0))'
+- name: RS6c2 a walk's side is re-taken from a least-bad shot
+  gaps: RS6c
+  k: tests/test_film.py::test_a_walk_s_side_is_not_re_taken_from_a_least_bad_shot
+  edits:
+  - file: src/edit.js
+    old: "line.key.startsWith('travel:') && prev && !prev.establish && !prev.leastBad){"
+    new: "line.key.startsWith('travel:') && prev && !prev.establish){"

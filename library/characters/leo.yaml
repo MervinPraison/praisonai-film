@@ -1,0 +1,10 @@
+kind: human
+doc: "Leo: a curious seven-year-old with curly hair, a green hoodie, shorts and a backpack"
+age: child
+skin: "#7c4a2e"
+hair: {style: curly, color: "#1c1a1a"}
+top: {style: hoodie, color: mint}
+bottom: {style: shorts, color: "#465a92"}
+shoes: "#ef6a4c"
+extras: [backpack]
+mood: surprised

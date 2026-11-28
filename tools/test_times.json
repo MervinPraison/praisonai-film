@@ -1,0 +1,714 @@
+{
+"tests/test_cast.py::test_a_seed_gives_a_whole_look_and_given_slots_win": {
+"page": false,
+"s": 0.01
+},
+"tests/test_cast.py::test_actor_matches_the_agreed_interface": {
+"page": false,
+"s": 0.02
+},
+"tests/test_cast.py::test_every_kind_and_character_draws_with_no_error_and_no_nan": {
+"page": true,
+"s": 25.17
+},
+"tests/test_cast.py::test_every_pose_key_a_kind_claims_changes_the_drawing[bird]": {
+"page": false,
+"s": 2.05
+},
+"tests/test_cast.py::test_every_pose_key_a_kind_claims_changes_the_drawing[cat]": {
+"page": false,
+"s": 2.18
+},
+"tests/test_cast.py::test_every_pose_key_a_kind_claims_changes_the_drawing[dog]": {
+"page": false,
+"s": 2.31
+},
+"tests/test_cast.py::test_every_pose_key_a_kind_claims_changes_the_drawing[human]": {
+"page": true,
+"s": 4.54
+},
+"tests/test_cast.py::test_every_pose_key_a_kind_claims_changes_the_drawing[quad]": {
+"page": false,
+"s": 2.32
+},
+"tests/test_cast.py::test_every_pose_key_a_kind_claims_changes_the_drawing[robot]": {
+"page": false,
+"s": 2.72
+},
+"tests/test_cast.py::test_library_files_name_a_kind_and_keep_colours_as_strings": {
+"page": false,
+"s": 0.0
+},
+"tests/test_cast.py::test_planted_feet_do_not_slide[0-bird-feet]": {
+"page": false,
+"s": 0.01
+},
+"tests/test_cast.py::test_planted_feet_do_not_slide[0-cat-paw_hl]": {
+"page": false,
+"s": 0.02
+},
+"tests/test_cast.py::test_planted_feet_do_not_slide[0-dog-paw_fl]": {
+"page": false,
+"s": 0.06
+},
+"tests/test_cast.py::test_planted_feet_do_not_slide[0-dog-paw_hr]": {
+"page": true,
+"s": 1.87
+},
+"tests/test_cast.py::test_planted_feet_do_not_slide[0-human-foot_l]": {
+"page": false,
+"s": 0.06
+},
+"tests/test_cast.py::test_planted_feet_do_not_slide[0-human-foot_r]": {
+"page": false,
+"s": 0.04
+},
+"tests/test_cast.py::test_planted_feet_do_not_slide[0-robot-foot_l]": {
+"page": false,
+"s": 0.05
+},
+"tests/test_cast.py::test_planted_feet_do_not_slide[1-bird-feet]": {
+"page": false,
+"s": 0.02
+},
+"tests/test_cast.py::test_planted_feet_do_not_slide[1-cat-paw_hl]": {
+"page": false,
+"s": 0.04
+},
+"tests/test_cast.py::test_planted_feet_do_not_slide[1-dog-paw_fl]": {
+"page": false,
+"s": 0.05
+},
+"tests/test_cast.py::test_planted_feet_do_not_slide[1-dog-paw_hr]": {
+"page": true,
+"s": 1.73
+},
+"tests/test_cast.py::test_planted_feet_do_not_slide[1-human-foot_l]": {
+"page": false,
+"s": 0.07
+},
+"tests/test_cast.py::test_planted_feet_do_not_slide[1-human-foot_r]": {
+"page": false,
+"s": 0.06
+},
+"tests/test_cast.py::test_planted_feet_do_not_slide[1-robot-foot_l]": {
+"page": false,
+"s": 0.05
+},
+"tests/test_cast.py::test_the_same_time_renders_the_same_pixels": {
+"page": false,
+"s": 2.77
+},
+"tests/test_cast.py::test_the_sheet_page_is_built_from_the_current_library": {
+"page": false,
+"s": 0.02
+},
+"tests/test_cast.py::test_unknown_kind_library_name_or_param_names_what_exists": {
+"page": false,
+"s": 0.02
+},
+"tests/test_film.py::test_a_bubble_s_name_tag_shows_the_speaker_s_display_name": {
+"page": true,
+"s": 423.94
+},
+"tests/test_film.py::test_a_camera_eases_round_a_blocker": {
+"page": true,
+"s": 11.31
+},
+"tests/test_film.py::test_a_conversation_opens_on_both_faces_where_one_angle_shows_them[mirror]": {
+"page": true,
+"s": 2.91
+},
+"tests/test_film.py::test_a_conversation_opens_on_both_faces_where_one_angle_shows_them[v]": {
+"page": true,
+"s": 3.25
+},
+"tests/test_film.py::test_a_flier_is_judged_against_a_pole_s_lantern_every_0_05_s": {
+"page": true,
+"s": 16.65
+},
+"tests/test_film.py::test_a_flier_never_skims_the_top_of_a_prop": {
+"page": true,
+"s": 31.16
+},
+"tests/test_film.py::test_a_flight_keeps_twice_its_height_off_the_ground": {
+"page": true,
+"s": 19.63
+},
+"tests/test_film.py::test_a_merged_last_shot_holds_the_film_s_ending_person": {
+"page": true,
+"s": 6.47
+},
+"tests/test_film.py::test_a_render_survives_a_screenshot_timeout_and_never_leaves_the_old_film": {
+"page": false,
+"s": 0.0
+},
+"tests/test_film.py::test_a_shot_of_one_person_takes_the_camera_that_shows_the_face_best": {
+"page": true,
+"s": 12.75
+},
+"tests/test_film.py::test_a_walker_whose_way_crosses_a_road_goes_over_the_zebra_on_green[1.0]": {
+"page": true,
+"s": 7.17
+},
+"tests/test_film.py::test_a_walker_whose_way_crosses_a_road_goes_over_the_zebra_on_green[4.0]": {
+"page": true,
+"s": 7.16
+},
+"tests/test_film.py::test_a_walker_whose_way_crosses_a_road_goes_over_the_zebra_on_green[8.0]": {
+"page": true,
+"s": 9.07
+},
+"tests/test_film.py::test_bubble_tail_check_refuses_an_on_screen_speaker_without_a_tail": {
+"page": false,
+"s": 0.05
+},
+"tests/test_film.py::test_chars_an_afro_is_solid_hair_seen_from_the_front": {
+"page": false,
+"s": 12.29
+},
+"tests/test_film.py::test_chars_bin_film_character_draws_one_still_sheet": {
+"page": false,
+"s": 18.05
+},
+"tests/test_film.py::test_cli_check_exit_codes": {
+"page": false,
+"s": 206.94
+},
+"tests/test_film.py::test_every_action_gets_its_shot_in_time_order": {
+"page": true,
+"s": 10.67
+},
+"tests/test_film.py::test_look_on_twos_shows_a_line_s_bubble_from_its_first_frame": {
+"page": true,
+"s": 6.53
+},
+"tests/test_film.py::test_new_puts_a_schema_line_first_that_resolves_from_anywhere": {
+"page": false,
+"s": 0.12
+},
+"tests/test_film.py::test_park_day_closes_on_nana_three_quarter_not_in_profile_or_the_edit_says_so": {
+"page": true,
+"s": 76.55
+},
+"tests/test_film.py::test_park_day_draws_no_pole_through_a_head": {
+"page": true,
+"s": 104.11
+},
+"tests/test_film.py::test_park_day_flights_never_skim_a_prop": {
+"page": true,
+"s": 86.41
+},
+"tests/test_film.py::test_park_day_gestures_read_at_full_stretch": {
+"page": true,
+"s": 85.42
+},
+"tests/test_film.py::test_park_day_walking_feet_never_touch_a_prop_top_with_the_line_free": {
+"page": true,
+"s": 88.4
+},
+"tests/test_film.py::test_raised_surprised_brows_show_over_the_fringe": {
+"page": true,
+"s": 6.57
+},
+"tests/test_film.py::test_render_out_may_be_a_folder": {
+"page": false,
+"s": 0.07
+},
+"tests/test_film.py::test_schema_is_valid_and_the_examples_pass_it": {
+"page": false,
+"s": 0.0
+},
+"tests/test_film.py::test_skin_keeps_its_warmth_under_the_dusk_and_night_grades[dusk]": {
+"page": true,
+"s": 5.94
+},
+"tests/test_film.py::test_skin_keeps_its_warmth_under_the_dusk_and_night_grades[night]": {
+"page": true,
+"s": 6.26
+},
+"tests/test_film.py::test_the_loader_reads_yaml_1_2_words_as_words": {
+"page": false,
+"s": 0.0
+},
+"tests/test_film.py::test_the_measured_cut_reaches_only_the_cut[everything]": {
+"page": true,
+"s": 78.25
+},
+"tests/test_film_cams.py::test_cams_a_new_edit_rule_is_one_plugin_file": {
+"page": true,
+"s": 4.17
+},
+"tests/test_film_r4.py::test_check_refuses_a_blend_that_stands_someone_on_a_prop_or_holds_them_cut[rex-on-a-planter]": {
+"page": true,
+"s": 8.83
+},
+"tests/test_film_r4.py::test_check_refuses_a_blend_that_stands_someone_on_a_prop_or_holds_them_cut[sam-cut-by-the-edge]": {
+"page": true,
+"s": 8.54
+},
+"tests/test_film_r4.py::test_no_pale_band_along_the_top_of_the_frame_in_demo_cams": {
+"page": true,
+"s": 84.78
+},
+"tests/test_film_r4.py::test_no_pole_is_drawn_across_a_shop_sign[demo-street]": {
+"page": true,
+"s": 114.21
+},
+"tests/test_film_r4.py::test_no_prop_hangs_into_the_frame_over_a_head[demo-worlds]": {
+"page": true,
+"s": 17.84
+},
+"tests/test_film_r4.py::test_no_prop_is_drawn_hanging_from_a_crown_behind_it[demo-life]": {
+"page": true,
+"s": 17.33
+},
+"tests/test_film_r4.py::test_no_trunk_grows_out_of_a_head_in_any_shot[demo-cams]": {
+"page": true,
+"s": 24.37
+},
+"tests/test_film_r4.py::test_nobody_stands_on_toes_or_is_pressed_into_someone_in_demo_life[as-staged]": {
+"page": true,
+"s": 18.35
+},
+"tests/test_film_r4.py::test_nobody_stands_on_toes_or_is_pressed_into_someone_in_demo_life[round-2-mark]": {
+"page": true,
+"s": 15.37
+},
+"tests/test_film_r4.py::test_rex_is_never_drawn_standing_on_a_nearer_planter_in_demo_cams": {
+"page": true,
+"s": 31.59
+},
+"tests/test_film_r4.py::test_rex_leaps_clear_of_the_ground_in_the_demo_cams_cut": {
+"page": true,
+"s": 19.36
+},
+"tests/test_film_r4.py::test_the_demo_cams_hand_blend_cuts_nobody_by_the_frame_edge": {
+"page": true,
+"s": 38.41
+},
+"tests/test_film_r4.py::test_two_copies_of_bin_film_share_one_browser": {
+"page": false,
+"s": 0.01
+},
+"tests/test_gate.py::test_a_films_own_check_plugin_runs_in_the_gate": {
+"page": true,
+"s": 7.22
+},
+"tests/test_gate.py::test_a_happy_talking_mouth_near_profile_reads_corners_up": {
+"page": true,
+"s": 2.71
+},
+"tests/test_gate.py::test_a_new_check_is_one_file_in_src_checks_and_joins_its_tier": {
+"page": false,
+"s": 0.0
+},
+"tests/test_gate.py::test_a_problem_carries_its_tier_past_its_words": {
+"page": true,
+"s": 1.13
+},
+"tests/test_gate.py::test_card_false_means_no_title_card": {
+"page": true,
+"s": 1.48
+},
+"tests/test_gate.py::test_check_problems_sort_into_lint_simulation_and_shot": {
+"page": false,
+"s": 0.0
+},
+"tests/test_gate.py::test_each_tier_catches_its_seeded_bad_film_and_stops_there[G0-unknown-key]": {
+"page": true,
+"s": 0.95
+},
+"tests/test_gate.py::test_each_tier_catches_its_seeded_bad_film_and_stops_there[G1-walker-through-a-prop]": {
+"page": true,
+"s": 1.13
+},
+"tests/test_gate.py::test_each_tier_catches_its_seeded_bad_film_and_stops_there[G2-face-hidden-in-a-shot]": {
+"page": true,
+"s": 8.51
+},
+"tests/test_gate.py::test_each_tier_catches_its_seeded_bad_film_and_stops_there[G3-day-lit-night-room]": {
+"page": true,
+"s": 9.78
+},
+"tests/test_gate.py::test_each_tier_catches_its_seeded_bad_film_and_stops_there[G3-frowning-mood]": {
+"page": true,
+"s": 13.89
+},
+"tests/test_gate.py::test_each_tier_catches_its_seeded_bad_film_and_stops_there[G3-tail-less-bubble]": {
+"page": true,
+"s": 13.45
+},
+"tests/test_gate.py::test_each_tier_catches_its_seeded_bad_film_and_stops_there[G3-washed-out-face-by-day]": {
+"page": true,
+"s": 15.32
+},
+"tests/test_gate.py::test_miras_letter_hand_cut_keeps_mira_whole_in_every_shot": {
+"page": true,
+"s": 65.87
+},
+"tests/test_gate.py::test_picture_faults_come_from_the_frame_checks": {
+"page": false,
+"s": 0.0
+},
+"tests/test_gate.py::test_render_refuses_a_film_without_a_gate_pass_and_the_override_logs": {
+"page": true,
+"s": 6.21
+},
+"tests/test_gate.py::test_skin_warmth_measures_skin_not_a_beard": {
+"page": true,
+"s": 240.71
+},
+"tests/test_gate.py::test_skin_warmth_measures_skin_not_a_cap_in_the_face_box": {
+"page": true,
+"s": 3.35
+},
+"tests/test_gate.py::test_the_clean_fixtures_pass_every_tier_and_leave_a_stamp": {
+"page": true,
+"s": 42.45
+},
+"tests/test_gate.py::test_the_gate_stops_at_the_first_failing_tier_when_several_fail": {
+"page": true,
+"s": 2.18
+},
+"tests/test_modular.py::test_bin_film_needs_no_check_by_name": {
+"page": false,
+"s": 0.0
+},
+"tests/test_modular.py::test_every_check_is_a_plugin_listed_once_and_named_nowhere_else_in_code": {
+"page": false,
+"s": 0.0
+},
+"tests/test_modular.py::test_every_film_key_is_documented_in_the_schema_and_read_by_the_engine": {
+"page": false,
+"s": 0.04
+},
+"tests/test_modular.py::test_one_engine_list_feeds_the_gate_stamp_the_cache_key_and_impact": {
+"page": false,
+"s": 0.03
+},
+"tests/test_modular.py::test_the_cast_sheet_loads_the_same_core_as_a_film": {
+"page": false,
+"s": 0.0
+},
+"tests/test_modular.py::test_the_gate_help_lists_the_tiers_from_the_tiers_file": {
+"page": false,
+"s": 0.0
+},
+"tests/test_modular.py::test_the_page_is_built_from_src_load_yaml": {
+"page": false,
+"s": 0.0
+},
+"tests/test_modular.py::test_the_plugin_types_agree_with_src_registry_js": {
+"page": false,
+"s": 0.0
+},
+"tests/test_mutate.py::test_a_browser_timeout_is_void_even_when_the_summary_line_has_no_room_for_the_reason": {
+"page": false,
+"s": 0.0
+},
+"tests/test_mutate.py::test_a_full_disk_is_void_not_caught": {
+"page": false,
+"s": 0.0
+},
+"tests/test_mutate.py::test_a_real_failure_next_to_a_timeout_is_caught_and_its_reason_is_kept": {
+"page": false,
+"s": 0.0
+},
+"tests/test_mutate.py::test_a_reason_on_the_summary_line_still_counts": {
+"page": false,
+"s": 0.0
+},
+"tests/test_mutate.py::test_changed_since_keeps_only_mutations_with_a_pattern_in_a_changed_file": {
+"page": false,
+"s": 0.0
+},
+"tests/test_mutate.py::test_every_mutation_in_the_yaml_finds_its_pattern_exactly_once": {
+"page": false,
+"s": 0.06
+},
+"tests/test_package.py::test_every_clip_seeks_with_no_page_errors[cast-sheet]": {
+"page": true,
+"s": 11.52
+},
+"tests/test_package.py::test_every_clip_seeks_with_no_page_errors[set-sheet]": {
+"page": true,
+"s": 3.47
+},
+"tests/test_package.py::test_every_clip_seeks_with_no_page_errors[sorter]": {
+"page": true,
+"s": 0.82
+},
+"tests/test_package.py::test_every_scene_names_its_page_and_licence": {
+"page": false,
+"s": 0.01
+},
+"tests/test_package.py::test_film_frames_match_the_reference": {
+"page": true,
+"s": 1.47
+},
+"tests/test_package.py::test_pages_draw_text_only_with_the_bundled_fonts": {
+"page": false,
+"s": 0.01
+},
+"tests/test_package.py::test_set_view_reaches_eye_level_and_straight_down": {
+"page": true,
+"s": 0.51
+},
+"tests/test_package.py::test_the_same_time_renders_the_same_pixels": {
+"page": true,
+"s": 1.3
+},
+"tests/test_package.py::test_vendored_engine_matches_upstream_record": {
+"page": false,
+"s": 0.0
+},
+"tests/test_package.py::test_world_light_keeps_the_sun_still_when_the_camera_turns": {
+"page": true,
+"s": 0.52
+},
+"tests/test_render_shots.py::test_a_failed_remote_shot_is_rendered_by_another_host": {
+"page": false,
+"s": 0.0
+},
+"tests/test_render_shots.py::test_a_frame_range_equals_the_same_frames_of_a_whole_render": {
+"page": true,
+"s": 90.63
+},
+"tests/test_render_shots.py::test_a_new_host_or_encoder_file_is_picked_up_with_no_core_edit": {
+"page": true,
+"s": 14.6
+},
+"tests/test_render_shots.py::test_a_shot_no_host_may_draw_is_reported_not_dropped": {
+"page": false,
+"s": 0.0
+},
+"tests/test_render_shots.py::test_a_shot_render_equals_those_frames_and_a_cache_hit_renders_nothing": {
+"page": true,
+"s": 40.82
+},
+"tests/test_render_shots.py::test_an_unchanged_film_reuses_its_page_and_a_changed_one_is_checked_again": {
+"page": true,
+"s": 52.79
+},
+"tests/test_render_shots.py::test_changing_one_cameras_settings_re_renders_only_its_shot": {
+"page": true,
+"s": 97.17
+},
+"tests/test_render_shots.py::test_json_plan_names_every_field": {
+"page": true,
+"s": 1.6
+},
+"tests/test_render_shots.py::test_linux_hosts_get_only_shots_without_text_unless_preview": {
+"page": false,
+"s": 0.01
+},
+"tests/test_render_shots.py::test_the_joined_film_equals_a_whole_render_frame_for_frame": {
+"page": true,
+"s": 56.31
+},
+"tests/test_render_shots.py::test_the_shot_plan_covers_every_frame_once_on_the_edit_cut_times": {
+"page": true,
+"s": 1.29
+},
+"tests/test_rules_g.py::test_an_open_mailbox_seen_from_the_front_has_its_front_rim_drawn": {
+"page": true,
+"s": 1.72
+},
+"tests/test_rules_g.py::test_the_interpenetration_rule_sees_a_body_through_a_body_or_a_bench[ada: {from: ada, at: [160, 80]}-inside the bench]": {
+"page": true,
+"s": 1.14
+},
+"tests/test_rules_g.py::test_the_interpenetration_rule_sees_a_body_through_a_body_or_a_bench[ada: {from: ada, at: [92, 80]}-drawn through each other]": {
+"page": true,
+"s": 0.98
+},
+"tests/test_run_guard.py::test_a_film_page_waits_120_s_by_default_and_the_variable_still_overrides": {
+"page": false,
+"s": 0.01
+},
+"tests/test_run_guard.py::test_a_finished_run_is_done_and_its_output_is_logged": {
+"page": false,
+"s": 0.29
+},
+"tests/test_run_guard.py::test_a_host_over_its_load_cap_refuses_the_run": {
+"page": false,
+"s": 0.05
+},
+"tests/test_run_guard.py::test_a_host_with_two_live_heavy_runs_refuses_a_third": {
+"page": false,
+"s": 0.13
+},
+"tests/test_run_guard.py::test_a_hung_run_is_killed_at_its_timeout": {
+"page": false,
+"s": 5.12
+},
+"tests/test_run_guard.py::test_a_run_is_admitted_by_the_cpus_it_asks_for_not_by_a_count": {
+"page": false,
+"s": 0.32
+},
+"tests/test_run_guard.py::test_a_shot_render_host_obeys_the_runner_caps": {
+"page": false,
+"s": 0.0
+},
+"tests/test_run_guard.py::test_a_silent_busy_run_is_not_stalled": {
+"page": false,
+"s": 6.16
+},
+"tests/test_run_guard.py::test_a_silent_idle_run_is_marked_stalled_and_killed": {
+"page": false,
+"s": 7.17
+},
+"tests/test_run_guard.py::test_admission_reads_the_one_minute_load_so_a_host_frees_as_soon_as_a_run_ends": {
+"page": false,
+"s": 0.0
+},
+"tests/test_run_guard.py::test_host_auto_picks_the_host_with_the_most_free_cpus": {
+"page": false,
+"s": 0.29
+},
+"tests/test_run_guard.py::test_only_our_processes_can_be_orphans[/home/u/.cache/ms-playwright/headless_shell --type=renderer-/home/u/film-check/int3-True]": {
+"page": false,
+"s": 0.0
+},
+"tests/test_run_guard.py::test_only_our_processes_can_be_orphans[/opt/llama/llama-server -m model.gguf-/home/other-False]": {
+"page": false,
+"s": 0.0
+},
+"tests/test_run_guard.py::test_only_our_processes_can_be_orphans[ffmpeg -i /home/u/render/x.mp3-/home/u/render-False]": {
+"page": false,
+"s": 0.0
+},
+"tests/test_run_guard.py::test_only_our_processes_can_be_orphans[python -m pytest tests -n 8-/Users/u/praisonai-motion-wt/guard-True]": {
+"page": false,
+"s": 0.0
+},
+"tests/test_run_guard.py::test_only_our_processes_can_be_orphans[python -m pytest tests-/Users/u/other-project-False]": {
+"page": false,
+"s": 0.0
+},
+"tests/test_run_guard.py::test_output_without_a_newline_is_not_silence": {
+"page": false,
+"s": 7.21
+},
+"tests/test_run_guard.py::test_runs_lists_a_run_whose_runner_died_as_lost": {
+"page": false,
+"s": 0.15
+},
+"tests/test_run_guard.py::test_runs_started_in_the_last_minutes_count_before_the_load_shows_them": {
+"page": false,
+"s": 0.05
+},
+"tests/test_run_guard.py::test_the_run_s_cpu_keeps_the_seconds_of_children_that_exited": {
+"page": false,
+"s": 0.0
+},
+"tests/test_run_guard.py::test_wait_queues_a_refused_run_then_reports_how_long_it_waited": {
+"page": false,
+"s": 2.05
+},
+"tests/test_sets.py::test_a_hidden_wall_is_drawn_as_its_low_stub": {
+"page": false,
+"s": 0.01
+},
+"tests/test_sets.py::test_anchors_are_finite_and_inside_the_set": {
+"page": false,
+"s": 0.01
+},
+"tests/test_sets.py::test_atop_puts_a_prop_on_its_hosts_top": {
+"page": false,
+"s": 0.0
+},
+"tests/test_sets.py::test_cutaway_hides_a_wall_between_the_camera_and_the_focus": {
+"page": false,
+"s": 0.01
+},
+"tests/test_sets.py::test_cutaway_hides_the_walls_facing_the_camera_from_opposite_sides": {
+"page": false,
+"s": 0.01
+},
+"tests/test_sets.py::test_every_declared_state_key_changes_the_drawing": {
+"page": false,
+"s": 0.08
+},
+"tests/test_sets.py::test_every_ground_draws": {
+"page": false,
+"s": 0.04
+},
+"tests/test_sets.py::test_every_library_set_draws_from_every_side": {
+"page": false,
+"s": 0.23
+},
+"tests/test_sets.py::test_every_prop_draws_at_every_heading_from_every_side[0]": {
+"page": false,
+"s": 0.42
+},
+"tests/test_sets.py::test_every_prop_draws_at_every_heading_from_every_side[180]": {
+"page": false,
+"s": 0.32
+},
+"tests/test_sets.py::test_every_prop_draws_at_every_heading_from_every_side[270]": {
+"page": false,
+"s": 0.33
+},
+"tests/test_sets.py::test_every_prop_draws_at_every_heading_from_every_side[37]": {
+"page": false,
+"s": 0.28
+},
+"tests/test_sets.py::test_every_prop_draws_at_every_heading_from_every_side[90]": {
+"page": false,
+"s": 0.33
+},
+"tests/test_sets.py::test_every_prop_has_a_front_or_named_anchor_and_anchors_turn_with_the_heading": {
+"page": false,
+"s": 0.0
+},
+"tests/test_sets.py::test_the_kits_are_all_there": {
+"page": true,
+"s": 0.63
+},
+"tests/test_sets.py::test_the_same_time_renders_the_same_pixels": {
+"page": false,
+"s": 0.68
+},
+"tests/test_sets.py::test_the_sheet_is_generated_from_the_current_files": {
+"page": false,
+"s": 0.05
+},
+"tests/test_sets.py::test_unknown_names_throw_listing_the_known_ones[PM.buildSet('moon')-no set 'moon' (known: cafe, garden, kitchen, living_room, office, park, street_corner]": {
+"page": false,
+"s": 0.0
+},
+"tests/test_sets.py::test_unknown_names_throw_listing_the_known_ones[PM.buildSet({ground: 'grass', props: [{id: 'm', type: 'mug', atop: 'nothing'}]})-names no earlier prop]": {
+"page": false,
+"s": 0.01
+},
+"tests/test_sets.py::test_unknown_names_throw_listing_the_known_ones[PM.buildSet({ground: 'grass', props: [{id: 'x', type: 'spaceship', at: [0, 0]}]})-no prop 'spaceship' (known: bed, bench, bin,]": {
+"page": false,
+"s": 0.0
+},
+"tests/test_sets.py::test_unknown_names_throw_listing_the_known_ones[PM.buildSet({ground: 'lava', bounds: [0, 0, 10, 10]})-no ground 'lava' (known: floor, grass, plain, sand, street]": {
+"page": false,
+"s": 0.0
+},
+"tests/test_speed.py::test_hunks_reads_the_old_side_of_a_git_diff": {
+"page": false,
+"s": 0.0
+},
+"tests/test_speed.py::test_impact_falls_back_safely": {
+"page": false,
+"s": 0.0
+},
+"tests/test_speed.py::test_impact_picks_the_tests_that_ran_the_changed_function": {
+"page": false,
+"s": 0.56
+},
+"tests/test_speed.py::test_impact_skips_a_python_def_no_test_ran": {
+"page": false,
+"s": 0.0
+},
+"tests/test_speed.py::test_the_recorder_sees_which_js_functions_a_page_ran": {
+"page": true,
+"s": 0.31
+}
+}

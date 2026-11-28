@@ -1,0 +1,130 @@
+# Mutations for docs/gaps.md rows G* (tools/mutate.py loads every tools/mutations/*.yaml as one list).
+# Entry: name (its id first: the runner picks by it), gaps (docs/gaps.md rows), k (pytest -k; a k that starts with
+# "tests/<file>.py::" runs that file instead of tests/test_film*.py), edits: [{file, old, new}] (each old found exactly
+# once; files under src/, bin/, tools/ or render/, never tools/mutate.py). Add yours to its area's file (or a new one).
+- name: G1a a back of head filling the frame or dwarfing the speaker
+  gaps: G1 (review of f13feda)
+  k: back_of_head_never_fills
+  edits:
+  - file: src/rules/back_of_head.js
+    old: 'return h ? [h[0]] : [];'
+    new: 'return [];'
+- name: G3a a line never plays on a wide
+  gaps: G3 (review of f13feda)
+  k: line_never_plays_on_a_wide
+  edits:
+  - file: src/edit.js
+    old: 'const FACE_MIN = o.face_min || .075;'
+    new: 'const FACE_MIN = o.face_min || .05;'
+- name: G1b the listener at least in profile
+  gaps: G1b (review of f13feda)
+  k: two_shot_shows_the_listener or both_faces
+  edits:
+  - file: src/edit.js
+    old: '    const LISTEN = .08;'
+    new: '    const LISTEN = -.03;'
+- name: G8a an on-screen speaker's bubble has a tail, never only a name
+  gaps: G8 (review of f13feda)
+  k: bubble_tail_check_refuses
+  edits:
+  - file: bin/film_measure.py
+    old: '            bad.append(where + ("on screen, no tail" + (" (named only)" if r["named"] else " and no name"),))'
+    new: "            if not r[\"named\"]:\n                bad.append(where + (\"no tail and no name\",))"
+- name: G8b the bubble sits near enough for a tail
+  gaps: G8 (review of f13feda)
+  k: speech_bubble_tail
+  edits:
+  - file: src/stage.js
+    old: "        if (!bad && (!onFrame || tailOf(x, y).len <= TAIL_MAX)){ best = [x, y]; break; } }"
+    new: "        if (!bad){ best = [x, y]; break; } }"
+- name: J8 a film page waits 120 s by default
+  gaps: G (park-day page load)
+  k: tests/test_run_guard.py::test_a_film_page_waits_120_s_by_default_and_the_variable_still_overrides
+  edits:
+  - file: bin/film_chromium.py
+    old: 'PAGE_TIMEOUT_MS = 120000'
+    new: 'PAGE_TIMEOUT_MS = 30000'
+- name: G2a two bodies drawn through each other
+  gaps: G2 (review of f13feda)
+  k: tests/test_rules_g.py::interpenetration_rule_sees or drawn_through_another_body
+  edits:
+  - file: src/rules/interpenetration.js
+    old: 'if (ptsOf(a).some(p => inFoot(b, ...p)) || ptsOf(b)'
+    new: 'if (false && ptsOf(a).some(p => inFoot(b, ...p)) || false && ptsOf(b)'
+- name: G2b a body drawn through furniture
+  gaps: G2 (review of f13feda)
+  k: tests/test_rules_g.py::interpenetration_rule_sees or drawn_through_another_body
+  edits:
+  - file: src/rules/interpenetration.js
+    old: 'if (dd > d * (j.startsWith'
+    new: 'if (false && dd > d * (j.startsWith'
+- name: G7a a named action's actor and thing in frame
+  gaps: G7 (review of f13feda)
+  k: tests/test_rules_g.py::sit_out_of_frame
+  edits:
+  - file: src/rules/action_seen.js
+    old: 'if (br && !half(br, vb)) out.push('
+    new: 'if (false && br && !half(br, vb)) out.push('
+- name: G7b a named action happens
+  gaps: G7 (review of f13feda)
+  k: tests/test_rules_g.py::sit_that_never_happens
+  edits:
+  - file: src/rules/action_seen.js
+    old: "if (u.act === 'sit' && !u.said) return"
+    new: "if (false) return"
+- name: G4a a frame mostly empty ground
+  gaps: G4 (review of f13feda)
+  k: tests/test_rules_g.py::empty_frame_rule_sees
+  edits:
+  - file: src/rules/empty_frame.js
+    old: 'return empty / (GX * GY); }); }'
+    new: 'return 0; }); }'
+- name: G5a a head cut by the frame edge
+  gaps: G5 (review of f13feda)
+  k: tests/test_rules_g.py::edge_crop_rule_sees and head
+  edits:
+  - file: src/rules/edge_crop.js
+    old: "if (f > .15 && f < .85) out.push("
+    new: "if (false) out.push("
+- name: G5b a major prop cut by the frame edge
+  gaps: G5 (review of f13feda)
+  k: tests/test_rules_g.py::edge_crop_rule_sees and prop
+  edits:
+  - file: src/rules/edge_crop.js
+    old: "if (f > .2 && f < .8) out.push("
+    new: "if (false) out.push("
+- name: G9a the last shot at a medium
+  gaps: G9 (review of f13feda)
+  k: tests/test_rules_g.py::last_shot_rule_sees
+  edits:
+  - file: src/rules/last_shot_medium.js
+    old: 'return b < BODY_MIN && f < FACE_MIN ?'
+    new: 'return false ?'
+- name: G9b the mailbox's front rim is drawn
+  gaps: G9 (review of f13feda)
+  k: tests/test_rules_g.py::front_rim_drawn
+  edits:
+  - file: src/props/mailbox.js
+    old: 's += shape(front, tone(F.N(1,0,0), m), 1.4) + shape(on('
+    new: 's += shape(on('
+- name: G6a the cat's tail curls only in the plane of its spine again (a stick seen from the front)
+  gaps: G6
+  k: tests/test_modular.py::a_cats_tail_reads_as_a_curve_from_every_side
+  edits:
+  - file: src/kinds/cat.js
+    old: "tailCurl: 1.4, tailLift: 1.6, tailHook: .9,"
+    new: "tailCurl: -1.4, tailLift: 1.6, tailHook: 0,"
+- name: G4b empty ground counts only the set's ground (never sky or walls)
+  gaps: G4 (preqa calibration)
+  k: tests/test_rules_g.py::only_ground
+  edits:
+  - file: src/rules/empty_frame.js
+    old: 'for (let j = 0; j < GY; j++){ if (!ground[i * GY + j]) continue;'
+    new: 'for (let j = 0; j < GY; j++){'
+- name: cams2f edge crop judges a prop the camera hides
+  gaps: G5 (cams2)
+  k: tests/test_film_r4.py::test_a_prop_the_camera_hides_is_never_cut_by_its_frame_edge
+  edits:
+  - file: src/rules/edge_crop.js
+    old: "builtAt(t).filter(b => !hd.has(b.inst.id))"
+    new: "builtAt(t)"

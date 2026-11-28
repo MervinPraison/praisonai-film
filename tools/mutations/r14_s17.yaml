@@ -1,0 +1,8 @@
+# Round 14 mutation for S17: sit avoids standing actors in front of the seat.
+- name: S17a sit ignores standing actors when picking its approach spot
+  gaps: S17
+  k: tests/test_r14_s17.py::test_sit_approaches_from_a_side_clear_of_a_standing_person
+  edits:
+  - file: src/actions/sit.js
+    old: '    const A = cands.find(q => free(q) && clearOf(q)) || cands.find(free)'
+    new: '    const A = cands.find(free)'

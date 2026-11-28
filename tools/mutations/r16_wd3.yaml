@@ -1,0 +1,36 @@
+# Mutations for WD3 (Round 16): pair-spread listener_open, solo-to-conversation pair line, using no pair line, corner walk leg, idiom fine-search seeds
+- name: WD3a listener_open ignores speaker spread on opposite side of master
+  gaps: WD3
+  k: tests/test_r16_wd3.py::test_listener_open_caps_spread_against_speaker_on_opposite_side_of_master
+  edits:
+  - file: src/standards/listener_open.js
+    old: "    const effLim = dw * ds < 0 ? Math.max(0, Math.min(lim, me.SPREAD - Math.abs(ds) / D)) : lim;"
+    new: "    const effLim = lim;"
+- name: WD3b solo shot before a conversation keeps the pair line locked onto the listener's back
+  gaps: WD3
+  k: tests/test_r16_wd3.py::test_tea_time_shows_both_faces_at_nearly_ready_and_has_zero_least_bad_shots
+  edits:
+  - file: src/edit.js
+    old: "      if (s.idiom === 'conversation' && line && line.key.startsWith('pair:') && !pairLocked.has(line.key)){ delete sides[line.key]; delete sideDir[line.key]; }"
+    new: "      if (false && s.idiom === 'conversation' && line && line.key.startsWith('pair:') && !pairLocked.has(line.key)){ delete sides[line.key]; delete sideDir[line.key]; }"
+- name: WD3c solo prop-use shot inherits pair conversation line
+  gaps: WD3
+  k: tests/test_r16_wd3.py::test_tea_time_shows_both_faces_at_nearly_ready_and_has_zero_least_bad_shots
+  edits:
+  - file: src/edit.js
+    old: "      const line = s.noLine || s.idiom === 'using' ? null : (lineOf(s, (s.t0 + s.t1) / 2) || (prevLine && prevLine.key.startsWith('pair:') ? prevLine : null));   // a walk's line ends with the walk; a solo prop-use shot has no pair line"
+    new: "      const line = s.noLine ? null : (lineOf(s, (s.t0 + s.t1) / 2) || (prevLine && prevLine.key.startsWith('pair:') ? prevLine : null));"
+- name: WD3d corner turn past 60 deg in a walk never resets the travel line side
+  gaps: WD3
+  k: tests/test_r16_wd3.py::test_tea_time_shows_both_faces_at_nearly_ready_and_has_zero_least_bad_shots
+  edits:
+  - file: src/edit.js
+    old: "        if (c < Math.cos(60 * PM.film.DEG)){ sides[line.key] = null; sideDir[line.key] = at.dir; corner = true; }"
+    new: "        if (false && c < Math.cos(60 * PM.film.DEG)){ sides[line.key] = null; sideDir[line.key] = at.dir; corner = true; }"
+- name: WD3e fine search never refines non-grid idiom seeds (follow/tracking)
+  gaps: WD3
+  k: tests/test_r16_wd3.py::test_tea_time_shows_both_faces_at_nearly_ready_and_has_zero_least_bad_shots
+  edits:
+  - file: src/edit.js
+    old: "        const idiomSeeds = scored.map((x, i) => [x, i]).filter(([x]) => x.cam.auto && !x.cam._ctx && !x.cam._variant && x.cam.params && x.cam.preset !== 'master')"
+    new: "        const idiomSeeds = [].filter(([x]) => x.cam.auto && !x.cam._ctx && !x.cam._variant && x.cam.params && x.cam.preset !== 'master')"

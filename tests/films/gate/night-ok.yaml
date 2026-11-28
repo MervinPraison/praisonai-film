@@ -1,0 +1,14 @@
+# The gate's night-room fixture: Nana in a kitchen at night, a lamp lit in the far corner (tests/test_worlds.py NIGHT_ROOM).
+title: Night
+set: kitchen
+env: {time: night}
+props:
+  - {id: lamp, type: lamp, at: [96, 96]}
+cast:
+  nana: {from: nana-rose, at: [30, 20], facing: [10, 55]}
+action:
+  - {who: nana, do: wave, dur: 2}
+cameras:
+  wide: {preset: master, yaw: 40}
+edits:
+  cut: [[0, wide]]

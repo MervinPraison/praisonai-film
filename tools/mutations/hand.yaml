@@ -1,0 +1,22 @@
+# Mutations for docs/gaps.md row HAND (lane hand: hand edits and pins judged and adjusted within the author's intent).
+- name: HANDa a failing pin is never adjusted (the author's camera as written, as before)
+  gaps: HAND
+  k: tests/test_hand_adjust.py::test_a_hand_shot_of_the_back_of_a_head_is_adjusted_to_show_the_face
+  edits:
+  - file: src/edit.js
+    old: '        if (faults.length && !s.pin.exact && PM.film.adjustOffsets){'
+    new: '        if (false && faults.length && !s.pin.exact && PM.film.adjustOffsets){'
+- name: HANDb a hand edit is not a pin per row (not judged, not adjusted)
+  gaps: HAND
+  k: tests/test_hand_adjust.py::test_a_hand_shot_of_the_back_of_a_head_is_adjusted_to_show_the_face
+  edits:
+  - file: src/stage.js
+    old: '      const e = hand && rows[0][0] < 1e-6'
+    new: '      const e = false && hand && rows[0][0] < 1e-6'
+- name: HANDc exact is ignored (an exact row adjusted all the same)
+  gaps: HAND
+  k: tests/test_hand_adjust.py::test_exact_keeps_the_hand_camera_as_written
+  edits:
+  - file: src/cameras/_pins.js
+    old: 'blend: o.blend || null, exact: !!o.exact };'
+    new: 'blend: o.blend || null, exact: false };'

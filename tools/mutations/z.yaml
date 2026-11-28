@@ -1,0 +1,133 @@
+# Mutations for docs/gaps.md rows Z* (the staging standards, src/standards; tools/mutate.py loads every
+# tools/mutations/*.yaml as one list). Same entry shape as every area file.
+- name: Z2d clear sightline off
+  gaps: Z2d
+  k: tests/test_standards_z2dg.py::test_a_stop_moves_off_a_tree_across_the_face
+  edits:
+  - file: src/standards/clear_sightline.js
+    old: 'applies: (b, W) => !!PM.film.std.stopOf(b, W) && PM.film.std.hasFace(W, W.who),'
+    new: 'applies: (b, W) => false,'
+- name: Z2e passing gap off
+  gaps: Z2e
+  k: tests/test_standards_z2dg.py::test_a_walker_passes_with_a_body_width_gap
+  edits:
+  - file: src/stage.js
+    old: const pad = +s.pass_gap || 0;
+    new: const pad = 0;
+- name: Z2f small animal off tops off
+  gaps: Z2f
+  k: tests/test_standards_z2dg.py::test_a_small_animal_does_not_stop_where_it_is_drawn_on_a_top
+  edits:
+  - file: src/standards/small_animal_off_tops.js
+    old: '    if (!sc(E)) return;'
+    new: '    return;'
+- name: Z2g pair line off
+  gaps: Z2g
+  k: tests/test_standards_z2dg.py::test_a_pair_is_not_split_by_a_prop
+  edits:
+  - file: src/standards/pair_line.js
+    old: '    if (!with_.length) return;'
+    new: '    return;'
+- name: Z2dfg clean spots only
+  gaps: Z2d
+  k: tests/test_standards_z2dg.py::test_a_stop_moves_off_a_tree_across_the_face
+  edits:
+  - file: src/standards/_measure.js
+    old: score(q) === 0 && rest.every
+    new: score(q) <= 1 && rest.every
+- name: Z2e2 passing gap pads the people met
+  gaps: Z2e
+  k: tests/test_standards_z2dg.py::test_a_walk_up_beside_someone_does_not_go_through_them
+  edits:
+  - file: src/stage.js
+    old: 'const grow = o => o.map(f => near(f, pts[0]) || near(f, pts[pts.length - 1]) ? f :'
+    new: 'const grow = o => o.map(f => false ? f :'
+- name: Z2g2 pair line counts the seat
+  gaps: Z2g
+  k: tests/test_standards_z2dg.py::test_a_pair_is_not_split_by_a_prop
+  edits:
+  - file: src/standards/pair_line.js
+    old: p.box[1][2] >= eye && !seat.has(p.id)
+    new: p.box[1][2] >= eye
+- name: Z3r1 rain falls about its streak a frame
+  gaps: Z3
+  k: tests/test_worlds.py::rain_reads_as_falling
+  edits:
+  - file: src/env/rain.js
+    old: 'FALL: [1.5, .5], LEN: .095,'
+    new: 'FALL: [.5, .25], LEN: .075,'
+- name: Z3r2 rain seen falling through window glass
+  gaps: Z3
+  k: tests/test_worlds.py::rain_reads_as_falling
+  edits:
+  - file: src/env/rain.js
+    old: 'for (let i = 0; i < 16; i++){ const T = .45'
+    new: 'for (let i = 0; i < 0; i++){ const T = .45'
+- name: Z3s seated arms on the lap, elbows in (the whole seated pose)
+  gaps: Z3
+  k: tests/test_worlds.py::seated_arm
+  edits:
+  - file: src/kinds/_cast.js
+    old: 'tg = lerp3(tg, add3(hip, mul3(fw, Q.thigh*.8), mul3(sd, Q.hipW*.8*sg), [0, 0, 2.4*Q.K]), sitK);'
+    new: 'tg = lerp3(tg, add3(hip, mul3(fw, Q.thigh*.55), mul3(sd, (Q.hipW + 1.2*Q.K)*sg), [0, 0, 1.6*Q.K]), sitK);'
+  - file: src/kinds/_cast.js
+    old: 'hint = lerp3(hint, add3(mul3(fw, -1), mul3(sd, .15*sg), [0, 0, -.6]), sitK);'
+    new: 'hint = lerp3(hint, add3(mul3(fw, -1), mul3(sd, .15*sg), [0, 0, -.6]), 0);'
+  - file: src/kinds/_cast.js
+    old: 'mul3(sd, sg*(1 - .85*sitK)), [0, 0, -1]), talk);'
+    new: 'mul3(sd, sg), [0, 0, -1]), talk);'
+  - file: src/kinds/_cast.js
+    old: 'mul3(sd, armL*(.12 + .08*g2)*sg*(1 - .8*sitK)));'
+    new: 'mul3(sd, armL*(.12 + .08*g2)*sg));'
+- name: Z3m mailbox door is a slab
+  gaps: Z3
+  k: tests/test_worlds.py::mailbox_door
+  edits:
+  - file: src/props/mailbox.js
+    old: '  DOOR_T: 1.2,'
+    new: '  DOOR_T: 0,'
+- name: Z5a no fine search after the coarse grid (a shot settles for least bad)
+  gaps: Z5
+  k: tests/test_film_cams.py::test_cams_a_window_between_the_grid_steps_is_found
+  edits:
+  - file: src/edit.js
+    old: 'if (rkey && !noFine && !(refined.has(rkey) && refined.get(rkey) === null)){'
+    new: 'if (false && rkey && !noFine && !(refined.has(rkey) && refined.get(rkey) === null)){'
+- name: Z5b the fine search keeps to the coarse grid's distances (no step between)
+  gaps: Z5
+  k: tests/test_film_cams.py::test_cams_a_window_between_the_grid_steps_is_found
+  edits:
+  - file: src/edit.js
+    old: 'const ds = [e0 * .6, e0 * .85, e0 * 1.1, e0 * 1.25, e0 * 1.75, e0 * 2.4, ...(pe ? [pe / 1.9, pe * 1.9] : [])], coarse = new Set(ctx.ds);'
+    new: 'const ds = [e0 * .85, e0 * 1.25, e0 * 1.75, ...(pe ? [pe / 1.9, pe * 1.9] : [])], coarse = new Set(ctx.ds);'
+- name: Z5c no cascade (a shot left least bad never re-plans the shots before it)
+  gaps: Z5c
+  k: tests/test_film_cams.py::test_cams_an_earlier_shot_is_replanned_so_a_later_one_passes
+  edits:
+  - file: src/edit.js
+    old: 'const LOOK = o.cascade === false ? 0 : (o.cascade_back || 2);'
+    new: 'const LOOK = 0;'
+- name: Z5d the cascade's hold-on try never offers the shot before's own camera wider, tighter or opened up
+  gaps: Z5c
+  k: tests/test_film_cams.py::test_cams_an_earlier_shot_is_replanned_so_a_later_one_passes
+  edits:
+  - file: src/edit.js
+    old: 'if (v && v !== pc && !hold.includes(v) && judge(v).length === 0) hold.push(v); } } }'
+    new: 'if (false && v && v !== pc && !hold.includes(v) && judge(v).length === 0) hold.push(v); } } }'
+- name: Z6 landmark core off (whole-prop middle only)
+  gaps: Z6
+  k: tests/test_film.py::test_a_small_flier_close_up_reads_against_the_tree_it_flies_past
+  edits:
+  - file: src/edit.js
+    old: "for (const b of [p.box, ...(p.pieces || [])]){ const pts = [];"
+    new: "for (const b of [p.box]){ const pts = [];"
+  - file: src/edit.js
+    old: "    const CORE = [.25, .5, .75];"
+    new: "    const CORE = [.5];"
+- name: Z3i1 the lamp's lit mask reaches from its floor circle up to its light (lights the floor behind it)
+  gaps: Z3i (demo-worlds G3 night_room_light)
+  k: tests/test_worlds.py::test_worlds_env_a_lamp_does_not_light_the_floor_behind_it_at_night
+  edits:
+  - file: src/env/_env.js
+    old: "s += ell((g[0] + top[0]) / 2, (g[1] + top[1]) / 2, rx / 3, Math.max(Math.abs(g[1] - top[1]) / 2, rx / 3), k);"
+    new: "s += ell((g[0] + top[0]) / 2, (Math.min(...ys, top[1]) + Math.max(...ys)) / 2, rx, (Math.max(...ys) - Math.min(...ys, top[1])) / 2, k);"

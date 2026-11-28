@@ -1,0 +1,22 @@
+doc: "A living room: a sofa facing the television across a rug, a coffee table, a floor lamp, a bookcase, a plant, a window with curtains and a door"
+ground: {type: floor, kind: wood}
+bounds: [0, 0, 130, 140]
+base: 3
+props:
+  - {id: room, type: room, at: [65, 70], h: 0, width: 120, depth: 100, door: left, door_at: 30, window: back}
+  - {id: window, type: window, at: [15.1, 70], h: 0, width: 30, height: 18, sill: 15}
+  - {id: rug, type: rug, at: [62, 70], h: 0, length: 44, width: 32}
+  - {id: sofa, type: sofa, at: [27, 70], h: 0}
+  - {id: coffee_table, type: table, at: [62, 70], h: 0, length: 20, depth: 11, height: 7}
+  - {id: mug, type: mug, atop: coffee_table, at: [60, 66]}
+  - {id: tv, type: tv, at: [106, 70], h: 180}
+  - {id: lamp, type: lamp, at: [24, 30]}
+  - {id: shelf, type: shelf, at: [55, 15], h: 90}
+  - {id: plant, type: plant, at: [104, 122]}
+  - {id: chair, type: chair, at: [92, 30], h: 135}
+marks:
+  A: {at: sofa.front, sit: sofa.seat_l, note: "on the sofa, left"}
+  B: {at: sofa.front, sit: sofa.seat_r, note: "on the sofa, right"}
+  C: {at: chair.front, sit: chair.seat, note: "in the armchair corner"}
+  D: {at: tv.front, note: "at the television"}
+  E: {at: lamp.front, note: "at the lamp"}

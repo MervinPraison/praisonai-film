@@ -1,0 +1,7 @@
+doc: "the choices a seeded cat is drawn from (slots as in human.yaml)"
+slots:
+  - set: [color, belly, stripes]
+    pick: [["#f09a5a", "#fbe7cf", "#c96a2f"], ["#3d3935", "#3d3935", null], ["#b9b5ad", "#e8e4dc", "#6f6a62"], ["#fbfaf3", "#fbfaf3", null], ["#6b4428", "#d9b48a", "#3d2a1a"]]
+  - {set: size, from: .85, span: .3, round: 2}
+  - {set: socks, chance: .3, value: "#fbfaf3", else: null}
+  - {set: collar, pick: [null, null, tomato, mint]}

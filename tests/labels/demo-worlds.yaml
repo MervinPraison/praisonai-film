@@ -1,0 +1,65 @@
+# Labelled frames of demo-worlds from the reviewer's examples-r10/demo-worlds/review.md (tools/preqa/labels.py; edit by hand to correct a label). faults: what the reviewer flagged, its
+# class and the rule ids that should catch it ([] = no rule plugin judges it); ok: times not flagged.
+film: demo-worlds
+source: /Volumes/Mervin Praison/praisonai-motion-tmp/examples-r10/demo-worlds/review.md
+duration_s: 15.38
+faults:
+- t0: 0.5
+  t1: 1.5
+  class: back of head
+  rules:
+  - back_of_head
+  text: 'wide: Nana seen only from behind (back of head) for the whole opening shot'
+- t0: 2.5
+  t1: 4.5
+  class: body through body or furniture
+  rules:
+  - interpenetration
+  text: 'side wide: the near chair''s back runs through the middle of the table, and the near plant stands mid-frame in front of her walk'
+- t0: 2.5
+  t1: 4.5
+  class: unclassified
+  rules: []
+  text: 'side wide: the fridge in the right third splits the room from the street outside'
+- t0: 5.5
+  t1: 7.5
+  class: unclassified
+  rules: []
+  text: '"Listen to that rain.": Nana in profile toward the stove, the floor lamp''s shade in front of her arm and the counter'
+- t0: 5.5
+  t1: 6.5
+  class: unclassified
+  rules: []
+  text: her right hand is drawn behind the near chair's back post
+- t0: 11.5
+  t1: 14.5
+  class: unclassified
+  rules: []
+  text: 'seated: the floor lamp stands in front of the table, its shade over the table top and her hands; the near chair back cuts her body'
+- t0: 11.5
+  t1: 14.5
+  class: unclassified
+  rules: []
+  text: 'seated: the potted plant grows out of her head and shoulder (plant right behind her head)'
+ok:
+- 8.5
+- 9.5
+- 10.5
+skipped: []
+ok_from: every still outside every fault range
+stills:
+- 0.5
+- 1.5
+- 2.5
+- 3.5
+- 4.5
+- 5.5
+- 6.5
+- 7.5
+- 8.5
+- 9.5
+- 10.5
+- 11.5
+- 12.5
+- 13.5
+- 14.5

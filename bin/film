@@ -1,0 +1,1942 @@
+#!/usr/bin/env python3
+"""bin/film: make a whole film from ONE YAML file (docs/films.md).
+
+    bin/film new NAME [--set garden]             a commented starter film: films/NAME.yaml
+    bin/film check FILM.yaml [--explain-edit]    every problem, with its line and the valid choices (exit 1 on any)
+    bin/film sheet FILM.yaml                     one PNG: every camera at 6 times, labelled
+    bin/film stills FILM.yaml --edit cut --times 1,4,8
+    bin/film gate FILM.yaml [--edit cut]         fail fast before a render: the tiers in src/checks/_tiers.yaml, in order
+    bin/film render FILM.yaml --edit cut --out out/films/x.mp4   (refused until the gate passed: --skip-gate REASON)
+    bin/film shots FILM.yaml --edit cut [--json]            the edit's shots: index, camera, start, end, fingerprint (cached?)
+    bin/film render FILM.yaml --edit cut --shot 3            one shot only (its clip, from the shot cache when nothing changed)
+    bin/film render FILM.yaml --cached DIR --out x.mp4       only the shots with no clip in DIR, then joined (docs/films.md "Modular render")
+    bin/film render FILM.yaml --hosts mac,worker:3 --out x.mp4   shots spread over machines (render/hosts/*.py)
+    bin/film loop FILM.yaml --shot 3 [--from S --to E]       check, render that shot, QA stills + sheet, its measured faults
+    bin/film compare FILM.yaml --page scenes/miras-letter/miras-letter.html --edit cut   (side by side, same times)
+    bin/film build FILM.yaml [--out DIR]         the self-contained page + scene.yaml (auto-video `motion scene` template)
+    bin/film expand FILM.yaml                    the film with its set as plain YAML (generated, placed, dressed): freeze and edit it
+    bin/film from-script STORY.fountain [--out F]   a film YAML from a Fountain screenplay (TODO comments for what it cannot map)
+    bin/film list [--json]                       every kind, prop, ground, action, camera and part, with its params
+    bin/film character NAME [--out PNG]          one character's still sheet: 8 headings x every mood, sitting, walking
+                                                 (NAME: a library character, NAME/VARIANT, or a map '{from: ada, style: lanky}';
+                                                 or --film FILM --who ID for a film's cast entry)
+    bin/film schema [--out schema/film.schema.json]   the JSON Schema editors and agents write films against
+    bin/film reference                           docs/film-reference.md, generated from the plugins
+    bin/film run --host H --timeout SEC --name N -- CMD   a long job, guarded (tools/run.py: timeout, stall kill, host caps)
+    bin/film ps [--kill-stale]                   every guarded run on every host, and our orphan processes (tools/runs.py)
+    bin/film preflight [FILM...] [--fast] [--only a,b]   every cheap check first, films in parallel over the hosts:
+                                                 one register out/preflight/issues.yaml (tools/preflight.yaml)
+    bin/film flow tools/flows/round.yaml [--dry-run] [--resume]   a round as a DAG (praisonai_motion.flow)
+    bin/film test [--stage N] [--since REF] [FILM...]   the suite in stages: fast first, then film by film, then the rest
+                                                 (tools/stagetest.py, stages in tools/test_stages.yaml)
+
+A film page is core.js + src/*.js + every plugin file found by folder (sorted) + the film's own `plugins:` +
+window.__LIBRARY (library YAML) + window.__SPEC (the film, library merged). Each frame is a pure function of time.
+"""
+from __future__ import annotations
+
+import argparse
+import difflib
+import io
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import film_chromium   # noqa: E402
+from film_chromium import CHROMIUM_ARGS, FONTS_READY_JS   # noqa: E402,F401  how Chromium starts
+import film_chars as chars                     # noqa: E402  the characters lane: palettes, styles, outfits, parts, crowds
+import film_gate as gate                       # noqa: E402  bin/film gate: the checks in src/checks, the render stamp
+import film_judge as judge                     # noqa: E402  bin/film judge: what is on screen, on id-pass stills (never the edit's)
+import filmcache as cache                      # noqa: E402  the shared on-disk cache of frames and measurements
+import filmrecord                              # noqa: E402  what each test ran (tools/impact.py), only when recording
+from praisonai_motion.styles import (          # noqa: E402  modular visual style packs (style.yaml discovery & inlining)
+    StylePackError,
+    cli as style_cli,
+    discover_styles,
+    inline_pack_assets,
+    pack_hash,
+    resolve_style_chain,
+    style_ref_from_spec,
+)
+
+
+def _preqa():
+    """bin/film preqa: every issue predicted before a render; its code is tools/preqa/_core.py (not measuring code)."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("film_preqa", Path(__file__).resolve().parents[1] / "tools" / "preqa" / "_core.py")
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+class _Here:
+    """This module as an object for film_gate (the tests load bin/film without a sys.modules entry)."""
+    def __getattr__(self, k):
+        return globals()[k]
+LOAD = yaml.safe_load((ROOT / "src" / "load.yaml").read_text())   # core files, plugin folders and types are data
+CORE = LOAD["core"]
+PLUGIN_DIRS = LOAD["plugin_dirs_first"]   # these first (parts: src/parts/<folder>/*.js); then every other folder of src/ by itself, sorted
+TYPES = LOAD["types"]
+SIZES = {"16x9": (1920, 1080), "9x16": (1080, 1920)}
+TOP = {
+    "title": "the film's name (shown on the title card)", "name": "folder name of the built scene (default: file name)",
+    "size": "16x9 or 9x16", "duration": "seconds, or auto (the last action + tail)", "tail": "seconds after the last action (auto)",
+    "set": "a library set name, or {ground, bounds, base, props, from}", "props": "props placed in addition to the set's own; one with the id of a set prop changes that prop",
+    "cast": "the actors: {id: {from: library name, ...} or {kind: ..., ...}}", "action": "the steps, in order",
+    "cameras": "named cameras: {name: {preset: ..., ...}}", "edits": "named edits: {cut: auto} or [[seconds, camera], ...]",
+    "light": "{az: 105, world: true}", "plugins": "extra plugin .js files this film loads (paths from the film)",
+    "card": "title card text (false: none)", "card_seconds": "how long the title card shows", "captions": "true: lines as captions too",
+    "watermark": "transparent corner watermark text (default: 'PraisonAI Film'; false: none)",
+    "bubbles": "false: no speech bubbles", "notes": "anything (ignored)", "doc": "one line about the film (scene.yaml)",
+    "life": "every cast member's life (blinks, breathing, moods): true, or {blink: {every: [2, 5]}, breathe: .3}; a cast member's own life: wins",
+    "look": "how the whole film is drawn: a look's name (storybook, crisp, ...) or {preset: NAME, twos: 12, boil: 3, wobble: 1, palette: {...}}",
+    "style": "modular visual style pack: a style name (studio_ink, clean_vector, ...), a local path, or {preset: NAME, ...params}",
+    **chars.TOP_DOC,
+}
+STEP_COMMON = {"who": "the actor (left out for a door that opens by itself)", "do": "the action", "id": "a name for after:/with:",
+               "at": "start at this second (for look, point, reach: a place is where; a number is still the time)", "after": "start when this step id ends (prev: the step before)",
+               "with": "start with this step id", "delay": "seconds after the start it would have", "dur": "seconds", "note": "ignored"}
+CAST_COMMON = {**chars.CAST_DOC, "from": "a library character", "kind": "a body: one of the kinds", "name": "the name shown in bubbles",
+               "at": "where they start (a place or [x, y])", "h": "heading in degrees", "facing": "a place they start facing",
+               "seed": "a number: a complete look picked by the kind (any slot given wins)", "doc": "ignored",
+               "life": "this one's life, laid over the film's life: (false: none): {blink: true, breathe: .3, mood: true}"}
+PROP_COMMON = {"id": "a name actions use (box -> box.front)", "type": "one of the props", "at": "[x, y]", "h": "heading in degrees",
+               "z": "height it stands at above the ground (1 on a pavement)", "atop": "stand on another prop's top (atop: counter)"}
+def _worlds():
+    """src/layout/worlds.py: the keys of the locations-and-worlds lane (env, backdrop, generated sets, marks, place)."""
+    import importlib.util
+    if "worlds" not in _WORLDS:
+        sp = importlib.util.spec_from_file_location("pm_worlds", ROOT / "src" / "layout" / "worlds.py")
+        mod = importlib.util.module_from_spec(sp)
+        sys.modules["pm_worlds"] = mod
+        sp.loader.exec_module(mod)
+        _WORLDS["worlds"] = mod
+    return _WORLDS["worlds"]
+
+
+_WORLDS: dict = {}
+TOP.update(_worlds().TOP)
+EDIT_OPTS = {"auto": "true", "seed": "any number or word: another seed, another cut (same seed, same cut)",
+             "cross_line": "true: allow crossing the line of action", "min_shot": "shortest shot (seconds, 1.6)",
+             "angle": "smallest change of angle at a cut (degrees, 30)", "establish": "the opening master lasts this long (2.4)",
+             "pin": "the author's own shots inside the automatic edit: [[6.0, ots], {at: 14, preset: crane, who: rex}, {at: STEP_ID, size: CU, who: mira, dur: 2}]; "
+                    "the edit fills round them and keeps the line and no jump cut against them",
+             "style": "a director style from library/directors (documentary, classic, ...): its pace, shot sizes, handheld shake and thirds; the edit's own options win",
+             "cut_on_action": "seconds a cut into a sit, open, jump or give lands inside the movement (0.3); never shortens a shot under min_shot",
+             "thirds": "true: in a conversation the first of the pair keeps the left third, the other the right (the shots are composed so)",
+             "reestablish": "number of consecutive tight speaker shots before automatically cutting back to a wider two-shot/wide re-establishing frame (e.g. 2 or 3; off by default)",
+             "max_hold": "maximum seconds a single camera may be held across consecutive beats before forcing a fresh angle cut (e.g. 8; off by default)",
+             "variety": "true: prefer fresh camera angles and varied presets (medium, eye-level, low, wide) instead of repeating the same angle",
+             "cascade": "false: a shot left least bad never re-plans the 1-2 shots before it (on by default: an earlier shot's camera, the side of the line it set or a camera to hold on, can be what left it no clean angle; docs/gaps.md Z5c)"}
+
+
+# ---------- strict YAML (1.2 core types; names and lines stay strings; duplicate keys are errors) ----------
+_INT = re.compile(r"^[-+]?(0|[1-9][0-9]*)$|^0x[0-9a-fA-F]+$|^0o[0-7]+$")
+_FLOAT = re.compile(r"^[-+]?(\.[0-9]+|[0-9]+(\.[0-9]*)?)([eE][-+]?[0-9]+)?$|^[-+]?\.(inf|Inf|INF)$|^\.(nan|NaN|NAN)$")
+
+
+class FilmError(Exception):
+    pass
+
+
+def _scalar(node):
+    v = node.value
+    if node.style is not None:                       # quoted: always a string
+        return v
+    if v in ("true", "True", "TRUE"):
+        return True
+    if v in ("false", "False", "FALSE"):
+        return False
+    if v in ("", "~", "null"):                       # Null / NULL stay strings (a surname, a word)
+        return None
+    if _INT.match(v):
+        return int(v[2:], 16) if v.startswith("0x") else int(v[2:], 8) if v.startswith("0o") else int(v)
+    if _FLOAT.match(v):
+        return float(v.replace(".inf", "inf").replace(".Inf", "inf").replace(".INF", "inf").replace(".nan", "nan").replace(".NaN", "nan").replace(".NAN", "nan"))
+    return v
+
+
+def load_strict(text: str, where: str):
+    """-> (data, lines {path: line}, raw {path: text of a plain scalar}, problems)."""
+    problems: list[str] = []
+    try:
+        node = yaml.compose(text, Loader=yaml.SafeLoader)
+    except yaml.YAMLError as e:
+        mark = getattr(e, "problem_mark", None)
+        raise FilmError(f"{where}:{mark.line + 1 if mark else '?'}: not valid YAML: {getattr(e, 'problem', e)}") from None
+    lines: dict[tuple, int] = {}
+    raw: dict[tuple, str] = {}
+
+    def build(n, path):
+        lines.setdefault(path, n.start_mark.line + 1)
+        if isinstance(n, yaml.MappingNode):
+            out = {}
+            for k, v in n.value:
+                key = k.value if isinstance(k, yaml.ScalarNode) else str(k.value)
+                if key == "<<":
+                    problems.append(f"{where}:{k.start_mark.line + 1}: YAML merge keys (<<) are not used in films: use from: instead")
+                    continue
+                if key in out:
+                    problems.append(f"{where}:{k.start_mark.line + 1}: {_p(path + (key,))}: the key '{key}' is written twice "
+                                    f"(first on line {lines[path + (key,)]}): keep one")
+                    continue
+                lines[path + (key,)] = k.start_mark.line + 1
+                out[key] = build(v, path + (key,))
+            return out
+        if isinstance(n, yaml.SequenceNode):
+            return [build(v, path + (i,)) for i, v in enumerate(n.value)]
+        if n.style is None:
+            raw[path] = n.value
+        return _scalar(n)
+
+    data = build(node, ()) if node is not None else {}
+    return data, lines, raw, problems
+
+
+def _p(path) -> str:
+    out = ""
+    for k in path:
+        out += f"[{k}]" if isinstance(k, int) else (f".{k}" if out else str(k))
+    return out or "(top)"
+
+
+# ---------- the page ----------
+def plugin_files(extra: list[Path] | None = None) -> list[Path]:
+    core = [ROOT / c for c in CORE]
+    rest = sorted(p for p in (ROOT / "src").glob("*.js") if p not in core)
+    dirs = PLUGIN_DIRS + sorted(d.name for d in (ROOT / "src").iterdir() if d.is_dir() and d.name not in PLUGIN_DIRS)   # a new folder is picked up by itself
+    plugins = [p for d in dirs for p in sorted((ROOT / "src" / d).rglob("*.js"))]      # sub-folders too (src/parts/hair/...), sorted by path
+    return core + rest + plugins + list(extra or [])
+
+
+def load_library():
+    lib = {"characters": {}, "sets": {}}            # and every other folder in library/ (palettes, styles, outfits, ...)
+    lib.update({d.name: {} for d in sorted((ROOT / "library").iterdir()) if d.is_dir() and d.name not in lib})
+    for kind in lib:
+        for f in sorted((ROOT / "library" / kind).glob("*.yaml")):
+            data, _, _, probs = load_strict(f.read_text(), str(f.relative_to(ROOT)))
+            if probs:
+                raise FilmError("\n".join(probs))
+            lib[kind][f.stem] = data or {}
+    probs = chars.check_library(lib)
+    if probs:
+        raise FilmError("\n".join(probs))
+    return lib
+
+
+_DRAW_NAMES = "shape,fill,face,ink,line,hullInk,loft,openShell,box,cyl,cylX,rod,ball,board,extrude,castShadow,tone,toneI,matOf"
+_DRAW_WRAP_DIRS = frozenset({"props", "kinds", "parts", "sets", "backdrops", "env"})
+_STYLE_DEF_RE = re.compile(r"""PM\.define\s*\(\s*['"]style['"]""")
+
+
+def _in_style_pack(path: Path) -> tuple[Path | None, Path | None]:
+    """If `path` lives inside a style pack folder (containing style.yaml), return (pack_root, relative_path)."""
+    p = path.resolve()
+    for anc in p.parents:
+        if (anc / "style.yaml").is_file():
+            return anc, p.relative_to(anc)
+        if anc == ROOT.resolve():
+            break
+    return None, None
+
+
+def _should_wrap_draw(path: Path, code: str) -> bool:
+    """Wrap non-underscore drawing plugins in a PM.draw destructuring IIFE so bare engine calls route through the
+    active visual style. Style definitions and style pack JS helpers are never wrapped so their hooks can call raw
+    src/engine.js primitives without recursing."""
+    if _STYLE_DEF_RE.search(code):
+        return False
+    pack_root, pack_rel = _in_style_pack(path)
+    if pack_root is not None and pack_rel is not None:
+        return any(d in ("parts", "kinds") for d in pack_rel.parts[:-1]) and not path.name.startswith("_")
+    try:
+        rel = path.resolve().relative_to(ROOT.resolve())
+    except ValueError:
+        return not path.name.startswith("_")
+    parts = rel.parts
+    if len(parts) >= 3 and parts[0] == "src" and parts[1] in _DRAW_WRAP_DIRS:
+        return not path.name.startswith("_")
+    if parts and parts[0] != "src":
+        return not path.name.startswith("_")
+    return False
+
+
+def _script(path: Path, wrap_draw: bool = False) -> str:
+    code = path.read_text().replace("</script", "<\\/script")
+    if wrap_draw and _should_wrap_draw(path, code):
+        code = f"(function({{{_DRAW_NAMES}}}){{\n{code}\n}})(PM.draw);"
+    is_pack = _in_style_pack(path)[0] is not None
+    attr = ' data-pm-style-pack="1"' if is_pack else ""
+    return f"<script{attr}>\n{code}\n//# sourceURL={path.resolve().as_uri()}\n</script>"
+
+
+def page_html(title: str, files: list[Path], library: dict, spec: dict | None, boot: bool) -> str:
+    j = lambda o: json.dumps(o, ensure_ascii=False).replace("</", "<\\/")
+    has_draw = any(f.name == "draw.js" for f in files)
+    pack_css = library.get("_style_pack_css", "") if isinstance(library, dict) else ""
+    lib_out = {k: v for k, v in library.items() if k != "_style_pack_css"} if pack_css else library
+    safe_pack_css = pack_css.replace("</style", "<\\/style") if pack_css else ""
+    head_css = (f'\n<style id="pm-pack-css">\n{safe_pack_css}\n</style>' if safe_pack_css else "")
+    tail = f"<script>window.__LIBRARY = {j(lib_out)};" + (f" window.__SPEC = {j(spec)};" if spec is not None else "") + "</script>"
+    if boot:
+        tail += "<script>PM.boot(window.__SPEC);</script>"
+    return ("<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\">"
+            "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n"
+            f"<title>{title}</title>\n<!-- built by bin/film (praisonai-motion) -->{head_css}\n</head><body>\n"
+            + "\n".join(_script(f, has_draw) for f in files) + "\n" + tail + "\n</body></html>\n")
+
+
+# one Chromium per PROCESS, shared by every copy of this module: the test files each load bin/film as their own module,
+# and a second sync_playwright started while the first is open fails with "Sync API inside the asyncio loop" (50 errors
+# in a full xdist run; docs/gaps.md R4-10)
+import builtins as _builtins
+_BROWSER = _builtins.__dict__.setdefault("__praisonai_film_browser__", {})
+
+
+def _browser():
+    """One Chromium for every page this process opens (closed at exit)."""
+    if "b" not in _BROWSER:
+        import atexit
+        from playwright.sync_api import sync_playwright
+        pw = sync_playwright().start()
+        _BROWSER["pw"] = pw
+        _BROWSER["b"] = pw.chromium.launch(args=CHROMIUM_ARGS)
+        atexit.register(close_browser)
+    return _BROWSER["b"]
+
+
+def _browser_id() -> str:
+    import platform
+    return f"{platform.system()}-{platform.machine()}-chromium-{_browser().version}"
+
+
+def close_browser():
+    if "b" in _BROWSER:
+        _BROWSER.pop("b").close()
+        _BROWSER.pop("pw").stop()
+
+
+_PAGE_KEYS: dict = {}   # id(playwright page) -> the built page's cache key (filmcache.page_key), while the Page is open
+
+
+def portable(html: str | bytes) -> bytes:
+    """The page as its cache key sees it: the checkout's own folder in each script's sourceURL (the only place the page
+    names where it was built) written as ROOT, so two checkouts with the same files share keys. The key was the absolute
+    path too, so a remote run's checkout (~/film-check/NAME, a new NAME per run) never hit what another run had stored
+    in the host's shared cache (docs/gaps.md J9d, CK1). Every byte the browser runs is still in the key."""
+    b = html.encode() if isinstance(html, str) else html
+    return b.replace(f"//# sourceURL={ROOT.resolve().as_uri()}/".encode(), b"//# sourceURL=ROOT/")
+
+
+class PageLoadTimeout(TimeoutError):
+    """A film page that did not finish loading (PM.boot) within the page timeout: the machine, not the film (INFRA)."""
+
+
+def edit_cache_on() -> bool:
+    """FILM_EDIT_CACHE=0 turns the automatic-edit cache off (a boot timing, a profile); FILM_CACHE=0 turns every cache off."""
+    return cache.enabled() and os.environ.get("FILM_EDIT_CACHE", "1").strip().lower() not in ("0", "off", "no", "false")
+
+
+_PACK_CSS_RE = re.compile(rb'\n?<style id="pm-pack-css">.*?</style>', re.S)
+_PACK_JS_RE = re.compile(rb'\n?<script data-pm-style-pack="1">.*?</script>', re.S)
+_SPEC_RE = re.compile(rb'(window\.__SPEC = )(\{.*?\})(;</script>)', re.S)
+
+
+def _autoedit_source(src: str | bytes) -> bytes:
+    """Style-independent page bytes for the `autoedit` cache key.
+    In src/stage.js, automatic edit selection runs before `PM.styleOf(spec.style)` (and uses anchors + __IDBUF),
+    so switching visual styles (`--style realistic` <-> `studio_ink` <-> `blueprint_ink`) reuses the cached edit
+    instantaneously instead of re-judging ~200 cameras per shot. Frame & paper caches still key on full page bytes."""
+    b = portable(src)
+    b = _PACK_CSS_RE.sub(b"", b)
+    b = _PACK_JS_RE.sub(b"", b)
+
+    def _strip_style(m):
+        try:
+            spec = json.loads(m.group(2).decode("utf-8"))
+            if isinstance(spec, dict) and "style" in spec:
+                spec = {k: v for k, v in spec.items() if k != "style"}
+                return m.group(1) + json.dumps(spec, ensure_ascii=False).replace("</", "<\\/").encode("utf-8") + m.group(3)
+        except Exception:
+            pass
+        return m.group(0)
+
+    return _SPEC_RE.sub(_strip_style, b, count=1)
+
+
+class Page:
+    """A headless page, errors collected (one shared browser)."""
+
+    def __init__(self, html: str, size=(1920, 1080), keep: Path | None = None):
+        self.html, self.size, self.keep = html, size, keep
+
+    def __enter__(self):
+        self.pg = _browser().new_page(viewport={"width": self.size[0], "height": self.size[1]})
+        src = self.html if self.html or not (self.keep and Path(self.keep).is_file()) else Path(self.keep).read_bytes()
+        _PAGE_KEYS[id(self.pg)] = cache.page_key(portable(src), self.size, _browser_id())   # the pixels depend on the machine and Chromium too
+        filmrecord.page_open(self.pg)
+        self.pg.set_default_timeout(film_chromium.page_timeout_ms())   # load, screenshots: a loaded machine is slower (120 s; FILM_PAGE_TIMEOUT_MS overrides)
+        self.errors: list[str] = []
+        self.pg.on("pageerror", lambda e: self.errors.append(str(e)))
+        if os.environ.get("FILM_PROFILE", "").strip() not in ("", "0"):   # where boot time goes: window.__PROF (tools/preqa/_boot_check.py --profile)
+            self.pg.add_init_script("window.__FILM_PROFILE = 1;")
+        # the edit cache (docs/gaps.md P-B4): a booted film page's automatic edits, stored under this page's
+        # style-independent sha256 + size + browser + measuring code, so switching `--style` replays the edit instantly!
+        self._edit_key = None
+        if b"PM.boot(" in (src.encode() if isinstance(src, str) else src) and edit_cache_on():
+            ae_key = cache.page_key(_autoedit_source(src), self.size, _browser_id())
+            self._edit_key = cache.key("autoedit", ae_key)
+            hit = None if cache.verify() else cache.get_json("autoedit", self._edit_key)
+            if hit is not None:
+                cache.STATS["hit"] += 1
+                self.pg.add_init_script("window.__EDIT_CACHE = " + json.dumps(hit) + ";")
+        if self.keep:
+            path = self.keep
+        else:
+            self._tmp = tempfile.NamedTemporaryFile("w", suffix=".html", delete=False)
+            self._tmp.write(self.html)
+            self._tmp.close()
+            path = Path(self._tmp.name)
+        try:
+            self.pg.goto(path.resolve().as_uri())
+        except Exception as e:                    # the page did not load in time: an infra fault, not a test verdict
+            if "Timeout" in type(e).__name__ or "Timeout" in str(e)[:200]:
+                raise PageLoadTimeout(f"the film page did not load in {film_chromium.page_timeout_ms() / 1000:.0f} s "
+                                      f"(FILM_PAGE_TIMEOUT_MS; INFRA, not a test failure): {str(e)[:200]}") from e
+            raise
+        self.pg.evaluate(FONTS_READY_JS)
+        self.pg.wait_for_timeout(200)
+        if self._edit_key:
+            self._store_edit()
+        return self
+
+    def _store_edit(self):
+        rec = self.pg.evaluate("() => window.__EDIT_REC || null")
+        if not rec or not rec.get("edits"):
+            return
+        old = cache.get_json("autoedit", self._edit_key) if cache.verify() else None
+        new = json.loads(json.dumps(rec))
+        if old is not None and {k: (v["edit"], v["explain"]) for k, v in old["edits"].items()} != \
+                {k: (v["edit"], v["explain"]) for k, v in new["edits"].items()}:
+            raise cache.CacheMismatch(f"edit cache {self._edit_key[:12]}: the stored automatic edit differs from a fresh one")
+        cache.STATS["miss"] += 1
+        cache.put_json("autoedit", self._edit_key, new)
+
+    def __exit__(self, *a):
+        _PAGE_KEYS.pop(id(self.pg), None)
+        filmrecord.page_close(self.pg)
+        self.pg.close()
+        if not self.keep:
+            os.unlink(self._tmp.name)
+
+
+# ---------- the catalogue and the schema ----------
+CATALOG_JS = """() => Object.fromEntries(PM.TYPES.map(t => [t, PM.list(t).map(n => { const d = PM.get(t, n);
+  return { name: n, doc: d.doc || '', params: d.params || {}, types: d.types || {}, needs: d.needs || [], state: d.state || null,
+           file: d.__file, world: !!d.world, kind: d.kind || null, slot: d.slot || null, grounds: d.grounds || null, scalar: d.scalar || null,
+           socket: d.socket || null, layer: d.layer || null, role: d.role || null, fits: d.fits || null, excludes: d.excludes || null }; })]))"""
+
+
+def catalog(extra: list[Path] | None = None, *, reuse_builtin=False) -> dict:
+    html = page_html("catalog", plugin_files(extra), {}, None, False)
+
+    def read_registry():
+        with Page(html, (800, 600)) as p:
+            if p.errors:
+                raise FilmError("a plugin failed to load: " + "; ".join(p.errors[:3]))
+            return p.pg.evaluate(CATALOG_JS)
+
+    # User-supplied code may depend on external state. Cache only our shipped definitions.
+    if not reuse_builtin or not cache.enabled() or any(not p.resolve().is_relative_to(ROOT) for p in extra or []):
+        return read_registry()
+    registry_key = cache.key("catalog", cache.page_key(portable(html), (800, 600), _browser_id()), CATALOG_JS)
+    return cache.cached_json("catalog", registry_key, read_registry)
+
+
+SIZE_NAMES: list = []   # the shot sizes (src/sizes), in capitals: what size: takes (filled by schema())
+
+
+def _param_schema(name, default, typ):
+    place = {"anyOf": [{"type": "string"}, {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 3}]}
+    named = {"number": {"type": "number"}, "string": {"type": "string"}, "boolean": {"type": "boolean"},
+             "place": place, "places": {"type": "array", "items": place}, "actor": {"type": "string"},
+             "actors": {"type": "array", "items": {"type": "string"}, "minItems": 2, "maxItems": 2},
+             "thing": {"type": "string", "pattern": r"^[A-Za-z_][\w-]*\.\w+$"}, "state": {"type": "string", "pattern": r"^[A-Za-z_][\w-]*\.\w+$"},
+             "prop": {"type": "string"}, "camera": {"type": "string", "pattern": "^cam:"},
+             "side": {"enum": ["left", "right", "front", "back"]}, "size": {"enum": SIZE_NAMES} if SIZE_NAMES else {"type": "string"}, "mood": {"enum": ["happy", "neutral", "sad", "surprised"]}, "keys": {"type": "array", "items": {"type": "object"}},
+             "range": {"anyOf": [{"type": "number"}, {"type": "array", "items": {"type": "number"}, "minItems": 1, "maxItems": 2}]},
+             "ease": {"anyOf": [{"type": "string"}, {"type": "object"}], "description": "an ease: linear, smooth, cubic, back, spring, cubic-bezier(a, b, c, d), ..."}}
+    if typ:
+        alts = [named.get(t, {}) for t in typ.split("|")]
+        s = alts[0] if len(alts) == 1 else {"anyOf": alts}
+    elif isinstance(default, bool):
+        s = {"type": "boolean"}
+    elif isinstance(default, (int, float)):
+        s = {"type": "number"}
+    elif isinstance(default, str):
+        s = {"type": "string"}
+    elif isinstance(default, list):
+        s = {"type": "array"}
+    elif isinstance(default, dict):
+        s = {"type": "object"}
+    else:
+        s = {}
+    s = dict(s)
+    if default is not None and not isinstance(default, (dict, list)):
+        s["default"] = default
+    return s
+
+
+_UNIT = {"type": "number", "minimum": -1, "maximum": 1}
+CAM_COMMON = {   # every camera (src/cameras/_compose.js): where the subject sits in the frame
+    "screen": {"type": "array", "prefixItems": [_UNIT, _UNIT], "items": _UNIT, "minItems": 2, "maxItems": 2,
+               "description": "the subject's place on screen [x, y], -1..1 (x right, y up); the thirds are -0.33 and 0.33"},
+    "lead": {"anyOf": [{"type": "boolean"}, {"type": "number", "minimum": 0, "maximum": 1}],
+             "description": "room ahead of a moving subject (true: a third of the frame), from its velocity or, standing, its heading"},
+    "deadzone": {"anyOf": [{"type": "number", "minimum": 0, "maximum": 1}, {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2}],
+                 "description": "the camera holds still while the subject stays this far (share of the half frame) from its place"},
+    "headroom": {"type": "number", "minimum": 0, "maximum": .5, "description": "the top of the head this share of the frame height below the top"},
+}
+
+
+def life_schema(cat: dict) -> dict:
+    """life: true | false | {plugin: true | false | its scalar | {its params}} (src/life/)."""
+    one = {}
+    for it in cat.get("life", []):
+        params = {k: _param_schema(k, v, it["types"].get(k)) for k, v in it["params"].items()}
+        alts = [{"type": "boolean"}, {"type": "object", "properties": params, "additionalProperties": False}]
+        if it.get("scalar"):
+            alts.insert(1, params.get(it["scalar"], {}))
+        one[it["name"]] = {"anyOf": alts, "description": it["doc"]}
+    return {"anyOf": [{"type": "boolean"}, {"type": "object", "properties": one, "additionalProperties": False}]}
+
+
+def look_schema(cat: dict) -> dict:
+    """look: NAME | {preset: NAME, ...that look's settings} (src/looks/)."""
+    looks = cat.get("look", [])
+    params = {}
+    for it in looks:
+        for k, v in it["params"].items():
+            params.setdefault(k, _param_schema(k, v, it["types"].get(k)))
+    names = {"enum": [it["name"] for it in looks]}
+    return {"anyOf": [names, {"type": "object", "properties": {"preset": names, **params}, "required": ["preset"], "additionalProperties": False}],
+            "description": TOP["look"]}
+
+
+def style_schema(cat: dict) -> dict:
+    """style: NAME | PATH | {preset: NAME, ...params} (modular visual style plugins; PM.styleOf checks exact params)."""
+    styles = cat.get("style", [])
+    params = {}
+    for it in styles:
+        for k, v in it["params"].items():
+            params.setdefault(k, _param_schema(k, v, it["types"].get(k)))
+    return {"anyOf": [{"type": "string"},
+                      {"type": "object", "properties": {"preset": {"type": "string"}, **params}, "required": ["preset"], "additionalProperties": True}],
+            "description": TOP["style"]}
+
+
+def schema(cat: dict, lib: dict) -> dict:
+    defs = {}
+    SIZE_NAMES[:] = [s["name"].upper() for s in sorted(cat.get("size", []), key=lambda s: (s["params"].get("order", 99), s["name"]))]
+    actions = cat["action"]
+    step_if = []
+    for a in actions:
+        props = {k: {"description": v} for k, v in STEP_COMMON.items()}
+        props["at"] = {"type": "number", "description": STEP_COMMON["at"]}
+        props["delay"] = {"type": "number"}
+        props["dur"] = {"type": "number"}
+        for k, v in a["params"].items():
+            props[k] = _param_schema(k, v, a["types"].get(k))
+        if "at" in a["params"]:                     # at: a number is the start time, a name or a point is the place
+            props["at"] = {"anyOf": [{"type": "number"}, _param_schema("at", None, a["types"].get("at"))],
+                           "description": "a place to " + a["name"] + " at, or (a number) the start time"}
+        props["do"] = {"const": a["name"], "description": a["doc"]}
+        step_if.append({"if": {"properties": {"do": {"const": a["name"]}}, "required": ["do"]},
+                        "then": {"properties": props, "additionalProperties": False,
+                                 "required": [n for n in a["needs"] if n != "at"]}})
+    defs["step"] = {"type": "object", "required": ["do"], "properties": {"do": {"enum": [a["name"] for a in actions],
+                    "description": "what the actor does"}, "who": {"type": "string"}}, "allOf": step_if}
+    kinds = cat["kind"]
+    actor_props = {k: {"description": v} for k, v in CAST_COMMON.items()}
+    actor_props["from"] = {"enum": sorted(lib["characters"]), "description": CAST_COMMON["from"]} if lib["characters"] else {"type": "string"}
+    actor_props["kind"] = {"enum": [k["name"] for k in kinds]}
+    actor_props["h"] = {"type": "number"}
+    actor_props["name"] = {"type": "string"}
+    actor_props["seed"] = {"anyOf": [{"type": "number"}, {"type": "string"}]}
+    for k in kinds:
+        for p, v in k["params"].items():
+            actor_props.setdefault(p, _param_schema(p, v, k["types"].get(p)))
+    defs["life"] = life_schema(cat)
+    actor_props["life"] = {"$ref": "#/$defs/life", "description": CAST_COMMON["life"]}
+    defs["actor"] = {"type": "object", "properties": actor_props, "additionalProperties": False}
+    prop_if = []
+    for pr in cat["prop"]:
+        props = {k: {"description": v} for k, v in PROP_COMMON.items()}
+        props["type"] = {"const": pr["name"], "description": pr["doc"]}
+        props["h"] = {"type": "number"}
+        props["z"] = {"type": "number"}
+        props["atop"] = {"type": "string"}
+        props["cutaway"] = {"type": "boolean"}
+        for k, v in pr["params"].items():
+            props.setdefault(k, _param_schema(k, v, pr["types"].get(k)))
+        prop_if.append({"if": {"properties": {"type": {"const": pr["name"]}}, "required": ["type"]},
+                        "then": {"properties": props, "additionalProperties": False}})
+    defs["prop"] = {"type": "object", "required": ["id", "type"], "properties": {"type": {"enum": [p["name"] for p in cat["prop"]]},
+                    "id": {"type": "string"}}, "allOf": prop_if}
+    # a film's own props may leave out type: one with the id of a set prop changes that prop (P46); bin/film check refuses
+    # a typeless id that no set prop has, which a schema cannot know
+    defs["film_prop"] = dict(defs["prop"], required=["id"], description="a prop to add (with type:), or (without type:) a change to the set's prop of this id")
+    cam_if = []
+    for c in cat["camera"]:
+        props = {"preset": {"const": c["name"], "description": c["doc"]}, "hide": {"type": "array", "items": {"type": "string"}},
+                 "height": {"type": "number", "description": "the same as pitch"}}
+        props.update(CAM_COMMON)
+        for fx in cat.get("camfx", []):                # every camera effect is a key of every camera (src/camfx)
+            props[fx["name"]] = {"description": fx["doc"]}
+        for k, v in c["params"].items():
+            props[k] = _param_schema(k, v, c["types"].get(k))
+        cam_if.append({"if": {"properties": {"preset": {"const": c["name"]}}, "required": ["preset"]},
+                       "then": {"properties": props, "additionalProperties": False, "required": c["needs"]}})
+    defs["camera"] = {"type": "object", "properties": {"preset": {"enum": [c["name"] for c in cat["camera"]]}},   # keys: alone means preset: keys
+                      "allOf": cam_if}
+    ground = {"anyOf": [{"enum": [g["name"] for g in cat["ground"]]}, {"type": "object", "properties": {"type": {"enum": [g["name"] for g in cat["ground"]]}}}]}
+    defs["set"] = {"anyOf": [{"enum": sorted(lib["sets"])} if lib["sets"] else {"type": "string"},
+                             {"type": "object", "additionalProperties": False, "properties": {
+                                 "from": {"enum": sorted(lib["sets"])} if lib["sets"] else {"type": "string"}, "ground": ground,
+                                 "bounds": {"type": "array", "items": {"type": "number"}, "minItems": 4, "maxItems": 4},
+                                 "base": {"type": "number"}, "props": {"type": "array", "items": {"$ref": "#/$defs/prop"}}, "doc": {}}}]}
+    edit_auto = {"type": "object", "additionalProperties": False, "properties": {
+        "auto": {"type": "boolean"}, "seed": {"anyOf": [{"type": "number"}, {"type": "string"}]}, "cross_line": {"type": "boolean"},
+        "min_shot": {"type": "number"}, "angle": {"type": "number"}, "establish": {"type": "number"}, "thirds": {"type": "boolean"}, "reestablish": {"type": "integer", "minimum": 0}, "max_hold": {"type": "number", "minimum": 0}, "variety": {"type": "boolean"}, "style": {"enum": sorted(lib["directors"])} if lib.get("directors") else {"type": "string"}, "cut_on_action": {"type": "number", "minimum": 0, "maximum": 2}, "cascade": {"type": "boolean"},
+        "pin": {"type": "array", "items": {"anyOf": [{"type": "array", "prefixItems": [{"anyOf": [{"type": "number"}, {"type": "string"}]}, {"type": "string"}], "minItems": 2, "maxItems": 2},
+                                                   {"type": "object", "required": ["at"], "properties": {"at": {"anyOf": [{"type": "number"}, {"type": "string"}]}, "camera": {"type": "string"},
+                                                    "preset": {"type": "string"}, "dur": {"type": "number"}, "to": {"type": "number"}, "blend": {"type": "number"},
+                                                    "exact": {"type": "boolean", "description": "keep this camera as written: never adjusted when it breaks a rule"}}}]},
+                "description": "pinned shots: [seconds, camera] or {at: seconds | step id, camera | preset + settings | size + who, dur, to, blend, exact}; a pin that breaks a rule is adjusted near its camera unless exact: true"},
+        "exclude": {"type": "object", "description": "written by bin/film: cameras a measured render turned down, per shot"},
+        "reasons": {"type": "object", "description": "written by bin/film: why each of those cameras was turned down"}}}
+    defs["edit"] = {"anyOf": [{"const": "auto"}, edit_auto, {"type": "array", "items": {"type": "array", "prefixItems": [{"type": "number"}, {"type": "string"},
+                                                                                          {"type": "object", "properties": {"blend": {"type": "number"}, "exact": {"type": "boolean", "description": "keep this row's camera as written: never adjusted when it breaks a rule"}}, "additionalProperties": False}],
+                                                                                          "minItems": 2, "maxItems": 3}}]}
+    top = {k: {"description": v} for k, v in TOP.items()}
+    top.update({"title": {"type": "string"}, "name": {"type": "string", "pattern": r"^[a-z0-9][a-z0-9-]*$"}, "size": {"enum": list(SIZES)},
+                "duration": {"anyOf": [{"const": "auto"}, {"type": "number"}]}, "tail": {"type": "number"}, "set": {"$ref": "#/$defs/set"},
+                "props": {"type": "array", "items": {"$ref": "#/$defs/film_prop"}},
+                "cast": {"type": "object", "additionalProperties": {"$ref": "#/$defs/actor"}},
+                "action": {"type": "array", "items": {"$ref": "#/$defs/step"}},
+                "cameras": {"type": "object", "additionalProperties": {"$ref": "#/$defs/camera"}},
+                "edits": {"type": "object", "additionalProperties": {"$ref": "#/$defs/edit"}},
+                "light": {"type": "object", "properties": {"az": {"type": "number"}, "world": {"type": "boolean"}}, "additionalProperties": False},
+                "plugins": {"type": "array", "items": {"type": "string"}}, "card": {"anyOf": [{"type": "string"}, {"const": False}]},
+                "card_seconds": {"type": "number"}, "captions": {"type": "boolean"}, "bubbles": {"type": "boolean"},
+                "watermark": {"anyOf": [{"type": "string"}, {"type": "boolean"}], "description": TOP["watermark"]}, "doc": {"type": "string"},
+                "life": {"$ref": "#/$defs/life", "description": TOP["life"]}, "look": look_schema(cat), "style": style_schema(cat)})
+    _worlds().extend_schema(defs, top, cat, lib)
+    def tidy(o):                                   # no empty allOf / enum (an empty plugin folder): JSON Schema forbids them
+        if isinstance(o, dict):
+            o = {k: tidy(v) for k, v in o.items() if not (k in ("allOf", "anyOf") and v == [])}
+            if o.get("enum") == []:
+                o.pop("enum")
+                o["type"] = "string"
+            return o
+        return [tidy(v) for v in o] if isinstance(o, list) else o
+    chars.extend_schema(top, defs, lib)
+    defs = tidy(defs)
+    top = tidy(top)
+    return {"$schema": "https://json-schema.org/draft/2020-12/schema", "$id": "praisonai-motion/film.schema.json",
+            "title": "praisonai-motion film", "description": "One film: a set, a cast, the action, cameras and edits (docs/films.md).",
+            "type": "object", "required": ["cast", "action"], "properties": top, "additionalProperties": False, "$defs": defs}
+
+
+# ---------- validating against the schema (with the YAML's line numbers and "did you mean") ----------
+def _type_ok(v, t):
+    return {"string": isinstance(v, str), "number": isinstance(v, (int, float)) and not isinstance(v, bool),
+            "boolean": isinstance(v, bool), "array": isinstance(v, list), "object": isinstance(v, dict)}.get(t, True)
+
+
+def _close(word, choices):
+    m = difflib.get_close_matches(str(word), [str(c) for c in choices], n=1, cutoff=.6)
+    return f" (did you mean '{m[0]}'?)" if m else ""
+
+
+def _resolve(s, root):
+    while "$ref" in s:
+        s = root["$defs"][s["$ref"].split("/")[-1]]
+    return s
+
+
+def coerce_strings(v, s, root, path, raw):
+    """Where the schema wants a string and YAML read a number, a bool or a null, keep what was written."""
+    s = _resolve(s, root)
+    if isinstance(v, dict):
+        props = dict(s.get("properties", {}))
+        for sub in s.get("allOf", []):
+            if all(v.get(k) == c.get("const") for k, c in sub.get("if", {}).get("properties", {}).items()):
+                props.update(sub.get("then", {}).get("properties", {}))
+        ap = s.get("additionalProperties")
+        return {k: coerce_strings(x, props.get(k, ap if isinstance(ap, dict) else {}), root, path + (k,), raw) for k, x in v.items()}
+    if isinstance(v, list):
+        it = s.get("items", {})
+        return [coerce_strings(x, (s.get("prefixItems") or [it] * (i + 1))[min(i, len(s.get("prefixItems") or [it]) - 1)] if s.get("prefixItems") else it,
+                               root, path + (i,), raw) for i, x in enumerate(v)]
+    alts = [_resolve(a, root) for a in s.get("anyOf", [])]
+    if any("const" in a and a["const"] is v for a in alts if isinstance(v, bool) or v is None):
+        return v                                             # card: false is the false the schema allows, not the word
+    wants = [a.get("type") for a in alts] or [s.get("type")]
+    if "string" in wants and not isinstance(v, str) and path in raw and not ({"number", "boolean"} & set(w for w in wants if w)):
+        return raw[path]
+    return v
+
+
+def validate(v, s, root, path, out):
+    s = _resolve(s, root)
+    if "anyOf" in s:
+        errs = []
+        for alt in s["anyOf"]:
+            e: list = []
+            validate(v, alt, root, path, e)
+            if not e:
+                return
+            errs.append(e)
+        if "const" in str(s["anyOf"]) and isinstance(v, str):
+            consts = [a.get("const") for a in s["anyOf"] if "const" in a] + [x for a in s["anyOf"] for x in _resolve(a, root).get("enum", [])]
+            out.append((path, f"'{v}' is not one of {', '.join(map(str, consts))}{_close(v, consts)}"))
+            return
+        def fits(alt):                                 # 0: an alternative of the value's own type (a map: report its unknown key, not "must be 'auto'")
+            a = _resolve(alt, root)
+            if "type" in a:
+                return 0 if _type_ok(v, a["type"]) else 1
+            return 0 if "const" in a and type(a["const"]) is type(v) else 1
+        out.append(min(zip(errs, s["anyOf"]), key=lambda x: (fits(x[1]), len(x[0])))[0][0])
+        return
+    if "const" in s and v != s["const"]:
+        out.append((path, f"must be {s['const']!r}"))
+        return
+    if "enum" in s and v not in s["enum"]:
+        out.append((path, f"'{v}' is not one of: {', '.join(map(str, s['enum']))}{_close(v, s['enum'])}"))
+        return
+    t = s.get("type")
+    if t and not _type_ok(v, t):
+        out.append((path, f"must be {'a ' if t != 'array' else 'a list ('}{t}{')' if t == 'array' else ''}, not {json.dumps(v)}"))
+        return
+    if isinstance(v, str) and "pattern" in s and not re.match(s["pattern"], v):
+        out.append((path, f"'{v}' should look like NAME.PART (for example box.door)" if r"\." in s["pattern"] else f"'{v}' does not match {s['pattern']}"))
+    if isinstance(v, list):
+        if "minItems" in s and len(v) < s["minItems"] or "maxItems" in s and len(v) > s["maxItems"]:
+            out.append((path, f"needs {s.get('minItems')}-{s.get('maxItems')} items, has {len(v)}"))
+        pre = s.get("prefixItems")
+        for i, x in enumerate(v):
+            validate(x, pre[i] if pre and i < len(pre) else s.get("items", {}), root, path + (i,), out)
+    if isinstance(v, dict):
+        props = dict(s.get("properties", {}))
+        closed = s.get("additionalProperties") is False
+        for k in s.get("required", []):
+            if k not in v:
+                out.append((path, f"needs {k}:"))
+        for sub in s.get("allOf", []):
+            cond = sub.get("if", {}).get("properties", {})
+            if cond and all(v.get(k) == c.get("const") for k, c in cond.items()):
+                th = sub["then"]
+                props.update(th.get("properties", {}))
+                closed = closed or th.get("additionalProperties") is False
+                for k in th.get("required", []):
+                    if k not in v:
+                        what = cond.get("do", cond.get("preset", cond.get("type", {}))).get("const")
+                        out.append((path, f"needs {k}:" + (f" ({what} needs it)" if what else "")))
+        ap = s.get("additionalProperties")
+        for k, x in v.items():
+            if k in props:
+                validate(x, props[k], root, path + (k,), out)
+            elif isinstance(ap, dict):
+                validate(x, ap, root, path + (k,), out)
+            elif closed:
+                out.append((path + (k,), f"unknown key '{k}'{_close(k, props)} (valid here: {', '.join(props)})"))
+
+
+def _parse_style_override(raw: str | None):
+    if not raw:
+        return None
+    s = raw.strip()
+    if s.startswith("{"):
+        try:
+            v = yaml.safe_load(s)
+            if isinstance(v, dict):
+                return v
+        except yaml.YAMLError as e:
+            raise FilmError(f"--style: invalid YAML map: {e}") from None
+    return s
+
+
+# ---------- a film file: load, merge the library, check, compile ----------
+class Film:
+    def __init__(self, path: Path, style_override: str | None = None):
+        self.path = Path(path).resolve()
+        self.rel = os.path.relpath(self.path, Path.cwd())
+        self.style_override = style_override
+        self.data, self.lines, self.raw, self.problems = load_strict(self.path.read_text(), self.rel)
+        self.tiers: dict = {}                     # problem text -> lint/sim/shot, when its raiser said (bin/film gate; docs/gaps.md M6)
+        if not isinstance(self.data, dict):
+            raise FilmError(f"{self.rel}: a film is a map (title:, set:, cast:, action:, ...)")
+        # These containers are accessed before plugin-dependent schema validation can run.
+        for keys, expected, description in (
+            (("cast", "cameras", "edits"), dict, "a mapping"),
+            (("action", "props", "plugins"), list, "a list"),
+            (("set",), (dict, str), "a set name or mapping"),
+        ):
+            for key in keys:
+                if key in self.data and not isinstance(self.data[key], expected):
+                    raise FilmError(f"{self.rel}:{self.line((key,))}: {key} must be {description}")
+        if style_override:
+            self.data["style"] = _parse_style_override(style_override)
+        self.name = str(self.data.get("name") or self.path.stem)
+        self.paper_px: dict = {}
+        self.plugins, self.py_plugins = [], []                    # .js: drawn in the page; .py: generators and dressing rules
+        for i, p in enumerate(self.data.get("plugins") or []):
+            f = (self.path.parent / str(p)).resolve()
+            if not f.is_file():
+                self.problem(("plugins", i), f"no plugin file {p} (paths are from the film's folder)")
+            else:
+                (self.py_plugins if f.suffix == ".py" else self.plugins).append(f)
+        self.library = load_library()
+        self.style_packs = []
+        self._load_style_packs()
+
+    def _load_style_packs(self):
+        ref = style_ref_from_spec(self.data.get("style"))
+        if not ref:
+            return
+        try:
+            packs = resolve_style_chain(ref, base_dir=self.path.parent, repo_root=ROOT)
+        except StylePackError as e:
+            self.problem(("style",), str(e), "lint")
+            return
+        if not packs:
+            return
+        self.style_packs = packs
+        leaf_name = packs[-1].name
+        st = self.data.get("style")
+        if isinstance(st, str):
+            self.data["style"] = leaf_name
+        elif isinstance(st, dict):
+            self.data["style"] = dict(st, preset=leaf_name)
+        css_text, scripts, palettes = inline_pack_assets(packs)
+        seen = {p.resolve() for p in self.plugins}
+        for s in scripts:
+            if s.resolve() not in seen:
+                self.plugins.append(s)
+                seen.add(s.resolve())
+        if palettes:
+            self.library.setdefault("palettes", {}).update(palettes)
+        if css_text:
+            self.library["_style_pack_css"] = css_text
+
+    def line(self, path) -> int | str:
+        path = tuple(path)
+        while path and path not in self.lines:
+            path = path[:-1]
+        return self.lines.get(path, 1)
+
+    def problem(self, path, msg, tier=None):
+        path = tuple(path)
+        shown = path[:-1] if path and path[-1] == "waiting" else path      # the knock-on note sits on its root step's line
+        self.problems.append(f"{self.rel}:{self.line(path)}: {_p(shown)}: {msg}")
+        if tier:
+            self.tiers[self.problems[-1]] = tier
+
+    def expand(self) -> dict:
+        """The film with the library merged in: every actor and the set written out in full."""
+        d, lib = self.data, self.library
+        spec = {k: v for k, v in d.items() if k not in ("plugins", "notes")}
+        cast = {}
+        for aid, a in (d.get("cast") or {}).items():
+            a = chars.resolve(self, ("cast", aid), a)        # from: (all the way, name/variant), style:, wear:, own keys
+            if a is None:
+                continue
+            if "kind" not in a:
+                self.problem(("cast", aid), "give kind: (a body) or from: (a library character)")
+            cast[aid] = a
+        spec["cast"] = cast
+        s = d.get("set") or {}
+        if isinstance(s, str):
+            if s not in lib["sets"]:
+                self.problem(("set",), f"no library set '{s}' (library/sets: {', '.join(sorted(lib['sets'])) or 'none yet'}){_close(s, lib['sets'])}")
+                s = {}
+            else:
+                s = dict(lib["sets"][s])
+        elif isinstance(s, dict) and "from" in s:
+            src = lib["sets"].get(str(s["from"]))
+            if src is None:
+                self.problem(("set", "from"), f"no library set '{s['from']}'{_close(s['from'], lib['sets'])}")
+                src = {}
+            s = merge({k: v for k, v in src.items()}, {k: v for k, v in s.items() if k != "from"})
+        if isinstance(s, dict) and "gen" in s:
+            s = _worlds().generate_set(s, self)                       # set: {gen: kitchen, seed: 4} (src/generators)
+        s = {k: v for k, v in dict(s).items() if k != "doc"}
+        # a film prop with the id of one of the set's own changes that prop (a mug's colour, a longer bench); any other is added
+        own = {p.get("id"): i for i, p in enumerate(s.get("props") or []) if isinstance(p, dict) and p.get("id")}
+        s["props"] = list(s.get("props") or [])
+        inline = isinstance(d.get("set"), dict) and not ({"from", "gen"} & set(d["set"]))
+        origins = {i: ("set", "props", i) if inline else ("set",) for i in range(len(s["props"]))}
+        for j, p in enumerate(d.get("props") or []):
+            if isinstance(p, dict) and p.get("id") in own:
+                s["props"][own[p["id"]]] = merge(s["props"][own[p["id"]]], p)
+                origins[own[p["id"]]] = ("props", j)
+            elif isinstance(p, dict) and "type" not in p:
+                continue                    # changes a set prop that is not there: check_film has said so at its line
+            else:
+                origins[len(s["props"])] = ("props", j)
+                s["props"].append(p)
+        s = _worlds().expand_set(s, self, _PAGES, origins)   # place: solved into at/h (src/layout)
+        spec["set"] = s
+        chars.expand_theme(self, spec)
+        chars.expand_crowd(self, spec, s, lambda st: chars.set_solids(st, self.library, self.plugins, page_html, plugin_files, Page))
+        if spec.get("duration") == "auto":
+            spec.pop("duration")
+        return spec
+
+
+# what src/layout/worlds.py needs to ask the plugins (a prop's size and anchors)
+_PAGES = type("Pages", (), {"Page": staticmethod(lambda *a, **k: Page(*a, **k)), "page_html": staticmethod(lambda *a, **k: page_html(*a, **k)),
+                            "plugin_files": staticmethod(lambda *a, **k: plugin_files(*a, **k))})
+
+
+def merge(a, b):
+    if isinstance(a, dict) and isinstance(b, dict):
+        out = dict(a)
+        for k, v in b.items():
+            out[k] = merge(a.get(k), v) if k in a else v
+        return out
+    return b
+
+
+def check_film(film: Film, cat: dict | None = None, explain=False, keep_page: Path | None = None, measure: bool = True, on_valid_page=None):
+    """-> (spec, problems, explain dict, the page's step timing)."""
+    cat = cat or catalog(film.plugins)
+    sch = schema(cat, film.library)
+    s0 = film.data.get("set")                                      # a film prop changing a set prop by id takes that prop's type
+    s0 = film.library["sets"].get(s0 if isinstance(s0, str) else (s0 or {}).get("from") if isinstance(s0, dict) else None) or {}
+    types = {p.get("id"): p.get("type") for p in s0.get("props") or [] if isinstance(p, dict)}
+    for i, p in enumerate(film.data.get("props") or []):
+        if isinstance(p, dict) and "type" not in p and types.get(p.get("id")):
+            p["type"] = types[p["id"]]
+        elif isinstance(p, dict) and "type" not in p:
+            film.problem(("props", i), f"needs type: (or the id of a set prop to change: no set prop is called '{p.get('id')}'"
+                         + (f"; the set has {', '.join(sorted(map(str, types)))}{_close(p.get('id'), types)})" if types else "; the film has no library set)"))
+    for c in (film.data.get("cameras") or {}).values():
+        if isinstance(c, dict) and "keys" in c and "preset" not in c:
+            c["preset"] = "keys"
+    data = coerce_strings(film.data, sch, sch, (), film.raw)
+    film.data = data
+    errs: list = []
+    validate(data, sch, sch, (), errs)
+    for path, msg in errs:
+        film.problem(path, msg)
+    for c in (film.data.get("cameras") or {}).values():         # a camera written as just keys: is the keys preset
+        if isinstance(c, dict) and "keys" in c and "preset" not in c:
+            c["preset"] = "keys"
+    if on_valid_page is not None and film.problems:
+        raise FilmError("\n".join(film.problems))
+    spec = film.expand()
+    W, H = SIZES.get(str(spec.get("size", "16x9")), SIZES["16x9"])
+    if measure and not film.problems:
+        measure_paper(film, spec, (W, H))
+    html = page_html(spec.get("title", film.name), plugin_files(film.plugins), film.library, spec, True)
+    if keep_page:
+        keep_page.write_text(html)
+    with Page(html, (W, H), keep=keep_page) as p:
+        probs = p.pg.evaluate("() => window.__PROBLEMS || [{path: [], msg: 'the page did not start (no PM.boot)'}]")
+        for x in probs:
+            film.problem(x.get("path") or (), x["msg"], x.get("tier"))
+        for e in p.errors:
+            film.problems.append(f"{film.rel}: page error: {e}")
+        ex = p.pg.evaluate("() => window.__EXPLAIN || {}") if not probs else {}
+        for name, rows in ex.items():                 # the paper each shot really shows, measured on its render
+            for r in rows:
+                r.setdefault("fill", {})["paper_px"] = film.paper_px.get((name, f"{r['t0']:.2f}"))
+        steps = p.pg.evaluate("() => window.__STEPS || []")
+        dur = p.pg.evaluate("() => window.__COMPILED && window.__COMPILED.world ? window.__COMPILED.world.duration : null")
+        cams = p.pg.evaluate("() => window.__COMPILED && window.__COMPILED.cfg ? Object.keys(window.__COMPILED.cfg.cameras) : []")
+        edits = p.pg.evaluate("() => window.__COMPILED && window.__COMPILED.cfg ? window.__COMPILED.cfg.edits : {}")
+        if on_valid_page is not None and not film.problems:
+            on_valid_page(p, spec, edits, cams)
+    film.duration, film.cams, film.edits = dur, cams, edits
+    out, seen = [], set()
+    for m in film.problems:                       # one message per place: the first (the schema's) is the clearest
+        key = tuple(m.split(": ")[0:2]) + (("waiting",) if "until that is fixed" in m else ())   # (file:line, path)
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append(m)
+    return spec, sorted(out, key=lambda m: int(re.search(r":(\d+):", m).group(1)) if re.search(r":(\d+):", m) else 0), ex, steps
+
+
+PAPER = .25          # the most blank paper (beyond the board) a shot after the opening may show, measured in pixels
+
+
+def _page_cached(kind, pg, clip, t, compute, replay, box=None):
+    """compute() from the shared cache when the page is a Page this process built (its key known), else computed.
+    box["v"] holds the stored value while replay() runs."""
+    pk = _PAGE_KEYS.get(id(pg))
+    if pk is None:
+        return compute()
+    k = cache.key(kind, pk, clip, round(float(t), 6))
+    if box is not None:
+        box["v"] = cache.get_json(kind, k)
+    return cache.cached_json(kind, k, compute, replay)
+
+
+def paper_share(pg, clip: str, t: float) -> float:
+    """Draw the frame with the page's background magenta and count it: the share of the frame that is blank paper."""
+    def replay():
+        pg.evaluate("() => { window.__PAPER_PROBE = true; document.documentElement.dataset.paperProbe = '1'; for (const el of [document.documentElement, document.body]) el.style.background = '#ff00ff'; }")
+        pg.evaluate("([n, t]) => window.__seek(n, t)", [clip, t])
+    return _page_cached("paper_share", pg, clip, t, lambda: _paper_share(pg, clip, t), replay)
+
+
+def frame(pg, clip: str, t: float) -> bytes:
+    """The PNG of clip at t on this page (the shared cache: the same built page, clip, time and size give these bytes)."""
+    def compute():
+        pg.evaluate("([n, t]) => window.__seek(n, t)", [clip, t])
+        return film_chromium.screenshot(pg)
+    pk = _PAGE_KEYS.get(id(pg))
+    if pk is None:
+        return compute()
+    return cache.cached_bytes("frame", cache.key("frame", pk, clip, round(float(t), 6)), compute,
+                              replay=lambda: pg.evaluate("([n, t]) => window.__seek(n, t)", [clip, t]))
+
+
+def _paper_share(pg, clip: str, t: float) -> float:
+    import io
+    from PIL import Image
+    pg.evaluate("() => { window.__PAPER_PROBE = true; document.documentElement.dataset.paperProbe = '1'; for (const el of [document.documentElement, document.body]) el.style.background = '#ff00ff'; }")
+    pg.evaluate("([n, t]) => window.__seek(n, t)", [clip, t])
+    im = Image.open(io.BytesIO(film_chromium.screenshot(pg))).convert("RGB").resize((192, 108))
+    px = im.load()
+    n = sum(1 for x in range(192) for y in range(108) if px[x, y][0] > 200 and px[x, y][1] < 70 and px[x, y][2] > 200)
+    return n / (192 * 108)
+
+
+_MF_START = ("() => { window.__PAPER_PROBE = true; document.documentElement.dataset.paperProbe = '1';"
+             " for (const el of [document.documentElement, document.body]) el.style.background = '#ff00ff';"
+             " const o = document.getElementById('pm-over'); if (o) o.style.visibility = 'hidden'; window.__SOLO = null; }")
+_MF_END = ("([n, t]) => { window.__SOLO = null; window.__PAPER_PROBE = false; delete document.documentElement.dataset.paperProbe;"
+           " window.__seek(n, t); const o = document.getElementById('pm-over'); if (o) o.style.visibility = ''; }")
+
+
+def measure_frame(pg, clip: str, t: float) -> list:
+    """_measure_frame from the shared cache; on a hit the page is left as measuring it leaves it (magenta paper; the
+    overlay shown again and the frame sought, or, with nobody in it, the overlay still hidden)."""
+    def replay(v):
+        pg.evaluate(_MF_START)
+        if v:
+            pg.evaluate(_MF_END, [clip, t])
+        else:
+            pg.evaluate("([n, t]) => window.__faceBoxes(n, t)", [clip, t])
+    box = {}
+    return _page_cached("measure_frame", pg, clip, t, lambda: _measure_frame(pg, clip, t), lambda: replay(box["v"]), box)
+
+
+def _measure_frame(pg, clip: str, t: float) -> list:
+    """Measured on the rendered frame: draw it, then draw each actor alone on magenta. For each actor -> a dict with
+    edges: the frame edges its own drawing touches (partly in, partly out: cut by the frame), and hidden: how much of
+    its face (its own solid pixels in its face box) is something else in the real frame: a bus-shelter roof, a pole,
+    another actor (None when its face is not in the frame); plus shoulder (the shoulder of an over-the-shoulder shot)
+    and tight (a close or medium shot, whose subject may run off the bottom)."""
+    import io
+    from PIL import Image, ImageChops
+    pg.evaluate(_MF_START)
+    actors = pg.evaluate("([n, t]) => window.__faceBoxes(n, t)", [clip, t])
+    if not actors:
+        return []
+    full = Image.open(io.BytesIO(film_chromium.screenshot(pg))).convert("RGB")
+    W, H = full.size
+    # the steam's own pixels (the frame drawn with and without it), and who stands at a steaming prop (let off: steam past
+    # the arm of the one at the kettle is what it looks like) (docs/gaps.md P26)
+    exempt = pg.evaluate("""([n, t]) => { const W = window.__COMPILED.world, F = W.at(t), out = [];
+      for (const [id, inst] of Object.entries(W.props)) if (((F.states[id] || {}).steam || 0) > .02)
+        for (const a of Object.keys(W.actors)){ const q = W.pose(a, t); if (!q.off && Math.hypot(q.x - inst.at[0], q.y - inst.at[1]) < W.actors[a].H * .6) out.push(a); }
+      return [...(window.__SHOWN || []).some(k => /steam\\d*$/.test(k)) ? ['__steam__'] : [], ...out]; }""", [clip, t])
+    steam = None
+    if "__steam__" in exempt:
+        pg.evaluate("([n, t]) => { window.__NOSTEAM = true; window.__seek(n, t); }", [clip, t])
+        bare = Image.open(io.BytesIO(film_chromium.screenshot(pg))).convert("RGB")
+        pg.evaluate("([n, t]) => { window.__NOSTEAM = false; window.__seek(n, t); }", [clip, t])
+        steam = ImageChops.difference(full, bare).convert("L").resize((W // 4, H // 4)).point(lambda v: 255 if v > 24 else 0).load()
+    out = []
+    try:
+        for f in actors:
+            pg.evaluate("([n, t, id]) => { window.__SOLO = id; window.__seek(n, t); }", [clip, t, f["id"]])
+            solo = Image.open(io.BytesIO(film_chromium.screenshot(pg))).convert("RGB")
+            small = solo.resize((W // 4, H // 4))
+            sp = small.load()
+            solid = lambda x, y: abs(sp[x, y][0] - 255) + sp[x, y][1] + abs(sp[x, y][2] - 255) > 150   # not the magenta page
+            w4, h4 = small.size
+            n = sum(1 for x in range(0, w4, 2) for y in range(0, h4, 2) if solid(x, y))
+            edges = set()
+            if n > 12:
+                if any(solid(0, y) for y in range(h4)): edges.add("left")
+                if any(solid(w4 - 1, y) for y in range(h4)): edges.add("right")
+                if any(solid(x, 0) for x in range(w4)): edges.add("top")
+                if any(solid(x, h4 - 1) for x in range(w4)): edges.add("bottom")
+            hidden = None
+            if f["faceIn"]:
+                x0, y0, x1, y1 = f["box"]
+                pad = max(2, (x1 - x0) // 6)
+                box = (max(0, x0 - pad), max(0, y0 - pad), min(W, x1 + pad), min(H, y1 + pad))
+                if box[2] - box[0] >= 6 and box[3] - box[1] >= 6:
+                    s_, r_ = solo.crop(box), full.crop(box)
+                    cp, dp = s_.load(), ImageChops.difference(s_, r_).load()
+                    own = hid = 0
+                    for x in range(s_.width):
+                        for y in range(s_.height):
+                            r, g, b = cp[x, y]
+                            if abs(r - 255) + g + abs(b - 255) < 150:      # page background, or an edge blended into it
+                                continue
+                            own += 1
+                            hid += sum(dp[x, y]) > 90
+                    if own >= 40:
+                        hidden = hid / own
+            under = None
+            if steam is not None and f["id"] not in exempt and n > 12:
+                body = [(x, y) for x in range(w4) for y in range(h4) if solid(x, y)]
+                under = sum(1 for x, y in body if steam[x, y]) / len(body)
+            out.append({"id": f["id"], "edges": sorted(edges), "hidden": hidden, "shoulder": bool(f["shoulder"]), "tight": bool(f["tight"]),
+                        "person": bool(f.get("person")), "steam": under})
+    finally:
+        pg.evaluate(_MF_END, [clip, t])
+    return out
+
+
+def face_cover(pg, clip: str, t: float) -> list:
+    """[(actor, share of its face hidden, is the shoulder)] for each face in the frame, measured (measure_frame)."""
+    return [(m["id"], m["hidden"], m["shoulder"]) for m in measure_frame(pg, clip, t) if m["hidden"] is not None]
+
+
+def establish_times(t0: float, t1: float, step: float = .3) -> list:
+    """The moments the opening shot is measured at: its start, every `step` seconds, its end (docs/gaps.md P14: Sam's
+    head under the bakery awning at 0.5 s fell between 0.25 s and the middle)."""
+    xs, x = [], t0 + .25
+    while x < t1 - .25:
+        xs.append(round(x, 3))
+        x += step
+    return xs + [round(t1 - .25, 3)]
+
+
+def picture_faults(pg, clip: str, t: float, subject=(), faces_only=False) -> list:
+    """What a viewer would see wrong in this frame, measured (measure_frame), by the frame-tier checks in src/checks
+    (cut_by_frame_edge, face_hidden, steam_over_actor; src/checks/_tiers.yaml): one file each, a new one is one file."""
+    return gate.picture_faults(_Here(), measure_frame(pg, clip, t), subject, faces_only)
+
+
+_MEASURED: dict = {}   # one measurement per (spec, source files, size) in a process: the same film is not rendered twice
+
+
+def measure_paper(film, spec: dict, size, rounds: int = 10):
+    import hashlib
+    key = hashlib.sha256((json.dumps(spec, sort_keys=True, default=str) + repr(size)).encode()
+                         + b"".join(f.read_bytes() for f in plugin_files(film.plugins))).hexdigest()
+    if key in _MEASURED:
+        edits, film.paper_px = _MEASURED[key]
+        spec["edits"] = json.loads(edits)
+        film.paper_px = dict(film.paper_px)
+        return
+    # across processes and runs: the shared cache, keyed by the same plus the library and the measuring code
+    lib = hashlib.sha256(json.dumps(film.library, sort_keys=True, default=str).encode()).hexdigest()
+    # + the machine and Chromium: the measured cut is read off rendered pixels, which differ by both (the frame keys hold
+    # them; this one did not, so a host's Chromium upgrade read the cut measured on the old one: docs/gaps.md CK2)
+    dk = cache.key("measure_paper", key, lib, list(size), rounds, _browser_id())
+
+    def compute():
+        _measure_paper(film, spec, size, rounds)
+        return {"edits": spec.get("edits"), "has_edits": "edits" in spec,
+                "paper_px": [[n, t, v] for (n, t), v in film.paper_px.items()],
+                "face_px": [[n, t, v] for (n, t), v in (getattr(film, "face_px", None) or {}).items()]}
+
+    def replay():
+        if v["has_edits"]:
+            spec["edits"] = v["edits"]
+        film.paper_px = {(n, t): x for n, t, x in v["paper_px"]}
+        film.face_px = {(n, t): x for n, t, x in v["face_px"]}
+    with cache.locked("measure_paper", dk):            # one process per host computes it; the others wait and read it
+        v = cache.get_json("measure_paper", dk) if cache.enabled() and not cache.verify() else None
+        r = cache.cached_json("measure_paper", dk, compute, replay)
+    if v is None:                                       # computed here: the spec and film already hold it
+        film.paper_px = {(n, t): x for n, t, x in r["paper_px"]}
+    _MEASURED[key] = (json.dumps(spec.get("edits")), dict(film.paper_px))
+
+
+MEASURE_STATS = {"rounds": 0, "shots": 0, "reused": 0}   # the last _measure_paper: rounds, shots measured, shots reused
+
+
+def _measure_paper(film, spec: dict, size, rounds: int = 10):
+    """The automatic edit judges blank paper by geometry; this measures it on the rendered frame of every shot after the
+    opening and, where a shot shows more than PAPER, turns that camera down for that shot and cuts again (the turned-down
+    cameras are kept in the spec, so the built page cuts the same way)."""
+    film.paper_px = {}
+    film.face_px = {}
+    auto = {n: e for n, e in (spec.get("edits") or {"cut": "auto"}).items() if not isinstance(e, list)}
+    if not auto:
+        return
+    spec["edits"] = dict(spec.get("edits") or {"cut": "auto"})
+    for n, e in auto.items():
+        spec["edits"][n] = dict(e) if isinstance(e, dict) else {"auto": True}
+    # a shot measured clean in an earlier round, with the same camera, times and neighbours (the cameras either side,
+    # which a blend at the cut draws from), draws the same frames in this round: only the edit's choices changed, never
+    # the world. It is not measured again (docs/gaps.md FIN1: park-day measured every shot in each of 3-4 rounds, 230-280 s
+    # a round on a remote worker). FILM_MEASURE_MEMO=0 measures every shot every round (the check that both agree).
+    memo, use_memo = {}, os.environ.get("FILM_MEASURE_MEMO", "1").strip().lower() not in ("0", "off", "no", "false")
+    MEASURE_STATS["rounds"] = MEASURE_STATS["shots"] = MEASURE_STATS["reused"] = 0
+    for _ in range(rounds):
+        html = page_html(spec.get("title", film.name), plugin_files(film.plugins), film.library, spec, True)
+        bad = False
+        MEASURE_STATS["rounds"] += 1
+        with Page(html, size) as p:
+            ex = p.pg.evaluate("() => window.__PROBLEMS && window.__PROBLEMS.length ? null : (window.__EXPLAIN || {})")
+            if ex is None:
+                return
+            for name in auto:
+                rows = ex.get(name, [])
+                for i, r in enumerate(rows):
+                    if r.get("pinned"):                          # the author's own shot: reported by the edit, never turned down
+                        continue
+                    nb = lambda j: (rows[j]["camera"], rows[j]["t0"], rows[j]["t1"]) if 0 <= j < len(rows) else None
+                    mk = json.dumps([name, r["t0"], r["t1"], r["camera"], r["idiom"], r.get("subject"), nb(i - 1), nb(i + 1)])
+                    if use_memo and mk in memo:                  # measured clean before, in the same context: the same frames
+                        MEASURE_STATS["reused"] += 1
+                        if memo[mk] is not None:
+                            film.paper_px[(name, f"{r['t0']:.2f}")] = memo[mk]
+                            film.face_px[(name, f"{r['t0']:.2f}")] = None
+                        continue
+                    MEASURE_STATS["shots"] += 1
+                    a, b = r["t0"] + .25, r["t1"] - .25        # the start, middle and end of the shot: the worst counts
+                    if r["idiom"] == "establish":               # the opening shows the whole set: only faces must be seen (a head under an awning)
+                        why = None                              # every 0.3 s: someone coming out of a door in the opening is under its awning for a moment
+                        for x in establish_times(r["t0"], r["t1"]):
+                            faults = picture_faults(p.pg, name, x, (), faces_only=True)
+                            if faults:
+                                why = f"{'; '.join(faults)} at {x:.1f} s (measured on the frame)"
+                                break
+                        if why:
+                            ex_ = spec["edits"][name].setdefault("exclude", {})
+                            ex_.setdefault(f"{r['t0']:.2f}", []).append(r["camera"])
+                            spec["edits"][name].setdefault("reasons", {})[f"{r['t0']:.2f}|{r['camera']}"] = why
+                            bad = True
+                        else:
+                            memo[mk] = None
+                        continue
+                    share = max(paper_share(p.pg, name, x) for x in (a, (r["t0"] + r["t1"]) / 2, b) if r["t0"] <= x <= r["t1"])
+                    film.paper_px[(name, f"{r['t0']:.2f}")] = round(share, 3)
+                    why = None
+                    if share > PAPER:
+                        why = f"{share:.0%} blank paper"
+                    else:   # nobody cut by the frame edge, every face seen (no roof, pole or person drawn over it)
+                        for x in (a, (r["t0"] + r["t1"]) / 2, b):
+                            if not r["t0"] <= x <= r["t1"]:
+                                continue
+                            faults = picture_faults(p.pg, name, x, (r.get("subject") or "").split(" + "))
+                            if faults:
+                                why = f"{'; '.join(faults)} at {x:.1f} s (measured on the frame)"
+                                break
+                    film.face_px[(name, f"{r['t0']:.2f}")] = why
+                    if not why:
+                        memo[mk] = round(share, 3)
+                    if why:
+                        ex_ = spec["edits"][name].setdefault("exclude", {})
+                        ex_.setdefault(f"{r['t0']:.2f}", []).append(r["camera"])
+                        spec["edits"][name].setdefault("reasons", {})[f"{r['t0']:.2f}|{r['camera']}"] = why
+                        bad = True
+                        # a least-bad pick that fails: the edit's next best are measured now too, so the round after does not
+                        # settle for one that hides the face the same way (the roof fixture: ten rounds turned down ten
+                        # cameras one by one and the cut kept an unmeasured one with 96% of Ana's face under the roof; E13)
+                        for alt in r.get("alternates") or []:
+                            for x in (a, (r["t0"] + r["t1"]) / 2, b):
+                                if not r["t0"] <= x <= r["t1"]:
+                                    continue
+                                faults = picture_faults(p.pg, "cam:" + alt, x, (r.get("subject") or "").split(" + "))
+                                if faults:
+                                    ex_[f"{r['t0']:.2f}"].append(alt)
+                                    spec["edits"][name]["reasons"][f"{r['t0']:.2f}|{alt}"] = f"{'; '.join(faults)} at {x:.1f} s (measured on the frame, ahead)"
+                                    break
+        if not bad:
+            return
+
+
+def print_explain(ex: dict):
+    for name, shots in ex.items():
+        print(f"edit {name}: {len(shots)} shots")
+        for s in shots:
+            print(f"  {s['t0']:5.2f}-{s['t1']:5.2f}  {s['idiom']:<12} {s['camera']:<34} {s['subject'] or 'the set'}"
+                  f"{'  [' + s['beat'] + ']' if s['beat'] else ''}")
+            fl = s.get("fill") or {}
+            meas = f"; paper {fl['paper_px']:.0%} (measured)" if fl.get("paper_px") is not None else ""
+            print(f"               {s['why']}{'; line ' + s['line'] if s['line'] else ''}{meas}")
+            for r in s["rejected"][:3]:
+                print(f"               not {r['camera']}: {r['why']}")
+            for f in s.get("faults") or []:
+                print(f"               pinned, but: {f}")
+
+
+# ---------- build / stills / sheet / render ----------
+def build(film: Film, out: Path | None, quiet=False) -> Path:
+    spec, probs, _, _ = check_film(film)
+    if probs:
+        raise FilmError("\n".join(probs))
+    out = Path(out) if out else ROOT / "scenes" / film.name
+    meta_f = out / "scene.yaml"
+    if meta_f.is_file() and "built_by: bin/film" not in meta_f.read_text():
+        raise FilmError(f"{out} holds a hand-made scene: give the film another name: (or --out DIR)")
+    out.mkdir(parents=True, exist_ok=True)
+    page = out / f"{film.name}.html"
+    page.write_text(page_html(spec.get("title", film.name), plugin_files(film.plugins), film.library, spec, True))
+    size = str(spec.get("size", "16x9"))
+    clips = {}
+    for e, v in (film.data.get("edits") or {"cut": "auto"}).items():
+        clips[e] = f"edit {e}: " + ("the automatic cut (by scene type)" if not isinstance(v, list) else f"{len(v)} shots as listed")
+    for c in (film.data.get("cameras") or {}):
+        clips[f"cam:{c}"] = f"coverage: camera {c} ({(film.data['cameras'][c] or {}).get('preset', 'keys')}) over the whole film"
+    first = next(iter(clips))
+    meta = {"name": film.name, "title": spec.get("title", film.name), "page": page.name, "sizes": [size],
+            "license": "private, praisonai-motion",
+            "use": str(film.data.get("doc") or f"the film {spec.get('title', film.name)}, built from {film.path.name}"),
+            "pick_when": ["film", "story", "character", "several angles"],
+            "made_for": f"built by bin/film from films/{film.path.name}", "built_by": "bin/film", "source": os.path.relpath(film.path, ROOT),
+            "duration": round(film.duration or 0, 2), "clips": clips, "spec": {},
+            "example": yaml.safe_dump({"scenes": {f"{film.name}-{first.replace(':', '-')}": {"template": film.name, "clip": first,
+                                                                                               "sizes": [size], "fps": 24}}}, sort_keys=False)}
+    meta_f.write_text("# built by bin/film: rebuild with `bin/film build " + os.path.relpath(film.path, ROOT) + "`, never edit by hand\n"
+                      + yaml.safe_dump(meta, sort_keys=False, allow_unicode=True, width=120))
+    if not quiet:
+        print(f"built {os.path.relpath(page, Path.cwd())} ({film.duration:.1f} s; edits {', '.join(film.edits)}; "
+              f"cameras {', '.join(film.data.get('cameras') or {}) or 'automatic only'})")
+    return page
+
+
+def work_dir(film: Film) -> Path:
+    d = ROOT / "out" / "films" / film.name
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
+def cmd_stills(film: Film, edit: str, times: str, out: Path | None):
+    page = build(film, work_dir(film) / "page", quiet=True)
+    d = Path(out or work_dir(film) / "stills")
+    d.mkdir(parents=True, exist_ok=True)
+    size = SIZES.get(str(film.data.get("size", "16x9")), SIZES["16x9"])
+    ts = [float(x) for x in times.split(",") if x.strip()]
+    with Page(page.read_text(), size=size) as pg:
+        if pg.errors:
+            raise FilmError("page errors:\n" + "\n".join(pg.errors))
+        for t in ts:
+            out_png = d / f"{edit.replace(':', '-')}_t{t:05.2f}.png"
+            out_png.write_bytes(frame(pg.pg, edit, t))
+            print(f"still {out_png}")
+
+
+def render_target(film: Film, edit: str, out) -> Path:
+    """--out names the MP4, or a folder (an existing one, or a path ending in /) to put <film>-<edit>.mp4 in. A folder
+    passed to ffmpeg as the file failed only after the whole render (14 min lost, docs/gaps.md R8)."""
+    o = Path(out)
+    if o.is_dir() or str(out).endswith(("/", "\\")):
+        o.mkdir(parents=True, exist_ok=True)
+        return o / f"{film.name}-{edit.replace(':', '-')}.mp4"
+    if o.suffix.lower() not in (".mp4", ".mov", ".webm", ".mkv"):
+        raise FilmError(f"--out {out}: give a .mp4 file or a folder ending in /")
+    o.parent.mkdir(parents=True, exist_ok=True)
+    return o
+
+
+def cmd_render(film: Film, edit: str, out: Path, fps: int, crf: int = 16):
+    out = render_target(film, edit, out)                         # before the render, not after it
+    page = build(film, work_dir(film) / "page", quiet=True)
+    size = "x".join(map(str, SIZES.get(str(film.data.get("size", "16x9")), SIZES["16x9"])))
+    subprocess.run([sys.executable, str(ROOT / "bin" / "render"), str(page), "--clip", edit, "--out", str(out), "--fps", str(fps), "--size", size,
+                    "--crf", str(crf)], check=True)
+
+
+def _shots_mod():
+    sys.path.insert(0, str(ROOT))
+    from render import shots
+    return shots
+
+
+def cmd_shots(film: Film, edit: str, fps: int, as_json: bool, cache: Path | None, crf: int):
+    sh = _shots_mod()
+    from render import plugins
+    pl = sh.plan(sys.modules[__name__], film, edit, fps, plugins.load("encoders", plugins.config().get("encoder", "x264"), {"crf": crf}))
+    cache = cache or work_dir(film) / "shots"
+    enc_ext = ".mp4"
+    for s in pl["shots"]:
+        s["cached"] = bool(sh.cached_clip(cache, s, enc_ext, False))
+    if as_json:
+        print(json.dumps(pl, indent=1))
+        return
+    print(f"{film.rel} edit {edit}: {len(pl['shots'])} shots, {pl['frames']} frames at {fps} fps; engine {pl['engine']}, world {pl['world']}")
+    for s in pl["shots"]:
+        print(f"  {s['index']:3d}  {s['start']:6.2f}-{s['end']:6.2f}  {s['frames']:4d} fr  {s['camera']:<34} {s['fingerprint']}"
+              f"{'  cached' if s['cached'] else ''}")
+
+
+def cmd_render_shots(film: Film, a) -> dict:
+    sh = _shots_mod()
+    out = render_target(film, a.edit, a.out) if a.out else (None if a.shot else work_dir(film) / f"{film.name}-{a.edit.replace(':', '-')}.mp4")
+    return sh.main_render(sys.modules[__name__], film, a.edit, out, a.fps, a.crf, shot=a.shot, cache=a.cached, hosts=a.hosts,
+                          encoder_name=a.encoder, joiner_name=a.joiner, preview=a.preview)
+
+
+def cmd_loop(film: Film, a) -> int:
+    """One fast pass on one shot: the check, that shot's render (cache, hosts), 3 full-size QA stills + a small sheet,
+    and the shot's measured faults (cut by the frame edge, a hidden face, blank paper)."""
+    import time as _t
+    from PIL import Image
+    t0 = _t.time()
+    try:                                                         # the gate: build runs the whole check once, and raises on a problem
+        page = _shots_mod().built_page(sys.modules[__name__], film, log=print)
+    except FilmError as e:
+        print(f"check: problems ({_t.time() - t0:.1f} s)\n{e}")
+        return 1
+    print(f"check: ok ({_t.time() - t0:.1f} s)")
+    sh = _shots_mod()
+    from render import plugins
+    enc = plugins.load("encoders", a.encoder or plugins.config().get("encoder", "x264"), {"crf": a.crf})
+    pl = sh.plan(sys.modules[__name__], film, a.edit, a.fps, enc, page=page)
+    if a.t_from is not None:                                     # --from/--to: every shot that overlaps the range
+        lo, hi = a.t_from, a.t_to if a.t_to is not None else pl["duration"]
+        picked = [s for s in pl["shots"] if s["end"] > lo and s["start"] < hi]
+    else:
+        picked = [sh.pick(pl, str(a.shot))]
+    qa = Path(a.dir) if a.dir else work_dir(film) / "loop"
+    qa.mkdir(parents=True, exist_ok=True)
+    hosts = plugins.host_list(a.hosts) if a.hosts else plugins.host_list(None)
+    if any(not h.final_text() for h in hosts):
+        pl = sh.plan(sys.modules[__name__], film, a.edit, a.fps, enc, text=True, page=Path(pl["page"]))
+        picked = [s for s in pl["shots"] if s["id"] in {p["id"] for p in picked}]
+    done = sh.run(pl, Path(a.cached) if a.cached else work_dir(film) / "shots", hosts, enc, a.preview, picked)
+    faults_all = 0
+    W, H = (int(v) for v in pl["size"].split("x"))
+    with Page("", (W, H), keep=Path(pl["page"])) as p:
+        for s in picked:
+            d = done[s["id"]]
+            how = "cached" if d["cached"] else f"rendered on {d['host']} in {d['seconds']} s"
+            print(f"shot {s['id']}: {s['start']:.2f}-{s['end']:.2f} s, {s['frames']} frames, {how} -> {d['clip']}")
+            span = (s["f1"] - 1 - s["f0"]) / a.fps
+            stills = [s["f0"] / a.fps + span * k for k in (.05, .5, .95)]
+            paths = []
+            for t in stills:
+                p.pg.evaluate("([n, t]) => window.__seek(n, t)", [a.edit, t])
+                path = qa / f"{s['id']}_t{t:06.2f}.png"
+                film_chromium.screenshot(p.pg, path=str(path))
+                paths.append(path)
+            sheet_ts = [s["f0"] / a.fps + span * k / 7 for k in range(8)]
+            tw = 400
+            sheet = Image.new("RGB", (tw * 4, tw * H // W * 2), "white")
+            for k, t in enumerate(sheet_ts):
+                p.pg.evaluate("([n, t]) => window.__seek(n, t)", [a.edit, t])
+                im = Image.open(__import__("io").BytesIO(film_chromium.screenshot(p.pg))).convert("RGB").resize((tw, tw * H // W))
+                sheet.paste(im, (tw * (k % 4), tw * H // W * (k // 4)))
+            sp = qa / f"{s['id']}_sheet.png"
+            sheet.save(sp)
+            print("  stills: " + ", ".join(str(x) for x in paths) + f"\n  sheet:  {sp}")
+            faults = []
+            t, step = s["start"] + .05, .5
+            while t < s["end"]:
+                for f in picture_faults(p.pg, a.edit, t):
+                    faults.append(f"{t:.2f} s: {f}")
+                if s["start"] > 0:
+                    share = paper_share(p.pg, a.edit, t)
+                    if share > PAPER:
+                        faults.append(f"{t:.2f} s: {share:.0%} blank paper")
+                t += step
+            faults_all += len(faults)
+            print(f"  faults: {len(faults) or 'none'}")
+            for f in faults:
+                print("    " + f)
+    for m in sh.limits(pl, done):
+        print("limit: " + m)
+    print(f"loop: {_t.time() - t0:.1f} s")
+    return 1 if faults_all else 0
+
+
+def cmd_sheet(film: Film, out: Path | None, n=6, every_edit=True):
+    from PIL import Image, ImageDraw, ImageFont
+    page = build(film, work_dir(film) / "page", quiet=True)
+    W, H = SIZES.get(str(film.data.get("size", "16x9")), SIZES["16x9"])
+    tw = 480
+    th = int(tw * H / W)
+    rows = [f"cam:{c}" for c in (film.data.get("cameras") or {})] + (list(film.edits) if every_edit else [])
+    dur = film.duration
+    times = [round(dur * (i + .5) / n, 2) for i in range(n)]
+    font = _font(22)
+    small = _font(18)
+    lab = 230
+    sheet = Image.new("RGB", (lab + n * (tw + 8) + 8, len(rows) * (th + 8) + 48), "#f2efe7")
+    dr = ImageDraw.Draw(sheet)
+    dr.text((12, 12), f"{film.data.get('title', film.name)}  -  every camera and edit at {', '.join(f'{t:g}' for t in times)} s", fill="#231e16", font=font)
+    with Page("", (W, H), keep=page) as p:
+        for r, clip in enumerate(rows):
+            y = 48 + r * (th + 8)
+            dr.text((12, y + th // 2 - 12), clip, fill="#231e16", font=font)
+            for i, t in enumerate(times):
+                im = Image.open(io.BytesIO(frame(p.pg, clip, t))).convert("RGB").resize((tw, th), Image.LANCZOS)
+                x = lab + i * (tw + 8)
+                sheet.paste(im, (x, y))
+                dr.text((x + 8, y + 6), f"{t:g} s", fill="#231e16", font=small)
+        if p.errors:
+            raise FilmError("page errors: " + "; ".join(p.errors[:3]))
+    out = out or work_dir(film) / f"{film.name}-sheet.png"
+    sheet.save(out)
+    print(f"sheet {os.path.relpath(out, Path.cwd())} ({len(rows)} rows x {n} times)")
+    return out
+
+
+def cmd_compare(film: Film, other: Path, edit: str, times: list[float], out: Path | None, other_edit: str | None = None):
+    """One PNG: this film's frames above another page's frames (a hand-written film) at the same times."""
+    from PIL import Image, ImageDraw
+    page = build(film, work_dir(film) / "page", quiet=True)
+    W, H = SIZES.get(str(film.data.get("size", "16x9")), SIZES["16x9"])
+    tw, lab = 600, 300
+    th = int(tw * H / W)
+    rows = [(f"{film.path.name}\n(bin/film, YAML)", page, edit), (f"{other.name}\n(hand-written)", other.resolve(), other_edit or edit)]
+    sheet = Image.new("RGB", (lab + len(times) * (tw + 8) + 8, len(rows) * (th + 8) + 56), "#f2efe7")
+    dr = ImageDraw.Draw(sheet)
+    dr.text((12, 14), f"{film.data.get('title', film.name)}: the YAML film and the hand-written page, edit '{edit}', same times. "
+            "The YAML film carries the ground on past the set and has a sky (no blank paper); the hand-written page shows the paper.",
+            fill="#231e16", font=_font(22))
+    for r, (label, pg_file, clip) in enumerate(rows):
+        y = 56 + r * (th + 8)
+        dr.multiline_text((12, y + th // 2 - 26), label, fill="#231e16", font=_font(20))
+        with Page("", (W, H), keep=pg_file) as p:
+            for i, tt in enumerate(times):
+                im = Image.open(io.BytesIO(frame(p.pg, clip, tt))).convert("RGB").resize((tw, th), Image.LANCZOS)
+                x = lab + i * (tw + 8)
+                sheet.paste(im, (x, y))
+                dr.text((x + 8, y + 6), f"{tt:g} s", fill="#231e16", font=_font(18))
+            if p.errors:
+                raise FilmError(f"{pg_file}: page errors: {p.errors[:3]}")
+    out = out or work_dir(film) / f"{film.name}-compare.png"
+    sheet.save(out)
+    print(f"compare {os.path.relpath(out, Path.cwd())}")
+    return out
+
+
+def _font(size):
+    from PIL import ImageFont
+    for f in ("/System/Library/Fonts/Supplemental/Arial Bold.ttf", "/System/Library/Fonts/Helvetica.ttc", "/Library/Fonts/Arial.ttf"):
+        if Path(f).is_file():
+            return ImageFont.truetype(f, size)
+    return ImageFont.load_default()
+
+
+# ---------- the reference (generated from the plugins, so it never drifts from the code) ----------
+LIFE_NOTE = ("Small motions that make a character feel alive, laid over what the actions set (src/life/, one file each). "
+             "`life:` at the top is every cast member's default; a cast member's own `life:` is laid over it (`false`: none). "
+             "`life: true` turns every one on with its defaults; a number or list is the plugin's main setting. No `life:` anywhere: "
+             "the film draws exactly as before.\n\n```yaml\nlife: {blink: true, breathe: .3}          # every cast member\ncast:\n"
+             "  nana: {from: nana-rose, life: {blink: {every: [2, 5], on_turn: 30}, breathe: .4}}\n  cat: {from: marmalade, life: false}\n```")
+
+
+LOOK_NOTE = ("How the whole film is drawn (src/looks/, one file each). `look: NAME`, or `{preset: NAME, ...}` to change a setting. Every look "
+             "can set `twos` (drawings per second for everything that moves; the camera stays smooth; 0: off), `boil` (the hand-drawn "
+             "noise changes every N frames: lines shimmer like redrawn ink; 0: off), `fps` (the frame rate boil counts in), `wobble` "
+             "(how far lines bend; 1 = the engine's own) and `palette: {ink, shadow, tint: [colour, 0..1], map: {from: to}}` "
+             "(colours replaced in the drawn frame). No `look:`: the film draws exactly as before.\n\n```yaml\nlook: storybook\n"
+             "look: {preset: crisp, twos: 12, palette: {ink: '#102030', tint: ['#ffeecc', .1]}}\n```")
+STYLE_NOTE = ("Modular visual style pack: `style: NAME`, a local path, or `{preset: NAME, ...params}`. Styles can override "
+              "shading (`material`), line/fill/shadow drawing (`draw`), paper/filter/CSS surface (`surface`), post-frame "
+              "hooks (`frame`), speech bubble/caption chrome (`chrome`), and G3 gate tolerances (`gate`). Omitting `style:` "
+              "(or using `studio_ink`) runs the byte-identical fast path.\n\n```yaml\nstyle: studio_ink\n"
+              "style: {preset: clean_vector, line_weight: 0}\n```")
+EASE_NOTE = ("`ease:` (on `turn`, `look`, `wave`, `set`, `open`, `close`, a camera key, `settle:` on `jump` and `sit`, and each key of `keys`) "
+             "is how a motion moves from start to end (src/ease.js): `linear`, `smooth` (the engine's own, the default), `cubic`, `cubic-in`, "
+             "`cubic-out`, `back` (overshoots, then settles), `back-in`, `back-in-out`, `spring` (overshoots and rings, at rest by the end), "
+             "`cubic-bezier(a, b, c, d)` as in CSS, or `{spring: {bounces: 2, damping: .35}}`, `{back: 1.7}`, `{bezier: [a, b, c, d]}`.\n\n"
+             "```yaml\n  - {who: leo, do: wave, to: mira, ease: spring}\n  - {who: nana, do: turn, to: cat, ease: back}\n"
+             "  - {who: leo, do: jump, anticipate: .3, squash: .6, settle: spring}\n"
+             "  - {who: nana, do: keys, at: 4, track: {nod: [[0, 0], [.3, 1, back], [.9, 0]]}}\n```")
+
+
+def reference(cat: dict, lib: dict) -> str:
+    fmt = lambda v: json.dumps(v) if not isinstance(v, str) else v
+    out = ["# Film YAML reference (generated)", "",
+           "Generated by `bin/film reference` from the plugins in `src/` and the library in `library/`: do not edit by hand.",
+           "How to use it: [films.md](films.md).", ""]
+    out += ["## Top-level keys", "", "| key | what it is |", "|---|---|"] + [f"| `{k}` | {v} |" for k, v in TOP.items()]
+    out += ["", "## Every step", "", "| key | what it is |", "|---|---|"] + [f"| `{k}` | {v} |" for k, v in STEP_COMMON.items()]
+    out += ["", "## Edits", "", "`edits: {cut: auto}` or `{cut: {auto: true, seed: 2}}` cuts the film by scene type (docs/films.md, section The automatic edit); "
+            "a list `[[0, wide], [2.5, close]]` cuts where you say. Options of the automatic edit:", "", "| key | what it does |", "|---|---|"]
+    out += [f"| `{k}` | {v} |" for k, v in EDIT_OPTS.items()]
+    sections = [("action", "Actions (`do:`)", "Plus the step keys above. Places are `prop.anchor` (`box.front`), a prop (`box`), an actor (`ana`), "
+                 "an actor's part (`ana.hand_r`) or, if you must, a point `[x, y]`.\n\n" + EASE_NOTE),
+                ("camera", "Camera presets (`preset:`)", "Every preset also takes `yaw` (degrees, absolute), `turn` (degrees added to the preset's "
+                 "own angle), `pitch` or `height` (2 = eye level, 89 = straight down), `distance` (half the framed size), `lift`, `hide: [prop ids]`. "
+                 "And where the subject sits in the frame: " + "; ".join(f"`{k}` ({v['description']})" for k, v in CAM_COMMON.items()) + "."),
+                ("size", "Shot sizes (`size:` on a camera)", "Any preset that frames one actor takes `size: MCU` (any case). `e` is half the "
+                 "framed box in actor heights, `k` the height framed at the centre (0 feet, 1 top of head), `frames` the band of the actor kept in "
+                 "frame. A new size is one file in `src/sizes/`."),
+                ("camfx", "Camera effects (a key on any camera)", "`shake: 1`, `roll: 8`, `impulse: [{on: rex.jump}]`: the key is the effect's "
+                 "name; a number sets its first setting, `true` the defaults, a map its settings. A new effect is one file in `src/camfx/`."),
+                ("kind", "Kinds (bodies for `cast:`)", "A cast entry is `{from: <library character>, ...changes}` or `{kind: <kind>, ...params}`; plus "
+                 "`at`, `h`, `facing`, `name`, `seed`."),
+                ("prop", "Props (`type:` in a set's or the film's `props:`)", "Every prop takes `id`, `at: [x, y]`, `h` (degrees). `state` keys are "
+                 "what `open`, `close`, `set` and `take` change (`what: box.door`)."),
+                ("ground", "Grounds (`set: {ground: ...}`)", ""),
+                ("life", "Life (`life:`, on the film or a cast member)", LIFE_NOTE),
+                ("look", "Looks (`look:`, on the film)", LOOK_NOTE),
+                ("style", "Visual styles (`style:`, on the film)", STYLE_NOTE)]
+    for typ, title, note in sections:
+        out += ["", f"## {title}", ""] + ([note, ""] if note else [])
+        for it in cat[typ]:
+            out += [f"### `{it['name']}`", "", it["doc"] or "(no description)", ""]
+            if it["params"]:
+                out += ["| param | default | type |", "|---|---|---|"]
+                out += [f"| `{k}` | `{fmt(v)}` | {it['types'].get(k, type(v).__name__ if v is not None else '')}{' (required)' if k in it['needs'] else ''} |"
+                        for k, v in it["params"].items() if not k.startswith("_")]
+                out.append("")
+            if it.get("state"):
+                out += [f"State: {', '.join(f'`{k}` (starts {fmt(v)})' for k, v in it['state'].items())}", ""]
+    out += _worlds().reference(cat, lib)
+    out += chars.reference(lib, cat.get("part", []))
+    for kind, title in (("characters", "Library characters (`from:`)"), ("sets", "Library sets (`set:`)"), ("directors", "Director styles (`style:` in an automatic edit; library/directors)")):
+        out += ["", f"## {title}", "", "| name | what it is |", "|---|---|"]
+        for n, v in lib[kind].items():
+            extra = ""
+            if kind == "sets":
+                ids = [f"`{p.get('id')}` ({p.get('type')})" for p in (v or {}).get("props") or [] if p.get("id")]
+                extra = f"<br>props: {', '.join(ids)}" if ids else ""
+            out.append(f"| `{n}` | {(v or {}).get('doc', '')}{extra} |")
+    return "\n".join(out) + "\n"
+
+
+# ---------- new ----------
+STARTER = """# yaml-language-server: $schema={schema}
+# {title}: a starter film. Change the names and the lines, then:
+#   bin/film check {rel}      (every problem, with its line)
+#   bin/film sheet {rel}      (every camera at six times, one picture)
+#   bin/film render {rel} --edit cut --out out/films/{name}.mp4
+title: {title}
+size: 16x9                  # or 9x16 for a phone
+set: {set}{set_note}
+cast:
+{cast}
+action:                     # one step per line, in order; each starts when that actor's step before it ends
+{action}
+cameras:                    # optional: name the shots you want; the automatic edit adds its own as needed
+  wide: {{preset: master}}
+{cams}
+edits:
+  cut: {{auto: true, seed: 1}}   # cut by scene type; another seed gives another cut
+"""
+
+
+def cmd_new(name: str, set_name: str | None, out: Path | None):
+    lib = load_library()
+    if not re.match(r"^[a-z0-9][a-z0-9-]*$", name):
+        raise FilmError("a film name is lower case letters, digits and - (it becomes a file and folder name)")
+    destination = ROOT / "films" if Path.cwd().is_relative_to(ROOT) else Path.cwd()
+    path = Path(out) if out else destination / f"{name}.yaml"
+    if path.exists():
+        raise FilmError(f"{path} exists: pick another name")
+    sets = sorted(lib["sets"])
+    s = set_name or (sets[0] if sets else None)
+    if set_name and set_name not in lib["sets"]:
+        raise FilmError(f"no library set '{set_name}' (library/sets: {', '.join(sets) or 'none yet'}){_close(set_name, sets)}")
+    chars = sorted(lib["characters"])
+    people = [c for c in chars if (lib["characters"][c] or {}).get("kind") in ("human", "person")] or chars
+    plist = [p for p in ((lib["sets"].get(s) or {}).get("props") or []) if p.get("id")]
+    props = [p["id"] for p in plist]
+    meeting = [p["id"] for t in ("bench", "table", "counter", "sofa", "bus_stop", "mailbox", "tree") for p in plist if p.get("type") == t][:1]
+    a, b = (people + ["ana", "ben"])[:2] if len(people) >= 2 else (people[0] if people else "ana", "ben")
+    cast = "\n".join(f"  {x}: {{from: {x}}}" if x in lib["characters"] else f"  {x}: {{kind: human}}" for x in (a, b))
+    p1 = (meeting or props or [None])[0]
+    act = [f"  - {{who: {a}, do: enter, from: left, to: {p1 + '.front' if p1 else '[100, 100]'}}}",
+           f"  - {{who: {b}, do: enter, from: right, to: {a}, after: prev}}       # after: prev = when {a} has arrived",
+           f"  - {{who: {a}, do: say, text: \"Hello! Lovely day.\", to: {b}, after: prev}}",
+           f"  - {{who: {b}, do: say, text: \"It is. Shall we walk?\", to: {a}, after: prev}}",
+           f"  - {{who: {a}, do: wave, to: {b}}}"]
+    cams = f"  {a}_close: {{preset: closeup, who: {a}}}\n  talk: {{preset: two_shot, who: [{a}, {b}]}}"
+    rel = os.path.relpath(path, Path.cwd())
+    sch_file = ROOT / "schema" / "film.schema.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if path.resolve().is_relative_to(ROOT):
+        schema_rel = os.path.relpath(sch_file, path.resolve().parent)
+    else:
+        schema_rel = "film.schema.json"
+        target = path.parent / schema_rel
+        contents = sch_file.read_bytes()
+        try:
+            with target.open("xb") as schema_file:
+                schema_file.write(contents)
+        except FileExistsError:
+            if target.read_bytes() != contents:
+                raise FilmError(f"{target} contains a different schema. Choose a new project directory.")
+    starter = STARTER.format(schema=schema_rel, title=name.replace("-", " ").capitalize(), rel=rel, name=name,
+                             set=s or "{ground: grass, bounds: [0, 0, 200, 200]}",
+                             set_note=f"             # places in it: {', '.join(props)}" if props else "",
+                             cast=cast, action="\n".join(act), cams=cams)
+    with path.open("x") as output:
+        output.write(starter)
+    print(f"wrote {rel}: edit the names and lines, then bin/film check {rel}")
+
+
+# ---------- character ----------
+def cmd_character(a) -> int:
+    lib = load_library()
+    style_override = getattr(a, "style", None)
+    style_spec = None
+    extra_plugins: list[Path] = []
+    if a.film:
+        film = Film(a.film, style_override=style_override)
+        spec = film.expand()
+        if a.who not in (spec.get("cast") or {}):
+            raise FilmError(f"--who: no '{a.who}' in {film.rel}'s cast ({', '.join(spec.get('cast') or {})}){_close(a.who, spec.get('cast') or {})}")
+        label, flat, probs = a.who, {k: v for k, v in spec["cast"][a.who].items() if k not in ("at", "h", "facing", "name")}, film.problems
+        lib = film.library
+        theme = spec.get("theme")
+        style_spec = spec.get("style")
+        extra_plugins = list(film.plugins)
+    elif a.name:
+        label, flat, probs = chars.character_spec(None, a.name, lib)
+        theme = None
+        if style_override:
+            style_spec = _parse_style_override(style_override)
+            ref = style_ref_from_spec(style_spec)
+            try:
+                packs = resolve_style_chain(ref, base_dir=Path.cwd(), repo_root=ROOT) if ref else []
+            except StylePackError as e:
+                raise FilmError(f"--style: {e}") from None
+            if packs:
+                leaf = packs[-1].name
+                style_spec = dict(style_spec, preset=leaf) if isinstance(style_spec, dict) else leaf
+                css_text, scripts, palettes = inline_pack_assets(packs)
+                extra_plugins = scripts
+                if palettes:
+                    lib.setdefault("palettes", {}).update(palettes)
+                if css_text:
+                    lib["_style_pack_css"] = css_text
+    else:
+        raise FilmError("give a NAME (library/characters, NAME/VARIANT, or '{kind: human, ...}') or --film FILM --who ID")
+    if probs or flat is None:
+        raise FilmError("\n".join(probs) or f"{a.name}: nothing to draw")
+    out = a.out or ROOT / "out" / "characters" / f"{label.replace('/', '-')}.png"
+    errs, moods = chars.character_sheet(label, flat, lib, out, page_html, plugin_files, Page, theme=theme, style=style_spec, plugins=extra_plugins)
+    if errs:
+        raise FilmError(f"{label}: page errors: {'; '.join(errs[:3])}")
+    moods = ", ".join(moods) or "standing"
+    print(f"character sheet {os.path.relpath(out, Path.cwd())} ({label}: 8 headings x {moods}; sitting; walking)")
+    return 0
+
+
+# ---------- main ----------
+def main(argv=None):
+    argv = sys.argv[1:] if argv is None else list(argv)
+    if argv[:1] in (["run"], ["ps"], ["test"]):   # the guarded runner (tools/run.py, tools/runs.py), the staged suite
+        tool = ROOT / "tools" / {"run": "run.py", "ps": "runs.py", "test": "stagetest.py"}[argv[0]]   # (tools/stagetest.py)
+        os.execv(sys.executable, [sys.executable, str(tool), *argv[1:]])
+    if argv[:1] in (["preflight"], ["flow"]):     # the generic package (praisonai_motion/) with the film steps plugged in
+        os.environ["PYTHONPATH"] = os.pathsep.join(filter(None, [str(ROOT), os.environ.get("PYTHONPATH")]))
+        if argv[0] == "preflight":                # bin/film preflight [FILM...] [--fast] [--only a,b] [--json]
+            rest = ["--root", str(ROOT), str(ROOT / "tools" / "preflight.yaml"), *argv[1:]]
+        else:                                     # bin/film flow FLOW.yaml [--dry-run] [--resume] [--items films=a,b]
+            rest = ["--root", str(ROOT), *argv[1:]]
+        os.execv(sys.executable, [sys.executable, "-m", f"praisonai_motion.{argv[0]}", *rest])
+    ap = argparse.ArgumentParser(prog="bin/film", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    s = sub.add_parser("list", help="every plugin and library entry")
+    s.add_argument("--json", action="store_true")
+    s = sub.add_parser("reference", help="write docs/film-reference.md from the plugins")
+    s.add_argument("--out", type=Path, default=ROOT / "docs" / "film-reference.md")
+    s = sub.add_parser("schema", help="write the JSON Schema")
+    s.add_argument("--out", type=Path, default=ROOT / "schema" / "film.schema.json")
+    s = sub.add_parser("check", help="validate a film")
+    s.add_argument("film", type=Path)
+    s.add_argument("--style", help="override visual style pack (name, local path, or '{preset: NAME, ...}')")
+    s.add_argument("--explain-edit", action="store_true", help="print the automatic edit's choices")
+    s = sub.add_parser("build", help="write the page and scene.yaml")
+    s.add_argument("film", type=Path)
+    s.add_argument("--style", help="override visual style pack (name, local path, or '{preset: NAME, ...}')")
+    s.add_argument("--out", type=Path)
+    s = sub.add_parser("stills", help="PNG stills of one edit or camera")
+    s.add_argument("film", type=Path)
+    s.add_argument("--style", help="override visual style pack (name, local path, or '{preset: NAME, ...}')")
+    s.add_argument("--edit", default="cut")
+    s.add_argument("--times", required=True)
+    s.add_argument("--dir", type=Path)
+    s = sub.add_parser("sheet", help="one contact sheet: every camera x 6 times")
+    s.add_argument("film", type=Path)
+    s.add_argument("--style", help="override visual style pack (name, local path, or '{preset: NAME, ...}')")
+    s.add_argument("--out", type=Path)
+    s.add_argument("--n", type=int, default=6)
+    s = sub.add_parser("compare", help="this film's frames above another page's at the same times")
+    s.add_argument("film", type=Path)
+    s.add_argument("--page", type=Path, required=True)
+    s.add_argument("--edit", default="cut")
+    s.add_argument("--times", default="1.5,4,6.5,8,10.5,13.5,16.5")
+    s.add_argument("--out", type=Path)
+    def shot_flags(s):
+        s.add_argument("--style", help="override visual style pack (name, local path, or '{preset: NAME, ...}')")
+        s.add_argument("--cached", type=Path, help="the shot cache folder (default out/films/<film>/shots/)")
+        s.add_argument("--hosts", "--host", dest="hosts", help="render/hosts/ names, comma-separated, name:workers (default render/render.yaml)")
+        s.add_argument("--encoder", help="render/encoders/ frame encoder (default x264)")
+        s.add_argument("--joiner", help="render/encoders/ joiner (default concat)")
+        s.add_argument("--preview", action="store_true", help="with --text-on-mac: let Linux hosts draw shots with text too (not final)")
+        s.add_argument("--text-on-mac", action="store_true", help="shots with text final only on the Mac (the old rule; "
+                       "default off: bundled fonts draw text on Linux within the pixel tolerance; also FILM_TEXT_ON_MAC=1)")
+        s.add_argument("--crf", type=int, default=16)
+        s.add_argument("--fps", type=int, default=24)
+        s.add_argument("--edit", default="cut")
+    s = sub.add_parser("render", help="an MP4 of one edit or camera (via bin/render); shot by shot with --shot/--cached/--hosts")
+    s.add_argument("--skip-gate", metavar="REASON", help="render without a gate pass (logged to out/films/gate-overrides.log)")
+    s.add_argument("film", type=Path)
+    s.add_argument("--out", type=Path)
+    s.add_argument("--shot", help="render one shot: its number in `bin/film shots`, its id, or its camera")
+    shot_flags(s)
+    s = sub.add_parser("shots", help="the edit's shots with fingerprints (cache keys)")
+    s.add_argument("film", type=Path)
+    s.add_argument("--style", help="override visual style pack (name, local path, or '{preset: NAME, ...}')")
+    s.add_argument("--json", action="store_true")
+    s.add_argument("--fps", type=int, default=24)
+    s.add_argument("--crf", type=int, default=16)
+    s.add_argument("--edit", default="cut")
+    s.add_argument("--cached", type=Path)
+    s = sub.add_parser("loop", help="check, render one shot, QA stills + sheet, its faults")
+    s.add_argument("film", type=Path)
+    s.add_argument("--shot", default="1")
+    s.add_argument("--from", dest="t_from", type=float)
+    s.add_argument("--to", dest="t_to", type=float)
+    s.add_argument("--dir", type=Path, help="QA stills folder (default out/films/<film>/loop/)")
+    shot_flags(s)
+    gate.add_parser(sub)
+    judge.add_parser(sub)
+    _preqa().add_parser(sub)
+    style_cli.add_parser(sub)
+    s = sub.add_parser("expand", help="print the film with its set as plain YAML (generated, dressed and placed) to freeze and edit")
+    s.add_argument("film", type=Path)
+    s = sub.add_parser("from-script", help="a film YAML from a Fountain screenplay (src/importers/fountain.py); TODO comments for what it cannot map")
+    s.add_argument("script", type=Path)
+    s.add_argument("--out", type=Path, help="write here (default: print)")
+    s = sub.add_parser("character", help="one character's still sheet (8 headings x moods, sitting, walking)")
+    s.add_argument("name", nargs="?", help="a library character, NAME/VARIANT, or a YAML map")
+    s.add_argument("--film", type=Path, help="take the character from this film's cast (with --who)")
+    s.add_argument("--who", help="the cast id in --film")
+    s.add_argument("--style", help="override visual style pack (name, local path, or '{preset: NAME, ...}')")
+    s.add_argument("--out", type=Path)
+    s = sub.add_parser("new", help="a commented starter film")
+    s.add_argument("name")
+    s.add_argument("--set")
+    s.add_argument("--out", type=Path)
+    a = ap.parse_args(argv)
+    if getattr(a, "text_on_mac", False):
+        os.environ["FILM_TEXT_ON_MAC"] = "1"        # render/base.py text_on_mac(): read by the hosts and the shot cache
+    try:
+        if a.cmd == "list":
+            cat, lib, packs = catalog(), load_library(), discover_styles(repo_root=ROOT)
+            if a.json:
+                print(json.dumps({"plugins": cat, "library": lib, "styles": {k: {"source": v.source, "version": v.version, "doc": v.doc, "extends": v.extends} for k, v in packs.items()}}, indent=1, default=str))
+                return 0
+            for t, items in cat.items():
+                print(f"{TYPES.get(t, t + 's')} ({len(items)})")
+                for it in items:
+                    params = ", ".join(f"{k}={json.dumps(v)}" for k, v in it["params"].items())
+                    print(f"  {it['name']:<16} {it['doc']}")
+                    if params:
+                        print(f"  {'':<16} {params}")
+                    if it.get("state"):
+                        print(f"  {'':<16} state: {', '.join(it['state'])}")
+            if packs:
+                print(f"style packs ({len(packs)})")
+                for n, pk in sorted(packs.items()):
+                    print(f"  {n:<22} ({pk.source}) {pk.doc}")
+            for line in _worlds().list_lines(film_plugins=None):
+                print(line)
+            for kind, items in lib.items():
+                print(f"library/{kind} ({len(items)})")
+                for n, v in items.items():
+                    print(f"  {n:<16} {(v or {}).get('doc', '')}")
+            return 0
+        if a.cmd == "reference":
+            a.out.write_text(reference(catalog(), load_library()))
+            print(f"wrote {os.path.relpath(a.out, Path.cwd())}")
+            return 0
+        if a.cmd == "schema":
+            sch = schema(catalog(), load_library())
+            a.out.parent.mkdir(parents=True, exist_ok=True)
+            a.out.write_text(json.dumps(sch, indent=1) + "\n")
+            print(f"wrote {os.path.relpath(a.out, Path.cwd())}")
+            return 0
+        if a.cmd == "new":
+            cmd_new(a.name, a.set, a.out)
+            return 0
+        if a.cmd == "from-script":
+            text = _worlds().from_script(a.script.read_text(), load_library(), a.script.stem)
+            if a.out:
+                a.out.write_text(text)
+                print(f"wrote {os.path.relpath(a.out, Path.cwd())}: bin/film check it, then fix every TODO")
+            else:
+                print(text, end="")
+            return 0
+        if a.cmd == "character":
+            return cmd_character(a)
+        if a.cmd == "gate":
+            return gate.cmd(_Here(), a)
+        if a.cmd == "judge":
+            return judge.cmd(_Here(), a)
+        if a.cmd == "preqa":
+            return _preqa().cmd(a)
+        if a.cmd == "style":
+            return style_cli.cmd(_Here(), a)
+        film = Film(a.film, style_override=getattr(a, "style", None))
+        if a.cmd == "expand":
+            text, probs = _worlds().expanded_yaml(film)
+            for m in probs:
+                print(m, file=sys.stderr)
+            print(text, end="")
+            return 1 if probs else 0
+        if a.cmd == "check":
+            spec, probs, ex, steps = check_film(film, explain=a.explain_edit)
+            for m in probs:
+                print(m)
+            if probs:
+                print(f"{len(probs)} problem{'s' * (len(probs) != 1)}")
+                return 1
+            own = list(film.data.get("cameras") or {})
+            print(f"{film.rel}: ok ({film.duration:.1f} s, {len(steps)} steps; cameras {', '.join(own) or 'none'}"
+                  f" (+{len(film.cams) - len(own)} made for the automatic edit); edits {', '.join(film.edits)})")
+            if a.explain_edit:
+                print_explain(ex)
+            return 0
+        if a.cmd == "build":
+            build(film, a.out)
+        elif a.cmd == "stills":
+            cmd_stills(film, a.edit, a.times, a.dir)
+        elif a.cmd == "sheet":
+            cmd_sheet(film, a.out, a.n)
+        elif a.cmd == "compare":
+            cmd_compare(film, a.page, a.edit, [float(x) for x in a.times.split(",")], a.out)
+        elif a.cmd == "render":
+            gate.require(_Here(), film, a.edit, a.skip_gate)
+            if a.shot or a.cached or a.hosts or a.encoder or a.joiner or a.preview:
+                cmd_render_shots(film, a)
+            elif not a.out:
+                raise FilmError("render: give --out (or --shot / --cached / --hosts)")
+            else:
+                cmd_render(film, a.edit, a.out, a.fps, a.crf)
+        elif a.cmd == "shots":
+            cmd_shots(film, a.edit, a.fps, a.json, a.cached, a.crf)
+        elif a.cmd == "loop":
+            return cmd_loop(film, a)
+        return 0
+    except FilmError as e:
+        print(e, file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

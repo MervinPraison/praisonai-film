@@ -1,0 +1,38 @@
+# Mutations for docs/gaps.md section X "Same pixels on Mac and Linux" (X2: shots with text final on Linux render hosts,
+# textlx, 22 Nov 2026). X2c is caught only on a Linux host (the Mac has no hinting switch): run it there with
+# tools/run.py --host dgxspark ... -- python3 tools/mutate.py --baseline X2c
+- name: X2a Linux hosts back to text-free shots only
+  gaps: X2
+  k: tests/test_render_shots.py::test_linux_hosts_draw_shots_with_text_as_final_and_no_mac_is_added
+  edits:
+  - file: render/base.py
+    old: '        return self.platform == "darwin" or not text_on_mac()'
+    new: '        return self.platform == "darwin"'
+- name: X2b bin/render draws when a bundled font did not load
+  gaps: X2
+  k: tests/test_package.py::test_render_refuses_a_page_whose_bundled_fonts_did_not_load
+  edits:
+  - file: bin/render
+    old: '        if failed:                                   # text would draw'
+    new: '        if False:                                   # text would draw'
+- name: X2c Linux glyphs hinted again
+  gaps: X2
+  k: tests/test_package.py::test_text_frames_match_the_mac_reference
+  edits:
+  - file: bin/film_chromium.py
+    old: '] + (["--font-render-hinting=none"] if'
+    new: '] + (["--font-render-hinting=full"] if'
+- name: X2d the bundled faces never registered (each machine's own fonts)
+  gaps: X2
+  k: tests/test_package.py::test_text_frames_match_the_mac_reference
+  edits:
+  - file: src/fonts.js
+    old: 'document.fonts.add(ff); made.push(ff);'
+    new: 'made.push(ff);'
+- name: X2e a shot that fails on one Linux host is dropped, not sent to another
+  gaps: X2
+  k: tests/test_render_shots.py::test_a_shot_with_text_that_fails_on_one_linux_host_goes_to_another
+  edits:
+  - file: render/shots.py
+    old: '                        if any(x is not h and alive[id(x)] and may(x, s) for x in live):'
+    new: '                        if False:'

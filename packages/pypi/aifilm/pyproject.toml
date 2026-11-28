@@ -1,24 +1,44 @@
 [build-system]
-requires = ["setuptools>=61"]
-build-backend = "setuptools.build_meta"
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
 
 [project]
 name = "aifilm"
-version = "0.0.1"
-description = "Reserved namespace for PraisonAI. Not yet implemented."
+version = "0.1.0"
+description = "Create and revise editable animated films locally with PraisonAI Film"
 readme = "README.md"
-requires-python = ">=3.8"
-license = { text = "MIT" }
-authors = [{ name = "Mervin Praison", email = "mervin@praison.ai" }]
+requires-python = ">=3.10"
+license = "LicenseRef-PraisonAI-Film"
+license-files = ["LICENSE"]
+authors = [{name = "PraisonAI"}]
+keywords = ["animation", "film", "video", "yaml", "cli", "motion", "praisonai"]
 classifiers = [
-  "Development Status :: 1 - Planning",
-  "License :: OSI Approved :: MIT License",
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Intended Audience :: End Users/Desktop",
+  "Operating System :: MacOS",
+  "Operating System :: POSIX :: Linux",
   "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Multimedia :: Video",
 ]
+dependencies = ["PyYAML>=6", "playwright>=1.58,<2", "Pillow>=10"]
 
 [project.urls]
-Homepage = "https://github.com/MervinPraison/praisonai-film"
-Repository = "https://github.com/MervinPraison/praisonai-film"
+Homepage = "https://praison.ai/"
+Documentation = "https://docs.praison.ai/"
 
-[tool.setuptools.packages.find]
-where = ["src"]
+[project.scripts]
+aifilm = "aifilm.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/aifilm"]
+
+[tool.hatch.build.targets.sdist]
+include = ["/hatch_build.py", "/src/aifilm", "/README.md", "/pyproject.toml"]
+
+[tool.hatch.build.hooks.custom]

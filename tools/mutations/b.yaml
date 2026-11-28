@@ -1,0 +1,109 @@
+# Mutations for docs/gaps.md row P-B4: the film page's boot (tools/mutate.py loads every tools/mutations/*.yaml as one list).
+# Entry: name (its id first: the runner picks by it), gaps (docs/gaps.md rows), k (pytest -k; a k that starts with
+# "tests/<file>.py::" runs that file instead of tests/test_film*.py), edits: [{file, old, new}] (each old found exactly
+# once; files under src/, bin/, tools/ or render/, never tools/mutate.py). Add yours to its area's file (or a new one).
+- name: B4a the edit cache replays no cameras
+  gaps: P-B4
+  k: tests/test_boot.py::test_a_second_page_of_a_film_replays_the_same_cut_and_cameras_from_the_edit_cache
+  edits:
+  - file: src/stage.js
+    old: '        if (hit){ for (const [cn, preset, params] of hit.cams){'
+    new: '        if (hit){ for (const [cn, preset, params] of []){'
+- name: B4b the edit cache key ignores the page's code
+  gaps: P-B4
+  k: tests/test_boot.py::test_a_change_to_the_page_s_code_is_a_new_edit_cache_key
+  edits:
+  - file: bin/film
+    old: '            self._edit_key = cache.key("autoedit", ae_key)'
+    new: '            self._edit_key = cache.key("autoedit", list(self.size))'
+- name: B4c a prop build that reads the time is not seen
+  gaps: P-B4
+  k: tests/test_boot.py::test_props_are_built_once_per_state_and_still_match_a_build_at_every_time
+  edits:
+  - file: src/sets/_build.js
+    old: "          Object.defineProperty(c, 't', { enumerable: true, configurable: true, get(){ probe(); return t; } }); }"
+    new: "          Object.defineProperty(c, 't', { enumerable: true, configurable: true, get(){ return t; } }); }"
+- name: B4d props built at every time again
+  gaps: P-B4
+  k: tests/test_boot.py::test_props_are_built_once_per_state_and_still_match_a_build_at_every_time
+  edits:
+  - file: src/edit.js
+    old: '        if (timed.has(inst.id) || perTime ||'
+    new: '        if (true || perTime ||'
+- name: B4e skims projects every piece before the screen-box test
+  gaps: P-B4
+  k: tests/test_boot.py::test_skims_tests_the_corner_box_before_building_a_hull
+  edits:
+  - file: src/edit.js
+    old: 'if (ft[0] < m[0] - ex - e || ft[0] > m[0] + ex + e || ft[1] > m[1] + e) continue; }'
+    new: 'if (false) continue; }'
+- name: B4i overlapsAt builds every hull
+  gaps: P-B4
+  k: tests/test_boot.py::test_overlaps_and_feet_touch_pass_over_a_prop_off_its_screen_box
+  edits:
+  - file: src/edit.js
+    old: '              if (!nearBox(fs, x0, y0, z0, x1, y1, z1)) continue;'
+    new: '              if (false) continue;'
+- name: B4j feetTouch tests every top edge
+  gaps: P-B4
+  k: tests/test_boot.py::test_overlaps_and_feet_touch_pass_over_a_prop_off_its_screen_box
+  edits:
+  - file: src/edit.js
+    old: '&& !nearBox(ft, x0, y0, z0, x1, y1, z1, .15 * h)) continue;'
+    new: '&& false) continue;'
+- name: B4k a camera track smoothed again for every camera
+  gaps: P-B4
+  k: tests/test_boot.py::test_a_camera_track_is_smoothed_once_per_actor_and_time
+  edits:
+  - file: src/stage.js
+    old: 'let v = m.get(k); if (v === undefined){ v = W.smooth(f, t, w);'
+    new: 'let v; if (v === undefined){ v = W.smooth(f, t, w);'
+- name: B4l footprints worked out again for every step's view
+  gaps: P-B4
+  k: tests/test_boot.py::test_props_footprints_are_worked_out_once_per_world
+  edits:
+  - file: src/stage.js
+    old: '    while (!Object.prototype.hasOwnProperty.call(R, ''_memo'') && Object.getPrototypeOf(R)) R = Object.getPrototypeOf(R);'
+    new: '    while (false) R = Object.getPrototypeOf(R);'
+- name: B4m settled poses' anchors not kept
+  gaps: P-B4
+  k: tests/test_boot.py::test_settled_poses_keep_their_anchors_and_others_do_not
+  edits:
+  - file: src/kinds/_cast.js
+    old: '        if (PM.settledPoses && PM.settledPoses.has(pose)){ const ks = Object.keys(ctx);'
+    new: '        if (false){ const ks = Object.keys(ctx);'
+- name: B4n any pose's anchors kept
+  gaps: P-B4
+  k: tests/test_boot.py::test_settled_poses_keep_their_anchors_and_others_do_not
+  edits:
+  - file: src/kinds/_cast.js
+    old: '        if (PM.settledPoses && PM.settledPoses.has(pose)){ const ks = Object.keys(ctx);'
+    new: '        if (true){ const ks = Object.keys(ctx);'
+- name: B4o nearBox's height along the wrong screen axis
+  gaps: P-B4
+  k: tests/test_boot.py::test_near_box_holds_every_point_in_the_corners_screen_box
+  edits:
+  - file: src/edit.js
+    old: 'ey = CAM_K * (hx * Math.abs(CAM_D[0])'
+    new: 'ey = CAM_K * (hx * Math.abs(CAM_R[0])'
+- name: B4f a page that did not load is a test failure that stops every film
+  gaps: P-B4
+  k: tests/test_stagetest.py::test_a_page_that_did_not_load_is_infra_and_stops_no_other_film
+  edits:
+  - file: tools/stagetest.py
+    old: 'INFRA_RE = re.compile(r"PageLoadTimeout|did not load in \d+ s|Page\.goto: Timeout|goto: Timeout \d+ms exceeded")'
+    new: 'INFRA_RE = re.compile(r"(?!x)x")'
+- name: B4g a page load timeout is not told apart
+  gaps: P-B4
+  k: tests/test_boot.py::test_a_page_that_does_not_load_in_time_is_a_page_load_timeout
+  edits:
+  - file: bin/film
+    old: '                raise PageLoadTimeout(f"the film page did not load in'
+    new: '                raise TimeoutError(f"the film page did not load in'
+- name: B4h the edit cache stores the explain rows with sorted keys
+  gaps: P-B4
+  k: tests/test_boot.py::test_a_second_page_of_a_film_replays_the_same_cut_and_cameras_from_the_edit_cache
+  edits:
+  - file: bin/film
+    old: '        cache.put_json("autoedit", self._edit_key, new)'
+    new: '        cache.put("autoedit", self._edit_key, json.dumps({"v": new}, sort_keys=True).encode(), ".json")'

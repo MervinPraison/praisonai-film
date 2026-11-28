@@ -1,0 +1,55 @@
+# bin/film test: the suite in stages, like the films: a few seconds first, then film by film, then the rest
+# (tools/stagetest.py; docs/next-round.md §5b "Tests in stages"). A stage is one entry; the first failing stage stops
+# the run. Every job is a guarded run (tools/run.py) whose log streams `-v` lines, `FAILED <id>: <reason>` at once,
+# and `TIME <s> page=<0|1> <id>` (what the next run learns which tests are fast from).
+#
+# select:  fast   tests measured under fast_max_seconds that open no browser page (out/test-times.json, seeded from
+#                 tools/test_times.json; a test never measured is not fast), + the tests tools/impact.py maps to the
+#                 files changed since --since (default: the merge-base with main), at most impact_max of them
+#          film   one job per film (films/*.yaml, or the FILMs named): the tests parametrised by that film
+#          rest   everything the earlier stages did not run; mac_only tests in a job of their own on the Mac
+defaults:
+  timeout: 1800           # seconds, per job (tools/run.py --timeout)
+  wait: 300               # seconds a job may queue for a host with free cpus (tools/run.py --wait); short, so a full
+                          # cluster fails fast instead of hiding a 30-minute queue (22 Nov: stage 1 sat queued on a busy Mac)
+  cpus: 2                 # pytest -n (and tools/run.py --cpus); 1 or less: no xdist
+  maxfail: 0              # 0: run every test of the job; 1: -x, stop at the first failure
+  stop_on_first: false    # true: the first failing job kills the stage's other jobs
+  fast_max_seconds: 5
+  impact_max: 60
+  pytest: [-v, -rfE, --tb=line, -p, no:cacheprovider]
+# pixel-reference tests: their references were recorded on the Mac (next-round.md §5b "Remote")
+mac_only:
+  - test_film_frames_match_the_reference
+  - test_cams_old_films_unchanged_without_the_new_keys
+  - test_worlds_old_films_draw_byte_identical_frames
+  - test_the_same_time_renders_the_same_pixels
+  - test_chars_old_films_draw_the_same_pictures
+stages:
+  - id: 1
+    name: fast + changed
+    select: fast
+    host: auto              # was mac: the fast tests open no page and need no Mac pixels; a busy Mac queued them (22 Nov)
+    cpus: 2
+    light: true             # about a minute: no cpu reservation, never queued behind heavy jobs
+    always:                 # run every time, however slow: each film compiles (a staging overlap is caught in stage 1)
+      - "tests/test_compile.py::*"
+    timeout: 300
+  - id: 2
+    name: film by film
+    select: film
+    host: auto
+    cpus: 2
+    maxfail: 1
+    stop_on_first: true
+    timeout: 1800
+  - id: 3
+    name: the rest
+    select: rest
+    host: auto
+    cpus: 4
+    max_parallel: 8         # bound concurrent jobs so large stages never starve queued runs past --wait
+    wait: 1800
+    split: file            # one job per test file (test_film.py: by chunks of chunk tests), spread over the hosts
+    chunk: 40               # smaller jobs: more hosts in use at once, a stuck job costs less
+    timeout: 1200

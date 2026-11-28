@@ -1,0 +1,22 @@
+# Round 14 mutations for H6 (quad pointy ear 3D width) and L14 (animal blink + breathe).
+- name: H6a quad pointy ears collapse back to a single flat flap (edge-on from behind)
+  gaps: H6
+  k: tests/test_r14_h6_l14.py::test_h6_fox_pointy_ears_have_width_from_straight_behind
+  edits:
+  - file: src/kinds/quad.js
+    old: '        const oPt = add3(root, mul3(HB.sd, r*.42*sg*E), mul3(HB.fw, -r*.04*E));'
+    new: '        const oPt = add3(root, mul3(HB.fw, -r*.4*E));'
+- name: L14a animalEyes ignores pose.blink
+  gaps: L14
+  k: tests/test_r14_h6_l14.py::test_l14_animals_honour_blink_and_breathe_with_zero_default_change
+  edits:
+  - file: src/kinds/_cast.js
+    old: '      s += blink > .02 ? lidEye(p, n, eR, HB, col, blink) : dotOn(p, n, eR, col);'
+    new: '      s += dotOn(p, n, eR, col);'
+- name: L14b quadruped body ignores pose.breathe
+  gaps: L14
+  k: tests/test_r14_h6_l14.py::test_l14_animals_honour_blink_and_breathe_with_zero_default_change
+  edits:
+  - file: src/kinds/_cast.js
+    old: '      const br = 1 + .045 * (pose.breathe || 0), bc = mid3(J.hip, J.shoulder), half = Math.hypot(...sub(J.shoulder, J.hip))/2;'
+    new: '      const br = 1, bc = mid3(J.hip, J.shoulder), half = Math.hypot(...sub(J.shoulder, J.hip))/2;'
