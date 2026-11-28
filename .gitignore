@@ -1,6 +1,8 @@
 # Build artefacts
 dist/
 build/
+site/
+aiui-output/
 *.egg-info/
 __pycache__/
 *.py[cod]

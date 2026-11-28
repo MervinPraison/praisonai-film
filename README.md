@@ -1,99 +1,134 @@
-# PraisonAI Film (`praisonai-film`)
+# PraisonAI Film (`aifilm`)
 
-**Start with the [creator quickstart](packages/pypi/aifilm/README.md)** to install `aifilm 0.1.0`, make an editable project and render its first MP4. Free for personal non-commercial use. Commercial engine use requires a separate paid licence ([PraisonAI](https://praison.ai/)).
+**Turn a short plain-English YAML script into an animated MP4 video on your own computer — switch visual styles in one line and revise in seconds.**
 
-![A frame from the two-second starter film](docs/first-film.jpg)
+[![Docs](https://img.shields.io/badge/Docs-film.praison.ai-blue)](https://film.praison.ai)
+[![PyPI](https://img.shields.io/pypi/v/aifilm?label=PyPI%20aifilm)](https://pypi.org/project/aifilm/)
+[![License](https://img.shields.io/badge/License-Personal%20Free%20%7C%20Commercial-green)](./LICENSE)
 
-Contributors can find build commands, module boundaries and release checks in the [package guide](docs/packaging.md).
+<img alt="First animated film rendered by PraisonAI Film" src="./docs/images/hero-first-film.jpg" width="880" />
 
-## Engine and studio integration
+No timeline editor. No cloud uploads. Edit one line — a title, a line of dialogue, a camera angle, or a visual style — and render a new MP4 offline.
 
+---
 
-> **See every option first: the [Motion Gallery](https://claude.ai/artifact/EKVWLDAwKyNFjceH2FP9en)** — one silent sample of every effect, beat, scene, device, drawn style and film. Find one from the command line: `auto-video motion catalog search "what the viewer must see"` (ranked, with each sample's path), `motion catalog show NAME` (YAML + sample), `motion catalog gallery [--missing]` (coverage and gaps). Data: `assets/motion/gallery.yaml`; which tool is which: [docs/visuals.md](https://github.com/MervinPraison/auto-video/blob/main/docs/visuals.md).
+## Step-by-Step Guide (5 Minutes)
 
-Private. Isometric worlds, characters, modular visual styles, and short films built on the `praisonai-motion`
-isometric SVG engine (`src/engine.js`) and recorded frame by frame for auto-video.
+> Works on **macOS** and **Ubuntu / Debian Linux** with Python 3.10+ *(Windows is currently unverified)*.
 
-- **The core engine** (`src/engine.js`) is our clean-room orthographic 3D-to-2D SVG rendering engine.
-- **Modular visual styles** (`styles/`, `src/draw.js`, `src/style.js`, `src/canvas.js`) let any film render in `studio_ink` (default), `clean_vector`, `storybook_watercolor`, `riso_print`, `blueprint_ink`, `realistic`, or external third-party Style Packs (see [docs/styles.md](docs/styles.md)). Generated films include a subtle transparent `PraisonAI Film` corner watermark by default (`watermark: false` disables it).
-- **Our film layer** (`src/`) loads on top of it:
-
-| File | What it adds |
-|---|---|
-| `src/util.js` | vector helpers, `ball`, `slab`, `polyF`, `makePath` (a walking path: length, point, heading) |
-| `src/rig.js` | `person(p, look, held)`: a jointed character (hips, knees, ankles, shoulders, elbows, head) with a walk cycle driven by distance walked, plus reach, hold and wave |
-| `src/world.js` | a garden kit: `house` (walls, door that opens, roof, chimney), `tree`, `bush`, `mailbox`, `stones`, `letterSvg`, and each one's shadow points |
-| `src/camera.js` | keyframed cameras (`t, yaw, pitch, c or 'follow', e, lift`), framing, `setView` (eye level to straight down, past core's 6-78 deg clamp), `worldLight` (the sun stays put when the camera turns) |
-| `src/film.js` | `mountFilm({...})`: several cameras, edits that cut between them, a title card, and the seek contract |
-| `src/stage.js` | the film compiler: a film spec (from YAML) -> `mountFilm` config: the set and cast, the action planned into poses and prop states (`at` / `after` / `with`), walking round props, the scene with a near plane and cutaway walls, speech bubbles and captions, meaning checks |
-| `src/edit.js` | the automatic edit: cuts by scene type (establish, conversation, moving, arriving, using, gesture), the 180-degree line, 30 degrees between shots, shots of at least 1.6 s, `seed:` |
-| `src/actions/*.js` | 26 actions, one file each: walk, run, turn, face, wait, sit, stand, wave, point, say, nod, look, reach, take, put, give, open, close, set, follow, jump, fly, drive, enter, exit, keys |
-| `src/cameras/*.js` | 16 camera presets, one file each: master, wide, follow, closeup, medium, two_shot, over_shoulder, low, eye_level, top, reverse, orbit, dolly_in, crane, tracking, keys |
-
-- **Scenes** (`scenes/<name>/`: `scene.yaml` + page). auto-video's `motion scene` finds them here (it also searches
-  its own `assets/motion/scenes/`):
-
-| Scene | What it is |
-|---|---|
-| `sorter` | the hand-inked sorting machine from Gemini Decision 1 (built-in clips hook3, sort, unsure, five, ...; or a spec) |
-| `miras-letter` | a garden, Mira, seven cameras; edits `film` (one moving camera) and `cut` (several angles cut together); `cam:<name>` = one camera's coverage |
-
-## The seek contract
-
-A page defines `window.__seek(name, t)`: it draws time `t` of clip `name` and returns the clip's duration. Each frame
-is a pure function of time, so a render is exact and repeatable, and any camera can re-shoot the same action.
-
-## Render
+### Step 1 — Install `aifilm`
 
 ```bash
-bin/render scenes/miras-letter/miras-letter.html --clip cut --out out/cut.mp4          # every frame -> MP4
-bin/render scenes/miras-letter/miras-letter.html --clip cam:low --stills 6,11 --dir out # stills
-bin/render scenes/sorter/sorter.html --clip hook3 --query fmt=16 --out out/hook3.mp4
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install aifilm
 ```
 
-From auto-video: list `template: miras-letter, clip: cut` in a project's `motion/scenes.yaml`, then
-`auto-video motion scene render -p <id>`. auto-video looks for this package at `$PRAISONAI_MOTION_HOME`, else
-`~/praisonai-motion`.
+### Step 2 — Install FFmpeg & Headless Chromium (One-Time)
 
-Measured on the owner's Mac (16 Nov 2026): 0.60 s a frame at 1920x1080 (18 s at 24 fps = 432 frames in 261 s).
+- **macOS:**
+  ```bash
+  brew install ffmpeg
+  python -m playwright install --only-shell chromium
+  ```
+- **Ubuntu / Debian Linux:**
+  ```bash
+  sudo apt update && sudo apt install -y ffmpeg libatomic1
+  python -m playwright install --with-deps --only-shell chromium
+  ```
 
-## Start a new film: one YAML file
+Check that everything is ready:
 
 ```bash
-bin/film new picnic --set park        # films/picnic.yaml: a set, a cast, the action, cameras, an automatic cut
-bin/film check films/picnic.yaml      # every problem, with its line ("did you mean ...?"); --explain-edit
-bin/film sheet films/picnic.yaml      # one PNG: every camera at six moments
-bin/film gate films/picnic.yaml       # G0 lint, G1 simulation, G2 shots, G3 keyframe stills: stops at the first failure; render needs its pass
-bin/film render films/picnic.yaml --edit cut --out out/films/picnic.mp4
-bin/film build films/picnic.yaml      # scenes/picnic/ for auto-video's `motion scene`
+aifilm doctor
 ```
 
-How to write one, and how to add your own prop, character, action or camera in one file: [docs/films.md](docs/films.md);
-every name you can use: [docs/film-reference.md](docs/film-reference.md) (generated); editors autocomplete from
-`schema/film.schema.json`.
-
-| Film | What it is |
-|---|---|
-| `films/miras-letter.yaml` | Mira's letter rebuilt from YAML: the same story, seven cameras, the hand-written cut and an automatic one |
-| `films/street-corner.yaml` | two friends (one with a dog) meet outside the bakery and sit on the bench |
-| `films/tea-time.yaml` | Nana makes tea and sits down; the cat follows |
-| `films/park-day.yaml` | a boy and his grandmother at the pond; a bird flies down and away |
-
-The hand-written way still works: copy `scenes/miras-letter/` and change `story(t)`, `scene(st)`, `CAMERAS`, `EDITS`.
-
-## Tests
+### Step 3 — Create & Render Your First Film
 
 ```bash
-python3 -m pytest tests -q
+aifilm new hello
+aifilm render hello/film.yaml --out hello.mp4
 ```
 
-Every scene loads and seeks with no page errors; the same time renders the same pixels twice; the `film` edit's frames
-match the stored reference hashes.
+Open **`hello.mp4`** — you now have your first animated video!
 
-## Licence
+### Step 4 — Change One Line & Render a Revision
 
-PraisonAI Film (`praisonai-motion`) is free for personal, non-commercial use. Commercial use requires a separate paid licence from PraisonAI. [Engine licence](LICENSE) · [Bundled font licences](fonts/README.md)
+Open **`hello/film.yaml`** in any text editor, change `title: Hello from Film` to `title: Second take`, save, and run:
 
-## Package manifests
+```bash
+aifilm render hello/film.yaml --out revision.mp4
+```
 
-The [Python creator distribution](packages/pypi/aifilm/pyproject.toml) builds `aifilm 0.1.0`. The npm name is reserved for future use.
+Want to try another look or export **Full-HD (1920×1080)**?
+
+```bash
+# Switch to Realistic 3D style in one command
+aifilm render hello/film.yaml --style realistic --out realistic.mp4
+
+# Export Full-HD 1920x1080 @ 24 fps with automatic quality checks
+aifilm render hello/film.yaml --final --out hello-hd.mp4
+```
+
+---
+
+## Every Feature at a Glance
+
+| Feature | What You Can Do | Full Guide |
+|---|---|---|
+| **Plain YAML Scripts** | Write scenes like a checklist (`set`, `cast`, `action`, `cameras`, `edits`) with built-in VS Code autocomplete (`film.schema.json`). | [How film.yaml Works](docs/features/film-yaml.md) |
+| **6 Built-in Visual Styles** | Switch between `studio_ink`, `realistic`, `clean_vector`, `storybook_watercolor`, `riso_print`, and `blueprint_ink` without changing your story. | [Visual Style Gallery](docs/styles-guide/index.md) |
+| **7 Ready-Made Sets & 39 Props** | Pick `garden`, `park`, `street_corner`, `cafe`, `kitchen`, `living_room`, or `office` and customize 39 modular props. | [Sets & Props](docs/features/sets-and-props.md) |
+| **11 Characters & 6 Body Kinds** | Ready-to-use people, pets, and robots (`human`, `dog`, `quad`, `cat`, `bird`, `robot`) with outfits, palettes, blinking, breathing, and moods. | [Cast & Actions](docs/features/cast-and-actions.md) |
+| **26 Built-in Actions** | `walk`, `run`, `sit`, `wave`, `say` (auto speech bubbles & captions), `open`, `give`, `point`, and more — with automatic obstacle routing. | [Cast & Actions](docs/features/cast-and-actions.md) |
+| **16 Cameras & Auto-Editing** | Let the automatic director cut your scene (`classic`, `cinematic`, `documentary`) or use 16 presets (`wide`, `medium`, `closeup`, `orbit`, `follow`, …) with smooth blends. | [Cameras & Editing](docs/features/cameras-and-editing.md) |
+| **Landscape & Vertical Video** | Render widescreen **`16x9`** (1920×1080) or vertical Shorts/Reels **`9x16`** (1080×1920) with one line (`size: 9x16`). | [Cameras & Editing](docs/features/cameras-and-editing.md) |
+| **Quality Gates (`--final`)** | Automatic G0–G3 checks verify syntax, collisions, framing, and faces — and protect existing MP4s from accidental overwrites. | [Quality Gates](docs/guides/quality-gates.md) |
+| **Transparent Watermark** | Generated films include a subtle transparent **`PraisonAI Film`** corner watermark by default (commercial licences may set `watermark: false`). | [Quality Gates & Watermark](docs/guides/quality-gates.md) |
+| **Custom Style Plugins** | Scaffold, inherit (`extends:`), validate, and install your own style packs (`aifilm style new --package`) without affecting existing styles. | [Custom Style Packs](docs/styles-guide/custom-styles.md) |
+| **Python SDK** | Automate batch renders and style variations in 4 lines of Python (`new_project`, `render`). | [Python SDK](docs/guides/python-sdk.md) |
+| **100% Offline & Portable** | Zero cloud accounts, zero telemetry. Zip or move any project folder anywhere and it renders identically. | [Studio Revisions](docs/guides/studio-revisions.md) |
+
+---
+
+## All 6 Built-In Visual Styles
+
+Switch styles with `--style <name>` or `style: <name>` in `film.yaml`:
+
+| `studio_ink` *(Default)* | `realistic` *(Sculpted 3D)* |
+| :---: | :---: |
+| <img alt="studio_ink style" src="./docs/images/style-studio-ink.jpg" width="420" /> | <img alt="realistic style" src="./docs/images/style-realistic.jpg" width="420" /> |
+| **`clean_vector`** | **`storybook_watercolor`** |
+| <img alt="clean_vector style" src="./docs/images/style-clean-vector.jpg" width="420" /> | <img alt="storybook_watercolor style" src="./docs/images/style-storybook-watercolor.jpg" width="420" /> |
+| **`riso_print`** | **`blueprint_ink`** |
+| <img alt="riso_print style" src="./docs/images/style-riso-print.jpg" width="420" /> | <img alt="blueprint_ink style" src="./docs/images/style-blueprint-ink.jpg" width="420" /> |
+
+---
+
+## Python Example
+
+```python
+from aifilm import new_project, render
+
+film = new_project("greeting")
+render(film, "greeting.mp4", style="realistic")
+```
+
+---
+
+## Full Documentation
+
+Browse the full step-by-step documentation site powered by **PraisonAIUI** at **[https://film.praison.ai](https://film.praison.ai)** (or explore the [`docs/`](./docs/) folder):
+
+- **Get Started:** [Overview](docs/index.md) · [Step-by-Step Setup](docs/getting-started/install.md) · [First Film & Revision](docs/getting-started/first-film.md)
+- **Core Features:** [How film.yaml Works](docs/features/film-yaml.md) · [Sets & Props](docs/features/sets-and-props.md) · [Cast & Actions](docs/features/cast-and-actions.md) · [Cameras & Editing](docs/features/cameras-and-editing.md)
+- **Visual Styles:** [Style Gallery](docs/styles-guide/index.md) · [Custom Style Packs](docs/styles-guide/custom-styles.md)
+- **Guides & Reference:** [CLI Reference](docs/guides/cli-reference.md) · [Python SDK](docs/guides/python-sdk.md) · [Quality Gates & Watermark](docs/guides/quality-gates.md) · [Studio Revisions](docs/guides/studio-revisions.md) · [Licensing](docs/reference/licensing.md) · [Troubleshooting](docs/reference/troubleshooting.md)
+
+---
+
+## Licensing
+
+- **Personal, non-commercial use:** **Free**, including full-HD 1920×1080 local export with the default transparent **`PraisonAI Film`** corner watermark. See [LICENSE](./LICENSE).
+- **Commercial use:** Requires a separate paid commercial licence from **[PraisonAI](https://praison.ai/)** (licensed commercial projects may disable the watermark with `watermark: false`).
+- **Bundled fonts:** Nunito Sans, JetBrains Mono, and Inter are licensed under the SIL Open Font License 1.1 ([fonts/README.md](./fonts/README.md)).

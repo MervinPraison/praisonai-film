@@ -1,0 +1,146 @@
+# yaml-language-server: $schema=https://ui.praison.ai/aiui.schema.json
+schemaVersion: 1
+
+site:
+  title: "PraisonAI Film"
+  description: "Create and revise short animated films from simple YAML — 6 built-in visual styles, automatic cameras, and offline local MP4 rendering."
+  ui: "shadcn"
+  theme:
+    preset: "paper"
+    radius: "md"
+    mode: "system"
+
+seo:
+  siteUrl: "https://film.praison.ai"
+  titleTemplate: "%s | %s"
+  defaultImage: "/docs/images/hero-first-film.jpg"
+  robots:
+    index: true
+    follow: true
+
+navigation:
+  tabs:
+    - tab: "Get Started"
+      groups:
+        - group: "Start Here"
+          icon: rocket
+          pages:
+            - index
+            - getting-started/install
+            - getting-started/first-film
+        - group: "Core Features"
+          icon: layers
+          pages:
+            - features/film-yaml
+            - features/sets-and-props
+            - features/cast-and-actions
+            - features/cameras-and-editing
+    - tab: "Visual Styles"
+      groups:
+        - group: "Built-in Styles"
+          icon: palette
+          pages:
+            - styles-guide/index
+            - styles-guide/studio-ink
+            - styles-guide/realistic
+            - styles-guide/clean-vector
+            - styles-guide/storybook-watercolor
+            - styles-guide/riso-print
+            - styles-guide/blueprint-ink
+        - group: "Custom Style Packs"
+          icon: sparkles
+          pages:
+            - styles-guide/custom-styles
+    - tab: "Guides & Reference"
+      groups:
+        - group: "Workflows & SDK"
+          icon: code
+          pages:
+            - guides/cli-reference
+            - guides/python-sdk
+            - guides/quality-gates
+            - guides/studio-revisions
+        - group: "Licensing & Help"
+          icon: shield
+          pages:
+            - reference/licensing
+            - reference/troubleshooting
+
+footer:
+  socials:
+    github: "https://github.com/MervinPraison/praisonai-film"
+    x: "https://x.com/MervinPraison"
+    youtube: "https://youtube.com/@MervinPraison"
+  links:
+    - header: "PraisonAI Film"
+      items:
+        - label: "PyPI (aifilm)"
+          href: "https://pypi.org/project/aifilm/"
+        - label: "GitHub"
+          href: "https://github.com/MervinPraison/praisonai-film"
+        - label: "Commercial Licensing"
+          href: "https://praison.ai/"
+    - header: "PraisonAI"
+      items:
+        - label: "PraisonAI Home"
+          href: "https://praison.ai/"
+        - label: "PraisonAI Docs"
+          href: "https://docs.praison.ai/"
+        - label: "PraisonAIUI"
+          href: "https://github.com/MervinPraison/PraisonAIUI"
+
+search:
+  enabled: true
+
+content:
+  docs:
+    dir: "./docs"
+    editLink:
+      pattern: "https://github.com/MervinPraison/praisonai-film/edit/main/docs/:path"
+    lastUpdated: true
+    feedback:
+      issues: "https://github.com/MervinPraison/praisonai-film/issues/new"
+    include:
+      - "**/*.md"
+    exclude:
+      - "architecture.md"
+      - "beta-onboarding-trial.md"
+      - "commercial-licensing.md"
+      - "fable-motion-playbook.md"
+      - "film-reference.md"
+      - "films.md"
+      - "gaps.md"
+      - "next-round.md"
+      - "packaging.md"
+      - "styles.md"
+    nav:
+      mode: manual
+
+templates:
+  docs:
+    layout: "ThreeColumnLayout"
+    slots:
+      header: { ref: "header_main" }
+      left: { ref: "sidebar_docs" }
+      main: { type: "DocContent" }
+      footer: { ref: "footer_main" }
+
+components:
+  header_main:
+    type: "Header"
+    props:
+      logoText: "PraisonAI Film"
+
+  footer_main:
+    type: "Footer"
+    props:
+      text: "© 2026 PraisonAI · Free for personal use · Commercial licence available"
+
+  sidebar_docs:
+    type: "DocsSidebar"
+    props:
+      source: "docs-nav"
+
+routes:
+  - match: "/docs/**"
+    template: "docs"
