@@ -34,27 +34,27 @@ flowchart LR
    aifilm render hello/film.yaml --out revision.mp4
    ```
 
-## Everything You Get Out of the Box
+## Every Feature on Its Own Dedicated Page
 
-| Feature | What It Does for You | Learn More |
+| Feature | What It Does for You | Dedicated Guide |
 |---|---|---|
-| **Plain YAML Scripts** | Describe sets, characters, actions, dialogue, and cameras like a simple checklist — with built-in editor autocomplete. | [How film.yaml Works](features/film-yaml.md) |
-| **6 Built-in Visual Styles** | Switch between `studio_ink`, `realistic`, `clean_vector`, `storybook_watercolor`, `riso_print`, and `blueprint_ink` without changing your story. | [Visual Style Gallery](styles-guide/index.md) |
-| **7 Ready-Made Sets & 39 Props** | Pick a garden, park, street corner, cafe, kitchen, living room, or office — or customize props in one line. | [Sets & Props](features/sets-and-props.md) |
-| **11 Characters & 26 Actions** | Ready-to-use people, pets, and robots that walk around props, talk with speech bubbles, wave, sit, open doors, and blink naturally. | [Cast & Actions](features/cast-and-actions.md) |
-| **16 Cameras & Auto-Editing** | Let the automatic director cut between shots (`classic`, `cinematic`, `documentary`) or pin your own camera angles. | [Cameras & Editing](features/cameras-and-editing.md) |
-| **Quality Checks (`--final`)** | Full-HD 1920×1080 (or 1080×1920 portrait) export runs 4 automatic quality checks and protects existing files if anything fails. | [Quality Gates](guides/quality-gates.md) |
-| **Modular Custom Styles** | Scaffold, validate, and install your own reusable style packs as Python plugins without affecting existing styles. | [Custom Style Packs](styles-guide/custom-styles.md) |
-| **100% Offline & Portable** | Runs locally with zero telemetry. Zip or move a project folder anywhere and it renders identically. | [Studio Revisions](guides/studio-revisions.md) |
+| **Plain YAML Scripts** | Describe scenes like a checklist with live VS Code autocomplete. | [How film.yaml Works](features/film-yaml.md) |
+| **7 Built-in Sets** | Garden, park, street corner, cafe, kitchen, living room, and office with automatic cutaway walls. | [Built-in Sets](features/sets.md) |
+| **39 Modular Props** | Place furniture, tech gear, and outdoor props with named anchor spots (`atop:`, `bench.front`). | [Modular Props](features/props.md) |
+| **11 Characters & 6 Kinds** | People, pets, and robots with outfits, palettes, proportions, blinking, breathing, and moods. | [Cast & Characters](features/cast.md) |
+| **26 Actions & Routing** | Walk, run, sit, wave, open, give, and more — with automatic obstacle and zebra-crossing routing. | [Actions & Timing](features/actions.md) |
+| **Dialogue & Title Cards** | Face-safe comic speech bubbles, bottom captions, and styled opening title cards. | [Dialogue & Cards](features/dialogue.md) |
+| **16 Camera Presets** | Wide, medium, close-up, two-shot, over-shoulder, orbit, dolly, follow, and smooth blends. | [Camera Presets](features/cameras.md) |
+| **Automatic Director** | Let `edits: {cut: auto}` cut your scene in `classic`, `cinematic`, or `documentary` style. | [Auto-Editing](features/auto-editing.md) |
+| **16:9, 9:16 & Lighting** | Landscape HD (`1920×1080`), vertical Shorts (`1080×1920`), and world-locked directional sunlight. | [Formats & Lighting](features/formats-and-lighting.md) |
+| **6 Built-in Visual Styles** | Switch between `studio_ink`, `realistic`, `clean_vector`, `storybook_watercolor`, `riso_print`, and `blueprint_ink`. | [Visual Style Gallery](styles-guide/index.md) |
+| **Custom Style Packs** | Scaffold, extend, validate, and install reusable Python style plugins. | [Custom Style Packs](styles-guide/custom-styles.md) |
+| **Transparent Watermark** | Subtle transparent **`PraisonAI Film`** corner marker enabled by default (`watermark: false` for commercial licences). | [Watermark](features/watermark.md) |
+| **Quality Gates (`--final`)** | Automatic G0–G3 checks verify syntax, routing, framing, and faces before full-HD export. | [Quality Gates](guides/quality-gates.md) |
+| **Offline & Portable** | Zero cloud uploads, portable project folders, safe output protection, and external caching. | [Offline & Portability](guides/offline-and-portability.md) |
+| **CLI & Python SDK** | One simple `aifilm` CLI plus a 4-line Python API for batch rendering and automation. | [CLI](guides/cli-reference.md) · [SDK](guides/python-sdk.md) |
 
 ## Licensing at a Glance
 
-- **Personal, non-commercial use:** **Free**, including full-HD 1920×1080 local export. Generated films carry a subtle transparent **`PraisonAI Film`** corner watermark by default.
+- **Personal, non-commercial use:** **Free**, including full-HD 1920×1080 local export with the default transparent **`PraisonAI Film`** corner watermark.
 - **Commercial use:** Requires a separate paid commercial licence from [PraisonAI](https://praison.ai/) (licensed projects can disable the watermark with `watermark: false`). See [Licensing & Commercial Use](reference/licensing.md).
-
-## Where to Go Next
-
-- **[Step-by-Step Setup](getting-started/install.md)** — Install `aifilm`, FFmpeg, and Chromium on macOS or Ubuntu/Linux.
-- **[Make & Revise Your First Film](getting-started/first-film.md)** — Complete 5-minute guided walkthrough.
-- **[Visual Style Gallery](styles-guide/index.md)** — Compare all 6 built-in styles side by side.
-- **[CLI Command Reference](guides/cli-reference.md)** — Every `aifilm` command and flag in one table.

@@ -2,13 +2,15 @@
 
 **Turn a short plain-English YAML script into an animated MP4 video on your own computer — switch visual styles in one line and revise in seconds.**
 
-[![Docs](https://img.shields.io/badge/Docs-film.praison.ai-blue)](https://film.praison.ai)
+[![Docs](https://img.shields.io/badge/Website-film.praison.ai-blue)](https://film.praison.ai)
 [![PyPI](https://img.shields.io/pypi/v/aifilm?label=PyPI%20aifilm)](https://pypi.org/project/aifilm/)
 [![License](https://img.shields.io/badge/License-Personal%20Free%20%7C%20Commercial-green)](./LICENSE)
 
 <img alt="First animated film rendered by PraisonAI Film" src="./docs/images/hero-first-film.jpg" width="880" />
 
-No timeline editor. No cloud uploads. Edit one line — a title, a line of dialogue, a camera angle, or a visual style — and render a new MP4 offline.
+No timeline editor. No cloud uploads. Edit one line — a title, a line of dialogue, a camera angle, or a visual style — and render a fresh MP4 offline.
+
+**Documentation & Interactive Guides:** **[https://film.praison.ai](https://film.praison.ai)**
 
 ---
 
@@ -37,7 +39,7 @@ python -m pip install aifilm
   python -m playwright install --with-deps --only-shell chromium
   ```
 
-Check that everything is ready:
+Verify everything is ready:
 
 ```bash
 aifilm doctor
@@ -50,7 +52,7 @@ aifilm new hello
 aifilm render hello/film.yaml --out hello.mp4
 ```
 
-Open **`hello.mp4`** — you now have your first animated video!
+Open **`hello.mp4`** — your first animated video is ready!
 
 ### Step 4 — Change One Line & Render a Revision
 
@@ -60,7 +62,7 @@ Open **`hello/film.yaml`** in any text editor, change `title: Hello from Film` t
 aifilm render hello/film.yaml --out revision.mp4
 ```
 
-Want to try another look or export **Full-HD (1920×1080)**?
+Try another visual style or export **Full-HD (1920×1080)**:
 
 ```bash
 # Switch to Realistic 3D style in one command
@@ -72,22 +74,25 @@ aifilm render hello/film.yaml --final --out hello-hd.mp4
 
 ---
 
-## Every Feature at a Glance
+## Every Feature Explained (Dedicated Guides)
 
-| Feature | What You Can Do | Full Guide |
+| Feature | What You Can Do | Dedicated Page |
 |---|---|---|
-| **Plain YAML Scripts** | Write scenes like a checklist (`set`, `cast`, `action`, `cameras`, `edits`) with built-in VS Code autocomplete (`film.schema.json`). | [How film.yaml Works](docs/features/film-yaml.md) |
-| **6 Built-in Visual Styles** | Switch between `studio_ink`, `realistic`, `clean_vector`, `storybook_watercolor`, `riso_print`, and `blueprint_ink` without changing your story. | [Visual Style Gallery](docs/styles-guide/index.md) |
-| **7 Ready-Made Sets & 39 Props** | Pick `garden`, `park`, `street_corner`, `cafe`, `kitchen`, `living_room`, or `office` and customize 39 modular props. | [Sets & Props](docs/features/sets-and-props.md) |
-| **11 Characters & 6 Body Kinds** | Ready-to-use people, pets, and robots (`human`, `dog`, `quad`, `cat`, `bird`, `robot`) with outfits, palettes, blinking, breathing, and moods. | [Cast & Actions](docs/features/cast-and-actions.md) |
-| **26 Built-in Actions** | `walk`, `run`, `sit`, `wave`, `say` (auto speech bubbles & captions), `open`, `give`, `point`, and more — with automatic obstacle routing. | [Cast & Actions](docs/features/cast-and-actions.md) |
-| **16 Cameras & Auto-Editing** | Let the automatic director cut your scene (`classic`, `cinematic`, `documentary`) or use 16 presets (`wide`, `medium`, `closeup`, `orbit`, `follow`, …) with smooth blends. | [Cameras & Editing](docs/features/cameras-and-editing.md) |
-| **Landscape & Vertical Video** | Render widescreen **`16x9`** (1920×1080) or vertical Shorts/Reels **`9x16`** (1080×1920) with one line (`size: 9x16`). | [Cameras & Editing](docs/features/cameras-and-editing.md) |
-| **Quality Gates (`--final`)** | Automatic G0–G3 checks verify syntax, collisions, framing, and faces — and protect existing MP4s from accidental overwrites. | [Quality Gates](docs/guides/quality-gates.md) |
-| **Transparent Watermark** | Generated films include a subtle transparent **`PraisonAI Film`** corner watermark by default (commercial licences may set `watermark: false`). | [Quality Gates & Watermark](docs/guides/quality-gates.md) |
-| **Custom Style Plugins** | Scaffold, inherit (`extends:`), validate, and install your own style packs (`aifilm style new --package`) without affecting existing styles. | [Custom Style Packs](docs/styles-guide/custom-styles.md) |
-| **Python SDK** | Automate batch renders and style variations in 4 lines of Python (`new_project`, `render`). | [Python SDK](docs/guides/python-sdk.md) |
-| **100% Offline & Portable** | Zero cloud accounts, zero telemetry. Zip or move any project folder anywhere and it renders identically. | [Studio Revisions](docs/guides/studio-revisions.md) |
+| **Plain YAML Scripts** | Describe scenes like a checklist (`set`, `cast`, `action`, `cameras`, `edits`) with built-in VS Code autocomplete. | [How film.yaml Works](docs/features/film-yaml.md) |
+| **7 Built-in Sets** | Pick `garden`, `park`, `street_corner`, `cafe`, `kitchen`, `living_room`, or `office` with automatic cutaway walls. | [Built-in Sets](docs/features/sets.md) |
+| **39 Modular Props** | Add furniture, tech gear, and outdoor details (`atop:`, named anchors, override set props by ID). | [Modular Props](docs/features/props.md) |
+| **11 Characters & 6 Kinds** | People, pets, and robots (`human`, `dog`, `quad`, `cat`, `bird`, `robot`) with outfits, palettes, blinking, and moods. | [Cast & Characters](docs/features/cast.md) |
+| **26 Actions & Routing** | `walk`, `run`, `sit`, `wave`, `say`, `open`, `give`, `point`, and more — with automatic obstacle & crossing routing. | [Actions & Timing](docs/features/actions.md) |
+| **Speech Bubbles & Cards** | Auto-placed comic speech bubbles, optional bottom captions (`captions: true`), and opening title cards. | [Dialogue & Cards](docs/features/dialogue.md) |
+| **16 Camera Presets** | `wide`, `medium`, `closeup`, `two_shot`, `over_shoulder`, `follow`, `orbit`, `dolly_in`, `crane`, and smooth blends. | [Camera Presets](docs/features/cameras.md) |
+| **Automatic Director** | Set `edits: {cut: auto}` to cut scenes automatically in `classic`, `cinematic`, or `documentary` style. | [Auto-Editing](docs/features/auto-editing.md) |
+| **16:9, 9:16 & Lighting** | Render widescreen `16x9` (1920×1080) or vertical Shorts `9x16` (1080×1920) with world-locked directional sun lighting. | [Formats & Lighting](docs/features/formats-and-lighting.md) |
+| **6 Built-in Visual Styles** | Switch between `studio_ink`, `realistic`, `clean_vector`, `storybook_watercolor`, `riso_print`, and `blueprint_ink`. | [Visual Style Gallery](docs/styles-guide/index.md) |
+| **Custom Style Plugins** | Scaffold, extend (`extends:`), validate, and install your own style packs without affecting older styles. | [Custom Style Packs](docs/styles-guide/custom-styles.md) |
+| **Transparent Watermark** | Generated films include a subtle transparent **`PraisonAI Film`** corner marker by default (`watermark: false` for commercial licences). | [Watermark](docs/features/watermark.md) |
+| **Quality Gates (`--final`)** | Automatic G0–G3 checks catch syntax, collision, framing, and face issues before full-HD export. | [Quality Gates](docs/guides/quality-gates.md) |
+| **Offline & Portable** | 100% offline rendering, zero telemetry, movable project folders, and protected `.mp4` outputs. | [Offline & Portability](docs/guides/offline-and-portability.md) |
+| **CLI & Python SDK** | One simple `aifilm` CLI plus a 4-line Python API (`new_project`, `render`) for batch automation. | [CLI](docs/guides/cli-reference.md) · [Python SDK](docs/guides/python-sdk.md) |
 
 ---
 
@@ -95,12 +100,12 @@ aifilm render hello/film.yaml --final --out hello-hd.mp4
 
 Switch styles with `--style <name>` or `style: <name>` in `film.yaml`:
 
-| `studio_ink` *(Default)* | `realistic` *(Sculpted 3D)* |
+| [`studio_ink`](docs/styles-guide/studio-ink.md) *(Default)* | [`realistic`](docs/styles-guide/realistic.md) *(Sculpted 3D)* |
 | :---: | :---: |
 | <img alt="studio_ink style" src="./docs/images/style-studio-ink.jpg" width="420" /> | <img alt="realistic style" src="./docs/images/style-realistic.jpg" width="420" /> |
-| **`clean_vector`** | **`storybook_watercolor`** |
+| **[`clean_vector`](docs/styles-guide/clean-vector.md)** | **[`storybook_watercolor`](docs/styles-guide/storybook-watercolor.md)** |
 | <img alt="clean_vector style" src="./docs/images/style-clean-vector.jpg" width="420" /> | <img alt="storybook_watercolor style" src="./docs/images/style-storybook-watercolor.jpg" width="420" /> |
-| **`riso_print`** | **`blueprint_ink`** |
+| **[`riso_print`](docs/styles-guide/riso-print.md)** | **[`blueprint_ink`](docs/styles-guide/blueprint-ink.md)** |
 | <img alt="riso_print style" src="./docs/images/style-riso-print.jpg" width="420" /> | <img alt="blueprint_ink style" src="./docs/images/style-blueprint-ink.jpg" width="420" /> |
 
 ---
@@ -116,14 +121,9 @@ render(film, "greeting.mp4", style="realistic")
 
 ---
 
-## Full Documentation
+## Documentation Website (`PraisonAIUI`)
 
-Browse the full step-by-step documentation site powered by **PraisonAIUI** at **[https://film.praison.ai](https://film.praison.ai)** (or explore the [`docs/`](./docs/) folder):
-
-- **Get Started:** [Overview](docs/index.md) · [Step-by-Step Setup](docs/getting-started/install.md) · [First Film & Revision](docs/getting-started/first-film.md)
-- **Core Features:** [How film.yaml Works](docs/features/film-yaml.md) · [Sets & Props](docs/features/sets-and-props.md) · [Cast & Actions](docs/features/cast-and-actions.md) · [Cameras & Editing](docs/features/cameras-and-editing.md)
-- **Visual Styles:** [Style Gallery](docs/styles-guide/index.md) · [Custom Style Packs](docs/styles-guide/custom-styles.md)
-- **Guides & Reference:** [CLI Reference](docs/guides/cli-reference.md) · [Python SDK](docs/guides/python-sdk.md) · [Quality Gates & Watermark](docs/guides/quality-gates.md) · [Studio Revisions](docs/guides/studio-revisions.md) · [Licensing](docs/reference/licensing.md) · [Troubleshooting](docs/reference/troubleshooting.md)
+Visit **[https://film.praison.ai](https://film.praison.ai)** for searchable, step-by-step documentation organized across three menus (**Get Started**, **Visual Styles**, and **Guides & Reference**), or browse [`docs/`](./docs/) directly.
 
 ---
 

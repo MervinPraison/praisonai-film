@@ -3,7 +3,7 @@ schemaVersion: 1
 
 site:
   title: "PraisonAI Film"
-  description: "Create and revise short animated films from simple YAML — 6 built-in visual styles, automatic cameras, and offline local MP4 rendering."
+  description: "Create and revise short animated films from simple YAML — 6 built-in visual styles, automatic cameras, transparent watermark, and offline local MP4 rendering."
   ui: "shadcn"
   theme:
     preset: "paper"
@@ -28,13 +28,22 @@ navigation:
             - index
             - getting-started/install
             - getting-started/first-film
-        - group: "Core Features"
+        - group: "World & Story"
           icon: layers
           pages:
             - features/film-yaml
-            - features/sets-and-props
-            - features/cast-and-actions
-            - features/cameras-and-editing
+            - features/sets
+            - features/props
+            - features/cast
+            - features/actions
+            - features/dialogue
+        - group: "Camera & Output"
+          icon: video
+          pages:
+            - features/cameras
+            - features/auto-editing
+            - features/formats-and-lighting
+            - features/watermark
     - tab: "Visual Styles"
       groups:
         - group: "Built-in Styles"
@@ -60,6 +69,7 @@ navigation:
             - guides/python-sdk
             - guides/quality-gates
             - guides/studio-revisions
+            - guides/offline-and-portability
         - group: "Licensing & Help"
           icon: shield
           pages:
