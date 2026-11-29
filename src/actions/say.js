@@ -1,8 +1,8 @@
 /* say: a line of dialogue in a speech bubble (and the captions); the speaker talks and looks at `to:`. */
 PM.define('action', 'say', {
-  doc: 'say a line (text:) in a speech bubble, looking at to: (an actor), with a mood: (happy, neutral, sad, surprised; mood_in: seconds to blend into it, life mood); dur defaults to the reading time',
-  params: { text: '', to: null, dur: null, mood: null, mood_in: null },
-  types: { text: 'string', to: 'place', dur: 'number', mood: 'mood', mood_in: 'number' },
+  doc: 'say a line (text:) in a speech bubble, looking at to: (an actor), with a mood: (happy, neutral, sad, surprised; mood_in: seconds to blend into it, life mood), optional voice: or pre-recorded audio: file; dur defaults to the reading time (or real audio length when audio: is enabled)',
+  params: { text: '', to: null, dur: null, mood: null, mood_in: null, voice: null, audio: null },
+  types: { text: 'string', to: 'place', dur: 'number', mood: 'mood', mood_in: 'number', voice: 'string', audio: 'string' },
   needs: ['text'],
   plan(s, W){
     const text = String(s.text), words = text.trim().split(/\s+/).filter(Boolean).length;

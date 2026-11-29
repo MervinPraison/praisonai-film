@@ -17,7 +17,7 @@ class RuntimeHook(BuildHookInterface):
             "styles/**/*.js", "styles/**/*.css", "styles/*/style.yaml", "library/*/*.yaml", "fonts/*.woff2", "fonts/OFL-*.txt",
             "fonts/README.md", "bin/film", "bin/*.py", "render/__init__.py", "render/base.py",
             "render/plugins.py", "render/encoders/x264.py", "praisonai_motion/__init__.py",
-            "praisonai_motion/styles/*.py", "films/tea-time.yaml",
+            "praisonai_motion/styles/*.py", "praisonai_motion/audio/*.py", "films/tea-time.yaml",
         )
         if not (source / "src/load.yaml").is_file():
             raise RuntimeError("Build from the Film checkout or its complete source distribution")

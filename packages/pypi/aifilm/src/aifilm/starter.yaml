@@ -1,5 +1,6 @@
 # yaml-language-server: $schema=./film.schema.json
 # Change the title or choose another style, then render again.
+# Tip: Add `audio: true` (or run with `--audio`) to speak `say` lines automatically.
 title: Hello from Film
 card_seconds: 1
 style: studio_ink

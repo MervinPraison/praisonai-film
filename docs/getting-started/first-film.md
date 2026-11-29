@@ -96,7 +96,20 @@ Or change `style: studio_ink` inside `hello/film.yaml` to save the new look perm
 
 ---
 
-## Step 5: Export Full-HD (`--final`)
+## Step 5: Add Automatic Voices & Background Music (Optional)
+
+Add `audio: true` to `film.yaml` (or pass `--audio`) and every `do: say` line is spoken automatically with lip-synced timing:
+
+```bash
+aifilm audio providers                         # See which voice providers are ready
+aifilm render hello/film.yaml --out voiced.mp4 --audio
+```
+
+See **[Audio, Voices & Music](../features/audio.md)** for **ElevenLabs**, **OpenAI**, **local Ollama (`phonon`)**, **Kokoro**, **Edge**, **LM Studio**, offline **System** voices, and background music ducking.
+
+---
+
+## Step 6: Export Full-HD (`--final`)
 
 When you are happy with your preview, add `--final` to run the G0–G3 quality checks and render **1920×1080 @ 24 fps** (or **1080×1920** for `size: 9x16` portrait films):
 

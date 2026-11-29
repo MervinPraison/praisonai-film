@@ -56,6 +56,7 @@ flowchart LR
 | **Characters** | Automatic blinking, breathing & dialogue moods | [Life & Moods](features/life-and-moods.md) |
 | **Motion** | 26 actions, simple `at`/`after`/`with` timing & smart routing | [Actions & Timing](features/actions.md) |
 | **Dialogue** | Face-safe speech bubbles, bottom captions & title cards | [Dialogue & Cards](features/dialogue.md) |
+| **Audio** | Automatic synced voices (ElevenLabs, OpenAI, Ollama, Kokoro, Edge, LM Studio, System) & ducked `music:` | [Audio, Voices & Music](features/audio.md) |
 | **Camera** | 16 camera presets, obstruction avoidance & smooth blends | [Camera Presets](features/cameras.md) |
 | **Camera** | Automatic director editing (`classic`, `cinematic`, `documentary`) | [Automatic Director Editing](features/auto-editing.md) |
 | **Camera** | Dutch roll, handheld shake, impulse & film shot sizes (`ELS`–`ECU`) | [Camera Effects & Shot Sizes](features/camera-effects.md) |

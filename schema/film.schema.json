@@ -189,6 +189,150 @@
    ],
    "description": "modular visual style pack: a style name (studio_ink, clean_vector, ...), a local path, or {preset: NAME, ...params}"
   },
+  "audio": {
+   "anyOf": [
+    {
+     "type": "boolean"
+    },
+    {
+     "enum": [
+      "auto",
+      "system",
+      "edge",
+      "ollama",
+      "lmstudio",
+      "openai-compatible",
+      "kokoro",
+      "piper",
+      "openai",
+      "elevenlabs",
+      "file"
+     ]
+    },
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "properties": {
+      "enabled": {
+       "type": "boolean"
+      },
+      "provider": {
+       "enum": [
+        "auto",
+        "system",
+        "edge",
+        "ollama",
+        "lmstudio",
+        "openai-compatible",
+        "kokoro",
+        "piper",
+        "openai",
+        "elevenlabs",
+        "file"
+       ],
+       "description": "TTS backend (default: auto)"
+      },
+      "model": {
+       "type": "string",
+       "description": "provider model (e.g. phonon, gpt-4o-mini-tts, eleven_multilingual_v2)"
+      },
+      "voice": {
+       "type": "string",
+       "description": "default voice name or ID for all speakers"
+      },
+      "voices": {
+       "type": "object",
+       "additionalProperties": {
+        "type": "string"
+       },
+       "description": "per-character voice map ({mira: rachel, leo: adam})"
+      },
+      "voices_file": {
+       "type": "string",
+       "description": "optional voices binary path for local kokoro-onnx"
+      },
+      "base_url": {
+       "type": "string",
+       "description": "OpenAI-compatible API base URL (e.g. http://localhost:11434/v1)"
+      },
+      "api_key_env": {
+       "type": "string",
+       "description": "environment variable holding your API key (never put keys in YAML)"
+      },
+      "speed": {
+       "type": "number",
+       "description": "speaking rate multiplier (0.5..2.0, default 1.0)"
+      },
+      "instructions": {
+       "type": "string",
+       "description": "voice style instructions (OpenAI gpt-4o-mini-tts)"
+      },
+      "stability": {
+       "type": "number",
+       "description": "ElevenLabs voice stability (0..1, default 0.5)"
+      },
+      "similarity_boost": {
+       "type": "number",
+       "description": "ElevenLabs similarity boost (0..1, default 0.75)"
+      },
+      "sync": {
+       "type": "boolean",
+       "description": "auto-sync each say beat's duration to real spoken audio length (default true)"
+      },
+      "pad": {
+       "type": "number",
+       "description": "seconds of breathing pause after each spoken line (default 0.35)"
+      },
+      "volume": {
+       "type": "number",
+       "description": "dialogue track volume multiplier (default 1.0)"
+      },
+      "music": {
+       "anyOf": [
+        {
+         "type": "string",
+         "description": "path to a background .mp3 or .wav file (relative to film.yaml)"
+        },
+        {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "file"
+         ],
+         "properties": {
+          "file": {
+           "type": "string",
+           "description": "path to a background .mp3 or .wav file"
+          },
+          "volume": {
+           "type": "number",
+           "description": "music volume (0..1, default 0.18)"
+          },
+          "duck": {
+           "type": "number",
+           "description": "how much to duck music under dialogue (0..1, default 0.35)"
+          },
+          "fade_in": {
+           "type": "number",
+           "description": "fade-in duration in seconds (default 0.6)"
+          },
+          "fade_out": {
+           "type": "number",
+           "description": "fade-out duration in seconds (default 1.2)"
+          },
+          "loop": {
+           "type": "boolean",
+           "description": "loop background music to fit the film (default true)"
+          }
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "description": "automatic spoken dialogue and background music: true, provider name (auto, system, edge, ollama, openai, elevenlabs, kokoro, piper, lmstudio, openai-compatible, file), or {provider, voice, voices, model, base_url, music, ...}"
+  },
   "theme": {
    "anyOf": [
     {
@@ -1545,7 +1689,7 @@
        },
        "do": {
         "const": "say",
-        "description": "say a line (text:) in a speech bubble, looking at to: (an actor), with a mood: (happy, neutral, sad, surprised; mood_in: seconds to blend into it, life mood); dur defaults to the reading time"
+        "description": "say a line (text:) in a speech bubble, looking at to: (an actor), with a mood: (happy, neutral, sad, surprised; mood_in: seconds to blend into it, life mood), optional voice: or pre-recorded audio: file; dur defaults to the reading time (or real audio length when audio: is enabled)"
        },
        "id": {
         "description": "a name for after:/with:"
@@ -1598,6 +1742,12 @@
        },
        "mood_in": {
         "type": "number"
+       },
+       "voice": {
+        "type": "string"
+       },
+       "audio": {
+        "type": "string"
        }
       },
       "additionalProperties": false,
@@ -2442,6 +2592,10 @@
     },
     "doc": {
      "description": "ignored"
+    },
+    "voice": {
+     "type": "string",
+     "description": "default voice name or ID for this character when audio: is enabled"
     },
     "life": {
      "$ref": "#/$defs/life",

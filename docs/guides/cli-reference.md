@@ -12,9 +12,11 @@ Every creator workflow is available from one simple command: **`aifilm`**.
 | Command | Purpose |
 |---|---|
 | `aifilm --version` | Show the installed `aifilm` version (`0.1.0`) |
-| `aifilm doctor` | Verify FFmpeg (`libx264`) and Playwright Chromium are ready |
+| `aifilm doctor` | Verify FFmpeg (`libx264`), Playwright Chromium, and ready audio providers |
 | `aifilm new <dir>` | Create a portable starter project (`film.yaml` + `film.schema.json`) |
-| `aifilm render <film> --out <mp4>` | Render a fast preview or gated full-HD MP4 |
+| `aifilm render <film> --out <mp4>` | Render a fast preview or gated full-HD MP4 (silent or voiced with `--audio`) |
+| `aifilm audio providers` | List all 10 TTS voice providers and show which ones are ready right now |
+| `aifilm audio test [--provider ...]` | Synthesize a quick test voice `.mp3` clip before rendering |
 | `aifilm style list` | List all built-in and installed third-party visual styles |
 | `aifilm style new <name> [--package]` | Scaffold a new custom visual style pack |
 | `aifilm style validate <name> [--film <yaml>]` | Check a style pack against the film quality gates |
@@ -50,6 +52,8 @@ Compiles and renders your film locally to an H.264 MP4 file.
 | `--out <path>` | *(required)* | Destination `.mp4` path |
 | `--edit <name>` | `cut` | Which edit (or `cam:<name>`) from `film.yaml` to render |
 | `--style <name>` | From `film.yaml` | Temporarily override the visual style (`realistic`, `blueprint_ink`, etc.) |
+| `--audio [provider]` | From `film.yaml` | Enable automatic voiceover (`auto`, `system`, `edge`, `ollama`, `kokoro`, `piper`, `lmstudio`, `openai-compatible`, `openai`, `elevenlabs`, `file`) |
+| `--no-audio` | Off | Render silently even if `film.yaml` enables `audio:` |
 | `--final` | Off (preview) | Run G0–G3 quality gates and render full-HD (`1920×1080` or `1080×1920`) at 24 fps |
 | `--overwrite` | Off (protected) | Allow replacing an existing output `.mp4` file |
 

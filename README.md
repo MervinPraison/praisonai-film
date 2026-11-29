@@ -98,6 +98,7 @@ aifilm render hello/film.yaml --final --out hello-hd.mp4
 | **Natural Life & Moods** | Automatic blinking, head-turn blinks, breathing, and expressive dialogue moods (`happy`, `sad`, `surprised`). | [Life & Moods](docs/features/life-and-moods.md) |
 | **26 Actions & Routing** | `walk`, `run`, `sit`, `wave`, `say`, `open`, `give`, `point`, and more — with automatic obstacle & crossing routing. | [Actions & Timing](docs/features/actions.md) |
 | **Dialogue & Title Cards** | Face-safe comic speech bubbles, optional bottom captions (`captions: true`), and styled opening title cards. | [Dialogue & Cards](docs/features/dialogue.md) |
+| **Audio, Voices & Music** | Automatic lip-synced spoken dialogue across 10 providers (**ElevenLabs**, **OpenAI**, **Ollama**, **Kokoro**, **Edge**, **LM Studio**, **Piper**, **System**, pre-recorded files) + ducked background `music:`. | [Audio, Voices & Music](docs/features/audio.md) |
 | **16 Camera Presets** | `wide`, `medium`, `closeup`, `two_shot`, `over_shoulder`, `follow`, `orbit`, `dolly_in`, `crane`, and smooth blends. | [Camera Presets](docs/features/cameras.md) |
 | **Automatic Director** | Set `edits: {cut: auto}` to cut scenes automatically in `classic`, `cinematic`, or `documentary` style. | [Auto-Editing](docs/features/auto-editing.md) |
 | **Camera Effects & Shot Sizes** | Dutch `roll`, handheld `shake`, impact `impulse`, and classic film shot sizes (`ELS` through `ECU`). | [Camera Effects](docs/features/camera-effects.md) |

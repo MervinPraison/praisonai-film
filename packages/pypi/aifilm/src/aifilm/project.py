@@ -55,7 +55,8 @@ def worker(*args: str) -> None:
 
 
 def render(film: str | Path, output: str | Path, *, style: str | None = None,
-           edit: str = "cut", final: bool = False, overwrite: bool = False) -> Path:
+           edit: str = "cut", audio: str | bool | None = None, no_audio: bool = False,
+           final: bool = False, overwrite: bool = False) -> Path:
     """Render a validated preview or quality-gated final. Publish the output atomically."""
     film, output = Path(film).resolve(strict=True), Path(output)
     if output.suffix.lower() != ".mp4":
@@ -68,6 +69,12 @@ def render(film: str | Path, output: str | Path, *, style: str | None = None,
     with TemporaryDirectory(prefix=".aifilm-", dir=output.parent) as tmp:
         candidate = Path(tmp) / "render.mp4"
         options = ["--style", style] if style else []
+        if no_audio:
+            options.append("--no-audio")
+        elif audio is True:
+            options.append("--audio")
+        elif isinstance(audio, str) and audio.strip():
+            options += ["--audio", audio.strip()]
         if final:
             options.append("--final")
         worker("render", str(film), "--out", str(candidate), "--edit", edit, *options)

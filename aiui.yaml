@@ -41,6 +41,7 @@ navigation:
             - features/life-and-moods
             - features/actions
             - features/dialogue
+            - features/audio
         - group: "Camera & Output"
           icon: video
           pages:
