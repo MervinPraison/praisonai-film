@@ -7,6 +7,9 @@ description: Step-by-step guide to automatic spoken dialogue, lip-synced timing,
 
 Turn any `film.yaml` with `do: say` lines into a **fully voiced, audio-synced MP4** — with automatic distinct voices per character, lip-synced timing, and optional background music that ducks smoothly under speech.
 
+> **Dedicated Page for Every Provider:** Browse the **[Audio & Voices Guide](../audio-guide/index.md)** or jump directly to your provider:
+> **[ElevenLabs](../audio-guide/elevenlabs.md)** · **[OpenAI TTS](../audio-guide/openai.md)** · **[Edge TTS](../audio-guide/edge.md)** · **[Ollama](../audio-guide/ollama.md)** · **[LM Studio & OpenAI-Compatible](../audio-guide/lmstudio.md)** · **[Kokoro-82M](../audio-guide/kokoro.md)** · **[Piper](../audio-guide/piper.md)** · **[System OS Voices](../audio-guide/system.md)** · **[Pre-Recorded Files](../audio-guide/prerecorded-files.md)** · **[Background Music & Ducking](../audio-guide/music-and-ducking.md)**
+
 ---
 
 ## 1. Does Audio Run Automatically When You Render a YAML?

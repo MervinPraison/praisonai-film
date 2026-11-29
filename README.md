@@ -98,7 +98,7 @@ aifilm render hello/film.yaml --final --out hello-hd.mp4
 | **Natural Life & Moods** | Automatic blinking, head-turn blinks, breathing, and expressive dialogue moods (`happy`, `sad`, `surprised`). | [Life & Moods](docs/features/life-and-moods.md) |
 | **26 Actions & Routing** | `walk`, `run`, `sit`, `wave`, `say`, `open`, `give`, `point`, and more — with automatic obstacle & crossing routing. | [Actions & Timing](docs/features/actions.md) |
 | **Dialogue & Title Cards** | Face-safe comic speech bubbles, optional bottom captions (`captions: true`), and styled opening title cards. | [Dialogue & Cards](docs/features/dialogue.md) |
-| **Audio, Voices & Music** | Automatic lip-synced spoken dialogue across 10 providers (**ElevenLabs**, **OpenAI**, **Ollama**, **Kokoro**, **Edge**, **LM Studio**, **Piper**, **System**, pre-recorded files) + ducked background `music:`. | [Audio, Voices & Music](docs/features/audio.md) |
+| **Audio, Voices & Music** | Automatic lip-synced spoken dialogue across 10 providers (**[ElevenLabs](docs/audio-guide/elevenlabs.md)**, **[OpenAI](docs/audio-guide/openai.md)**, **[Ollama](docs/audio-guide/ollama.md)**, **[Kokoro](docs/audio-guide/kokoro.md)**, **[LM Studio](docs/audio-guide/lmstudio.md)**, **[Edge](docs/audio-guide/edge.md)**, **[Piper](docs/audio-guide/piper.md)**, **[System](docs/audio-guide/system.md)**, **[Files](docs/audio-guide/prerecorded-files.md)**) + **[Music & Ducking](docs/audio-guide/music-and-ducking.md)**. | [Audio & Voices Hub](docs/audio-guide/index.md) |
 | **16 Camera Presets** | `wide`, `medium`, `closeup`, `two_shot`, `over_shoulder`, `follow`, `orbit`, `dolly_in`, `crane`, and smooth blends. | [Camera Presets](docs/features/cameras.md) |
 | **Automatic Director** | Set `edits: {cut: auto}` to cut scenes automatically in `classic`, `cinematic`, or `documentary` style. | [Auto-Editing](docs/features/auto-editing.md) |
 | **Camera Effects & Shot Sizes** | Dutch `roll`, handheld `shake`, impact `impulse`, and classic film shot sizes (`ELS` through `ECU`). | [Camera Effects](docs/features/camera-effects.md) |
@@ -142,7 +142,7 @@ render(film, "greeting.mp4", style="realistic")
 
 ## Documentation Website (`PraisonAIUI`)
 
-Visit **[https://film.praison.ai](https://film.praison.ai)** for searchable, step-by-step documentation across three menus (**Get Started**, **Visual Styles**, and **Guides & Reference**), or browse [`docs/`](./docs/) directly.
+Visit **[https://film.praison.ai](https://film.praison.ai)** for searchable, step-by-step documentation across four menus (**Get Started**, **Visual Styles**, **Audio & Voices**, and **Guides & Reference**), or browse [`docs/`](./docs/) directly.
 
 ---
 

@@ -68,6 +68,28 @@ navigation:
           pages:
             - styles-guide/live-switcher
             - styles-guide/custom-styles
+    - tab: "Audio & Voices"
+      groups:
+        - group: "Start With Audio"
+          icon: volume-2
+          pages:
+            - audio-guide/index
+            - audio-guide/music-and-ducking
+        - group: "Cloud Providers"
+          icon: cloud
+          pages:
+            - audio-guide/elevenlabs
+            - audio-guide/openai
+            - audio-guide/edge
+        - group: "Local & Offline Providers"
+          icon: cpu
+          pages:
+            - audio-guide/ollama
+            - audio-guide/lmstudio
+            - audio-guide/kokoro
+            - audio-guide/piper
+            - audio-guide/system
+            - audio-guide/prerecorded-files
     - tab: "Guides & Reference"
       groups:
         - group: "Workflows & SDK"
