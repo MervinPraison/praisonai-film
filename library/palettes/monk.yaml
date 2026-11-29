@@ -1,0 +1,14 @@
+doc: "the Monk Skin Tone Scale: ten skin tones from the lightest (monk-01) to the deepest (monk-10), for skin: monk-05"
+credit: "Monk Skin Tone Scale by Dr. Ellis Monk (2019), skintone.google; licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Hex values as published (en.wikipedia.org/wiki/Monk_Skin_Tone_Scale, from skintone.google)."
+shade: {mid: "#5a2a0c", dark: "#260c02"}   # the shaded bands darken toward a warm brown, not black: the palest and darkest tones stay skin, not grey (docs/gaps.md H13)
+colors:
+  monk-01: "#f6ede4"
+  monk-02: "#f3e7db"
+  monk-03: "#f7ead0"
+  monk-04: "#eadaba"
+  monk-05: "#d7bd96"
+  monk-06: "#a07e56"
+  monk-07: "#825c43"
+  monk-08: "#604134"
+  monk-09: "#3a312a"
+  monk-10: "#292420"

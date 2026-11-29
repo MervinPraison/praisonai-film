@@ -1,0 +1,8 @@
+kind: dog
+doc: "Rex: a friendly ginger dog with floppy ears and a red collar"
+size: 1
+color: "#c98a4b"
+belly: "#f3e2c4"
+ears: floppy
+tail: long
+collar: tomato

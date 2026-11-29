@@ -1,0 +1,15 @@
+# Mutations for lane r13-wd1 (docs/gaps.md WD1: tall_behind rod into head + moving walkTimes).
+- name: WD1a tallBehind requires slanted rod to pass below the head bottom instead of entering it
+  gaps: WD1
+  k: tests/test_r13_wd1.py::test_tall_behind_catches_slanted_rod_ending_in_walkers_head
+  edits:
+  - file: src/edit.js
+    old: "                if (y0 >= fb[1] || y1 <= fb[1] + .25 * (fb[3] - fb[1])) continue;"
+    new: "                if (y0 >= fb[1] || y1 <= fb[3]) continue;"
+- name: WD1b tall_behind skips walkTimes on moving shots so mid-shot touches are missed
+  gaps: WD1
+  k: tests/test_r13_wd1.py::test_tall_behind_catches_slanted_rod_ending_in_walkers_head
+  edits:
+  - file: src/rules/tall_behind.js
+    old: "      || (['moving', 'arriving'].includes(s.idiom) && who0.length ? walkTimes(s).map(t => tallBehind(cam, t, who0)).find(Boolean) : null);"
+    new: "      || (false && ['moving', 'arriving'].includes(s.idiom) && who0.length ? walkTimes(s).map(t => tallBehind(cam, t, who0)).find(Boolean) : null);"

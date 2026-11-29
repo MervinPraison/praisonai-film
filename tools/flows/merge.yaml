@@ -1,0 +1,52 @@
+# Merge lane branches into main, one after another: bin/film flow tools/flows/merge.yaml BRANCH... [--var push=...]
+# (runner: praisonai_motion.flow; steps: tools/merge_step.py; docs/next-round.md "How a round runs").
+# For each branch in the order given: fetch, merge into the merge worktree {wt} (detached at origin/main; a conflict
+# aborts and is reported, never resolved in code; only tools/mutations/*.yaml and docs/gaps.md are union-merged, with a
+# duplicate name/id check), tools/mutate.py --check, bin/film test --stage 1 (the tests the branch's changes reach).
+# A failed branch stops the branches after it (chain). main goes to origin and gitlab only when every branch passed.
+# Then one summary line per branch. The commands are vars, so a test runs the flow on a fake repo with fake checks.
+# A var holding a command is put in single quotes: it must not contain one.
+name: merge
+items:
+  branches: {args: true}
+vars:
+  wt: ~/praisonai-motion-wt/merge
+  base: origin/main
+  remotes: origin,gitlab
+  mutate_cmd: python3 tools/mutate.py --check
+  stage1_cmd: python3 bin/film test --stage 1 --since HEAD^1
+  step: python3 tools/merge_step.py
+executor: {kind: local}
+nodes:
+  - id: prepare
+    cmd: "{step} prepare --wt {wt} --base {base}"
+    timeout: 300
+  - id: merge
+    per: branches
+    as: branch
+    needs: [prepare]
+    chain: stage1          # merge[b2] waits for stage1[b1]: a failed branch stops the ones after it
+    cmd: "{step} merge {branch} --wt {wt}"
+    timeout: 300
+    on_fail: "the branch's lane merges origin/main into it, fixes the conflict, then the flow runs again"
+  - id: mutate
+    per: branches
+    as: branch
+    needs: [merge]
+    cmd: "{step} check {branch} --wt {wt} --name mutate '{mutate_cmd}'"
+    timeout: 300
+  - id: stage1
+    per: branches
+    as: branch
+    needs: [mutate]
+    cmd: "{step} check {branch} --wt {wt} --name stage1 '{stage1_cmd}'"
+    timeout: 2400
+  - id: push
+    needs: [stage1]
+    cmd: "{step} push --wt {wt} --remotes {remotes}"
+    timeout: 300
+  - id: summary
+    after: [push, merge, mutate, stage1]
+    show: true             # its lines printed after the flow's own (one per branch, then main)
+    cmd: "{step} summary {branches} --wt {wt}"
+    timeout: 60

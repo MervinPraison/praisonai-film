@@ -1,0 +1,98 @@
+# Mutations for docs/gaps.md rows M* (tools/mutate.py loads every tools/mutations/*.yaml as one list).
+# Entry: name (its id first: the runner picks by it), gaps (docs/gaps.md rows), k (pytest -k; a k that starts with
+# "tests/<file>.py::" runs that file instead of tests/test_film*.py), edits: [{file, old, new}] (each old found exactly
+# once; files under src/, bin/, tools/ or render/, never tools/mutate.py). Add yours to its area's file (or a new one).
+- name: M4a bin/film reads a check by its name again (FACE_COVER from face_hidden)
+  gaps: M4
+  k: tests/test_modular.py::needs_no_check
+  edits:
+  - file: bin/film
+    old: '_MEASURED: dict = {}   # one measurement per (spec, source files, size) in a process: the same film is not rendered twice'
+    new: "_MEASURED: dict = {}   # one measurement per (spec, source files, size) in a process: the same film is not rendered twice\nFACE_COVER = gate.load_checks(_Here())[\"face_hidden\"].FACE_COVER"
+- name: M8a the gate's help retypes its tiers again
+  gaps: M8
+  k: tests/test_modular.py::tiers_file
+  edits:
+  - file: bin/film_gate.py
+    old: '    s = sub.add_parser("gate", help="fail fast before a render: " + tier_line(),'
+    new: '    s = sub.add_parser("gate", help="fail fast before a render: G0 lint, G1 simulation, G2 per-shot geometry, G3 keyframe stills",'
+  - file: bin/film_gate.py
+    old: '                       description="Fail fast before a render. Stages, in order (src/checks/_tiers.yaml): " + tier_line())'
+    new: '                       description="Fail fast before a render.")'
+- name: M7a the engine list leaves the schema out (the gate's stamp misses a schema change)
+  gaps: M7
+  k: tests/test_modular.py::one_engine_list
+  edits:
+  - file: src/load.yaml
+    old: 'engine: [src/**/*, styles/**/*, library/**/*, schema/**/*, bin/film, bin/*.py, bin/render]'
+    new: 'engine: [src/**/*, styles/**/*, library/**/*, bin/film, bin/*.py, bin/render]'
+- name: M7b the cache's code key is bin/film and film_chars.py only again
+  gaps: M7
+  k: tests/test_modular.py::one_engine_list
+  edits:
+  - file: bin/filmcache.py
+    old: 'return sorted({p for g in engine_globs(root) if g.startswith("bin/") for p in root.glob(g)'
+    new: 'return sorted({p for g in ["bin/film", "bin/film_chars.py"] for p in root.glob(g)'
+- name: M5a the edit runs no rule plugins (src/rules)
+  gaps: M5
+  k: tests/test_film_cams.py::a_new_edit_rule_is_one_plugin_file
+  edits:
+  - file: src/edit.js
+    old: "for (const r of RULES){"
+    new: "for (const r of RULES.filter(r => r.order != null)){"
+- name: M5c the edit runs no cut rule plugins (src/cuts)
+  gaps: M5
+  k: tests/test_film_cams.py::a_new_cut_rule_is_one_plugin_file
+  edits:
+  - file: src/edit.js
+    old: "for (const r of CUTS){"
+    new: "for (const r of CUTS.filter(r => r.order != null)){"
+- name: M6a the gate sorts problems by their words only again (the raiser's tier ignored)
+  gaps: M6
+  k: tests/test_gate.py::carries_its_tier
+  edits:
+  - file: bin/film_gate.py
+    old: '    if tiers and msg in tiers:'
+    new: '    if False:'
+- name: M6b a plan failure drops the tier its plugin gave it
+  gaps: M6
+  k: tests/test_gate.py::carries_its_tier
+  edits:
+  - file: src/stage.js
+    old: 'catch (e) { prob(s.path, `${s.label}: ${e.message}`, e.tier); s.failed = true;'
+    new: 'catch (e) { prob(s.path, `${s.label}: ${e.message}`); s.failed = true;'
+- name: M6c a look's palette problem is filed by its words again (no tier from its raiser)
+  gaps: M6
+  k: tests/test_gate.py::every_page_problem_carries_its_tier
+  edits:
+  - file: src/looks/_look.js
+    old: "prob(['look', 'palette'], `look palette: no '${bad[0]}' (palette: ink, shadow, tint, map)`, 'lint')"
+    new: "prob(['look', 'palette'], `look palette: no '${bad[0]}' (palette: ink, shadow, tint, map)`)"
+- name: M6d an edit row's camera problem is filed by its words again
+  gaps: M6
+  k: tests/test_gate.py::every_page_problem_carries_its_tier
+  edits:
+  - file: src/stage.js
+    old: "no camera '${row[1]}' (cameras: ${Object.keys(cams).join(', ')})`, 'lint')"
+    new: "no camera '${row[1]}' (cameras: ${Object.keys(cams).join(', ')})`)"
+- name: M9a the kinds with a face are a fixed list again
+  gaps: M9
+  k: tests/test_modular.py::which_kinds_have_a_face_is_the_kinds_own_flag
+  edits:
+  - file: src/stage.js
+    old: "faceKinds = PM.list('kind').filter(n => PM.get('kind', n).face); }"
+    new: "faceKinds = ['human', 'robot']; }"
+- name: M11a an action's edit idiom is read from its plugin
+  gaps: M11
+  k: tests/test_registries.py::idiom_is_its_own_data
+  edits:
+  - file: src/edit.js
+    old: "const isMove = d => idiomOf(d) === 'moving', isUse = d => idiomOf(d) === 'using', isSkip = d => idiomOf(d) === 'skip';"
+    new: "const isMove = d => idiomOf(d) === 'moving', isUse = d => idiomOf(d) === 'using', isSkip = d => ['wait', 'follow'].includes(d);"
+- name: M11b a preset's thirds flag is read from its plugin
+  gaps: M11
+  k: tests/test_registries.py::thirds_is_its_own_flag
+  edits:
+  - file: src/edit.js
+    old: "const thirds = p => PM.has('camera', p) && !!PM.get('camera', p).thirds;"
+    new: "const thirds = p => ['closeup', 'medium', 'over_shoulder', 'eye_level', 'low'].includes(p);"

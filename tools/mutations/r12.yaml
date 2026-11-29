@@ -1,0 +1,29 @@
+# Mutations for lane r12 (docs/gaps.md RN12a, RN12b).
+- name: RN12a a walk to open a prop keeps its written stop
+  gaps: RN12a
+  k: tests/test_r12.py::test_a_walk_to_open_a_prop_ends_beside_the_opening_facing_the_held_half
+  edits:
+  - file: src/standards/approach_to_open.js
+    old: "    if (!cands.length) return;"
+    new: "    if (true) return;"
+- name: RN12b a standard never stages someone a hand edit is framed on
+  gaps: RN12a
+  k: tests/test_r12.py::test_a_walk_to_open_a_prop_ends_beside_the_opening_facing_the_held_half
+  edits:
+  - file: src/stage.js
+    old: "      const on = (SC.handHeld.has(s.who) ? STD.filter(sd => sd.handHeld) : STD).filter(sd => {"
+    new: "      const on = (SC.handHeld.has(s.who) ? [] : STD).filter(sd => {"
+- name: RN12c the opening may be reached through the prop's wall
+  gaps: RN12a
+  k: tests/test_r12.py::test_a_walk_to_open_a_prop_ends_beside_the_opening_facing_the_held_half
+  edits:
+  - file: src/standards/approach_to_open.js
+    old: "      if ((P[0] - g.at[0]) * g.n[0] + (P[1] - g.at[1]) * g.n[1] < 0) continue;     // on the opening's side of its face"
+    new: "      if (false) continue;"
+- name: RN12d an exact pin's faults stop the gate
+  gaps: RN12b
+  k: tests/test_r12.py::test_an_exact_pin_s_faults_are_accepted_by_the_gate_as_a_warning
+  edits:
+  - file: src/checks/shot_geometry.py
+    old: '        if s.get("exact"):'
+    new: '        if False:'

@@ -1,0 +1,7 @@
+name: storybook_watercolor
+api_version: 1
+version: 1.0.0
+author: praisonai-motion
+doc: Warm picture-book watercolor & sepia colored-pencil style with cold-press paper grain
+entry: style.js
+css: style.css

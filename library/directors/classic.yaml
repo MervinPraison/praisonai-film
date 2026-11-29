@@ -1,0 +1,5 @@
+doc: "Classic: a steady camera, cuts on action, close-ups for the lines and full shots for the walks"
+min_shot: 1.6
+thirds: true
+cut_on_action: 0.3
+sizes: {speaker: CU, gesture: MCU, arrived: MS, moving: FS}

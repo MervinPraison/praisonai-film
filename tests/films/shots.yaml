@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=../../schema/film.schema.json
+title: Three shots
+set: park
+cast:
+  sam: {from: sam, at: bench.front, facing: pond}
+  priya: {from: priya}
+action:
+  - {who: priya, do: enter, from: right, to: sam}
+  - {who: priya, do: say, text: "Is this seat free?", to: sam}
+  - {who: sam, do: say, text: "It is. Please, sit down.", to: priya}
+  - {who: priya, do: say, text: "Thank you. Lovely pond.", to: sam}
+  - {who: sam, do: say, text: "The ducks come at noon.", to: priya}
+  - {who: priya, do: nod}
+cameras:
+  wide: {preset: master, yaw: 35}
+  side: {preset: master, yaw: 120}
+  top: {preset: master, yaw: 200}
+duration: 4
+edits:
+  hand: [[0, wide, {exact: true}], [1.4, side, {exact: true}], [2.9, top, {exact: true}]]
+  cut: auto

@@ -1,0 +1,8 @@
+doc: "the choices a seeded robot is drawn from (slots as in human.yaml)"
+slots:
+  - set: [color, trim, eyes]
+    pick: [["#c6ccce", "#76a0e2", "#93d3f0"], ["#f4b829", "#3d3935", "#ffe9a0"], ["#fbfaf3", "#ef6a4c", "#a8f0c8"], ["#71b693", "#e3e0d2", "#fff4b0"], ["#76a0e2", "#f4b829", "#ffffff"]]
+  - {set: height, from: .85, span: .3, round: 2}
+  - {set: build, pick: [slim, average, broad]}
+  - {set: antenna, chance: .7, value: true, else: false}
+  - {set: mood, pick: [happy, neutral, surprised]}

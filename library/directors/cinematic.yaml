@@ -1,0 +1,6 @@
+doc: "Cinematic: opens wide, alternates faces and varied angles, cuts back to a wider two-shot/wide every 2 tight shots, caps static holds at 8 s, and cuts on action"
+min_shot: 1.8
+cut_on_action: 0.25
+reestablish: 2
+max_hold: 8.0
+variety: true

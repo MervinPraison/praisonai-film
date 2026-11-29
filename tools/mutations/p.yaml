@@ -1,0 +1,580 @@
+# Mutations for docs/gaps.md rows P* (tools/mutate.py loads every tools/mutations/*.yaml as one list).
+# Entry: name (its id first: the runner picks by it), gaps (docs/gaps.md rows), k (pytest -k; a k that starts with
+# "tests/<file>.py::" runs that file instead of tests/test_film*.py), edits: [{file, old, new}] (each old found exactly
+# once; files under src/, bin/, tools/ or render/, never tools/mutate.py). Add yours to its area's file (or a new one).
+- name: 1 edge cut
+  gaps: P4
+  k: picture_rules_hold
+  edits:
+  - file: src/rules/frame_edge_cut.js
+    old: "if (ec) why.push(`cuts ${ec.join(', ')} by the frame edge`);"
+    new: "if (false) why.push(`cuts ${ec.join(', ')} by the frame edge`);"
+  - file: bin/film
+    old: '                            faults = picture_faults(p.pg, name, x, (r.get("subject") or "").split(" + "))'
+    new: "                            faults = picture_faults(p.pg, name, x, (r.get(\"subject\") or \"\").split(\" + \"))\n                            faults = [f for f in faults if 'cut by the' not in f]"
+- name: 1b animals never get the bottom allowance
+  gaps: P5
+  k: picture_rules_hold or animal_is_never_cut
+  edits:
+  - file: src/rules/frame_edge_cut.js
+    old: "bottomOK: tight ? subj(t, i).filter(person) : []"
+    new: "bottomOK: tight ? subj(t, i) : []"
+  - file: src/checks/cut_by_frame_edge.py
+    old: m["tight"] and m["person"] and m["id"] in ctx.subject
+    new: m["tight"] and m["id"] in ctx.subject
+- name: 2 hidden behind an actor
+  gaps: P6
+  k: picture_rules_hold
+  edits:
+  - file: src/rules/face_covered.js
+    old: "if (cov){ why.push(`${cov[0]} hidden behind ${cov[1]}`); break; }"
+    new: "if (false){ why.push(`${cov[0]} hidden behind ${cov[1]}`); break; }"
+  - file: src/rules/hidden_behind.js
+    old: if (hb) why.push(`${s.who} hidden behind ${hb}`);
+    new: if (false) why.push(`${s.who} hidden behind ${hb}`);
+  - file: bin/film
+    old: '                            faults = picture_faults(p.pg, name, x, (r.get("subject") or "").split(" + "))'
+    new: "                            faults = picture_faults(p.pg, name, x, (r.get(\"subject\") or \"\").split(\" + \"))\n                            faults = [f for f in faults if 'face hidden' not in f]"
+- name: 4 speaker face rule
+  gaps: P8
+  k: picture_rules_hold
+  edits:
+  - file: src/rules/speaks_back.js
+    old: if (![...ts.slice(1), ...lineTs, ...dense].every(
+    new: if (false && ![...ts.slice(1), ...lineTs, ...dense].every(
+  - file: src/edit.js
+    old: if (sp && !ts.slice(1).every(t => faceShown(cam, sp, t))) return
+    new: if (false && !ts.slice(1).every(t => faceShown(cam, sp, t))) return
+- name: 4h head not body (faceDir)
+  gaps: P8
+  k: reads_the_head
+  edits:
+  - file: src/stage.js
+    old: film.faceDir = (W, id, t) => { const p = W.pose(id, t); if (!p.lookAt) return p.h;
+    new: film.faceDir = (W, id, t) => { const p = W.pose(id, t); return p.h;
+- name: 5 back of head, every shot
+  gaps: P9
+  k: picture_rules_hold
+  edits:
+  - file: src/rules/face_turned_away.js
+    old: "for (const id of [...new Set([s.who, speaker].filter(Boolean))]) if (W.actors[id]"
+    new: "for (const id of [...new Set([s.who, speaker].filter(Boolean))]) if (['closeup', 'medium', 'eye_level', 'low'].includes(cam.preset) && W.actors[id]"
+  - file: src/edit.js
+    old: '&& ![ts[1], s.t1 - .25, ts[2]].every(t => W.pose(id, t).off || faceSeen(cam, id, t, 95))) return [`shows the back of ${id}''s head`];'
+    new: '&& false && ![ts[1], s.t1 - .25, ts[2]].every(t => W.pose(id, t).off || faceSeen(cam, id, t, 95))) return [`shows the back of ${id}''s head`];'
+- name: 7 prop across a face (geometry + measured)
+  gaps: P7
+  k: picture_rules_hold or roof_over_the_face
+  edits:
+  - file: src/rules/face_covered.js
+    old: "if (pole){ why.push(`${pole[1]} crosses ${pole[0]}'s face`); break; }"
+    new: "if (false){ why.push(`${pole[1]} crosses ${pole[0]}'s face`); break; }"
+  - file: bin/film
+    old: '                            faults = picture_faults(p.pg, name, x, (r.get("subject") or "").split(" + "))'
+    new: "                            faults = picture_faults(p.pg, name, x, (r.get(\"subject\") or \"\").split(\" + \"))\n                            faults = [f for f in faults if 'face hidden' not in f]"
+- name: 7m the face measure
+  gaps: P7
+  k: roof_over
+  edits:
+  - file: bin/film
+    old: '                            hid += sum(dp[x, y]) > 90'
+    new: '                            hid += 0'
+- name: 9 the film ends on a person
+  gaps: P12
+  k: least_bad or still_ends_on_a_person
+  edits:
+  - file: src/edit.js
+    old: '      if (shots.length > 1 && !person(last.who) && pb){'
+    new: '      if (false){'
+- name: 10 speaker face size
+  gaps: P10
+  k: picture_rules_hold or speaker_too_small_to_see
+  edits:
+  - file: src/rules/speaks_small.js
+    old: "if (fs < FACE_MIN) why.push"
+    new: "if (false) why.push"
+- name: 11 bubbles solid
+  gaps: P11
+  k: picture_rules_hold
+  edits:
+  - file: src/stage.js
+    old: '      const k = 1, pad = 24, m = 24;'
+    new: '      const k = clamp(Math.min((t - l.t0) / .2, (l.t1 - t) / .2)), pad = 24, m = 24;'
+- name: '17 establish: faces measured'
+  gaps: P14
+  k: picture_rules_hold
+  edits:
+  - file: bin/film
+    old: '                            faults = picture_faults(p.pg, name, x, (), faces_only=True)'
+    new: "                            faults = picture_faults(p.pg, name, x, (), faces_only=True)\n                            faults = [f for f in faults if 'face hidden' not in f]"
+- name: 24 over a shoulder onto a thing is still her back
+  gaps: P16
+  k: picture_rules_hold or onto_a_thing_is_the_back_of_her_head
+  edits:
+  - file: src/rules/face_turned_away.js
+    old: "&& !(onFace && shoulder.includes(id))"
+    new: "&& !shoulder.includes(id)"
+- name: 28 a thing on a surface sorts above it
+  gaps: P17
+  k: steam_is_never
+  edits:
+  - file: src/stage.js
+    old: '      if (host.length){ const top = Math.max'
+    new: '      if (false && host.length){ const top = Math.max'
+- name: 29 no puff in front of a face
+  gaps: P18
+  k: steam_is_never
+  edits:
+  - file: src/stage.js
+    old: if (faces.some(f => f.box[0] < s2[2] && f.box[2] > s2[0] && f.box[1] < s2[3] && f.box[3] > s2[1] && d > f.d)) hide.add(p.key); }
+    new: if (false) hide.add(p.key); }
+- name: 30 the depth-order repair for small things side by side
+  gaps: P20
+  k: steam_is_never
+  edits:
+  - file: src/stage.js
+    old: "    for (let pass = 0; pass < 4; pass++){ let moved = false;\n      for (const a of sm)"
+    new: "    for (let pass = 0; pass < 0; pass++){ let moved = false;\n      for (const a of sm)"
+- name: '31f steam lined up with a body: the edit''s geometry'
+  gaps: P26
+  k: steam_drawn_over_anyone
+  edits:
+  - file: src/rules/steam_on_body.js
+    old: "const fxOn = steamOnBody(cam, ts); if (fxOn) why.push"
+    new: "const fxOn = null; if (fxOn) why.push"
+- name: '32f steam over a body: the measured pass'
+  gaps: P26
+  k: steam_drawn_over_anyone
+  edits:
+  - file: src/checks/steam_over_actor.py
+    old: '    if not ctx.faces_only and m.get("steam") is not None and m["steam"] > .01:'
+    new: '    if False:'
+- name: 34f out of a door a step out of it
+  gaps: P27
+  k: out_of_a_door
+  edits:
+  - file: src/actions/enter.js
+    old: '      if (key === ''door'' && target && W.props[pid]){'
+    new: '      if (false){'
+- name: 33 an action is filmed with its doer and target
+  gaps: P22
+  k: doer_and_its_target or point_plays_with
+  edits:
+  - file: src/rules/action_shown.js
+    old: "if (miss.size){ why.push(`leaves"
+    new: "if (false){ why.push(`leaves"
+- name: 34 nobody perched on a head
+  gaps: P23
+  k: sitting_on_a_head
+  edits:
+  - file: src/rules/perched.js
+    old: "if (pr) why.push(`${pr[0]} looks perched"
+    new: "if (false) why.push(`${pr[0]} looks perched"
+- name: 35 no prop splits a two-shot
+  gaps: P24
+  k: splits_a_two_shot
+  edits:
+  - file: src/rules/split_by.js
+    old: "if (sp) why.push(`${sp[0]} splits the frame"
+    new: "if (false) why.push(`${sp[0]} splits the frame"
+- name: 36 nobody's back fills the frame
+  gaps: P25
+  k: back_fills
+  edits:
+  - file: src/rules/back_fill.js
+    old: "if (bk) why.push(`${bk[0]}'s back fills"
+    new: "if (false) why.push(`${bk[0]}'s back fills"
+- name: 39 a wave holds the hand out to the side
+  gaps: P31
+  k: hand_out_to_the_side
+  edits:
+  - file: src/kinds/_cast.js
+    old: const wt = add3(sh, mul3(B.up, armL*.8), mul3(sd, armL*(.66 + .22*sw)*sg), mul3(fw, armL*.15));
+    new: const wt = add3(sh, mul3(B.up, armL*.62), mul3(sd, armL*(.42 + .2*sw)*sg), mul3(fw, armL*.18));
+- name: 40 an action is judged at its peak
+  gaps: P30
+  k: judged_at_its_peak
+  edits:
+  - file: src/edit.js
+    old: const out = acts.filter(a => a.t1 > s.t0 + .1
+    new: const out = [].filter(a => a.t1 > s.t0 + .1
+- name: 40b pond places a body width off the stones
+  gaps: P30
+  k: body_width_off
+  edits:
+  - file: src/props/pond.js
+    old: 'edge_l: F.at(0, b + 18, 0), edge_r: F.at(0, -b - 18, 0)'
+    new: 'edge_l: F.at(0, b + 12, 0), edge_r: F.at(0, -b - 12, 0)'
+- name: 41 a small or flying one is never drawn on what it does not rest on
+  gaps: P29
+  k: never_drawn_on_what
+  edits:
+  - file: src/rules/overlaps_on.js
+    old: "if (ov) why.push(`${ov[0]} is drawn on ${ov[1]}`);"
+    new: "if (false) why.push(`${ov[0]} is drawn on ${ov[1]}`);"
+- name: 43 a waving hand is never drawn on the head
+  gaps: P31
+  k: never_drawn_on_the_head
+  edits:
+  - file: src/rules/hand_on_head.js
+    old: "if (hoh) why.push("
+    new: "if (false) why.push("
+- name: 41d drawn-on reads the prop's whole silhouette
+  gaps: P29
+  k: park_day_draws_nobody or never_drawn_on_what
+  edits:
+  - file: src/edit.js
+    old: if (insideHull(fs, [x0, x1].flatMap(x => [y0, y1].flatMap(y => [z0, z1].map(z => P(x, y, z)))))) return [a, inst.id];
+    new: if (insideHull(fs, [x0, x1].flatMap(x => [y0, y1].map(y => P(x, y, z1))))) return [a, inst.id];
+- name: 37f a person placed by the body, between the props behind and in front
+  gaps: P34
+  k: depth_order_with_the_props or feet_inside_a_worktop
+  edits:
+  - file: src/stage.js
+    old: '      if (!before.length && !after.length) continue;'
+    new: '      if (true) continue;'
+- name: 36f steam drawn whenever the kettle shows
+  gaps: P21
+  k: kettle_steams
+  edits:
+  - file: src/stage.js
+    old: if (faces.some(f => f.box[0] < s2[2] && f.box[2] > s2[0] && f.box[1] < s2[3] && f.box[3] > s2[1] && d > f.d)) hide.add(p.key); }
+    new: if (true) hide.add(p.key); }
+- name: 35f low furniture does not split a two-shot
+  gaps: P24
+  k: low_furniture
+  edits:
+  - file: src/edit.js
+    old: '            if (p.box[1][2] < eye) continue;'
+    new: '            if (false) continue;'
+- name: 39f a small prop is never drawn at a head
+  gaps: P35
+  k: small_prop_is_never_drawn_at_a_head
+  edits:
+  - file: src/rules/prop_at_head.js
+    old: "const pah = ts.map(t => propAtHead(cam, t)).find(Boolean);"
+    new: "const pah = null;"
+- name: 40f the edit judges each prop where the frame draws it
+  gaps: P39
+  k: judges_each_prop_where
+  edits:
+  - file: src/edit.js
+    old: try { b = PM.film.placedBuild(W, F, inst, ctx); } catch (e) { continue; } }
+    new: try { b = inst.build(F.states[inst.id], ctx); } catch (e) { continue; } }
+- name: 41f a small prop never stands on the edge of a nearer one
+  gaps: P38
+  k: never_stands_on_the_edge
+  edits:
+  - file: src/rules/prop_on_edge.js
+    old: "const poe = ts.map(t => propOnEdge(cam, t)).find(Boolean);"
+    new: "const poe = null;"
+- name: 43f a speaker's face share counts the camera's height
+  gaps: P41
+  k: speaker_s_face_is_seen
+  edits:
+  - file: src/edit.js
+    old: function faceShown(cam, who, t){ return PM.film.faceShare(W, who, t, cam.at(t)) >= SPEAK; }
+    new: function faceShown(cam, who, t){ return faceSeen(cam, who, t, 63); }
+- name: 44f no frame through the shins or shoes
+  gaps: P42
+  k: through_the_shins
+  edits:
+  - file: src/rules/leg_cut.js
+    old: "const lc = ts.map(t => legCut(cam, t, shoulder)).find(Boolean);"
+    new: "const lc = null;"
+- name: 45f no thin part drawn at a face
+  gaps: P43
+  k: no_thin_part or no_pole_is_drawn or park_day_draws_no_pole
+  edits:
+  - file: src/rules/thin_at_face.js
+    old: "const taf = ts.map(t => thinAtFace(cam, t)).find(Boolean);"
+    new: "const taf = null;"
+- name: 45g a lamp post shows its pole as a piece
+  gaps: P43
+  k: no_pole_is_drawn
+  edits:
+  - file: src/props/lamp_post.js
+    old: 's + glow, { pieces: ['
+    new: 's + glow, { nopieces: ['
+- name: 46f the table you sit at hides your lap, not you
+  gaps: P45
+  k: seated_at_a_table
+  edits:
+  - file: src/edit.js
+    old: '          if (k0 < .5 && sat && p.box[1][2] < chest'
+    new: '          if (false && sat && p.box[1][2] < chest'
+- name: 47f a film changes a set prop by its id
+  gaps: P46
+  k: changes_a_set_prop
+  edits:
+  - file: bin/film
+    old: '            if isinstance(p, dict) and p.get("id") in own:'
+    new: '            if False:'
+- name: 47g a typeless film prop must name a set prop
+  gaps: P46
+  k: without_a_type
+  edits:
+  - file: bin/film
+    old: '            film.problem(("props", i), f"needs type:'
+    new: '            (lambda *a: None)(("props", i), f"needs type:'
+- name: 48f a lens only where its eye is drawn
+  gaps: P49
+  k: glasses_are_drawn
+  edits:
+  - file: src/parts/face/glasses.js
+    old: '        if (!facesViewer(n, EYE_SEEN)) continue;'
+    new: '        if (!facesViewer(n, .05)) continue;'
+- name: 49f a shot of one person shows their face for most of it
+  gaps: P50
+  k: face_for_most_of_it
+  edits:
+  - file: src/rules/face_share.js
+    old: "const fs = faceShare(cam, people[0], s.t0, s.t1); if (fs < .5)"
+    new: "const fs = faceShare(cam, people[0], s.t0, s.t1); if (false && fs < .5)"
+- name: 51f no lens drawn nearly edge-on
+  gaps: P51
+  k: nearly_edge_on
+  edits:
+  - file: src/parts/face/glasses.js
+    old: '  const LENS_MIN = .4;'
+    new: '  const LENS_MIN = 0;'
+- name: 52f no camera swings inside a shot
+  gaps: P52
+  k: no_camera_swings
+  edits:
+  - file: src/rules/camera_swing.js
+    old: "if (sw.deg > SWING) why.push("
+    new: "if (false && sw.deg > SWING) why.push("
+  - file: src/rules/camera_swing.js
+    old: "else if (sl && sl.deg > SWING_LINE) why.push("
+    new: "else if (false && sl && sl.deg > SWING_LINE) why.push("
+- name: 53f the face measures sit on the drawn head
+  gaps: P44
+  k: sit_on_the_drawn_head
+  edits:
+  - file: src/stage.js
+    old: hc = film.headAt(W, id, t), r = a.H * .1,
+    new: hc = W.pos(id, t, .87), r = a.H * .1,
+- name: 54f a camera eases round a blocker
+  gaps: P52
+  k: eases_round
+  edits:
+  - file: src/stage.js
+    old: '  const AVOID_RATE = 40; '
+    new: '  const AVOID_RATE = 1e6; '
+- name: 55f a prop's steam goes with its body
+  gaps: P63
+  k: steam_is_never_drawn_without
+  edits:
+  - file: src/stage.js
+    old: if (/steam\d*$/.test(p.key) && hide.has(p.owner + '#' + p.owner)) hide.add(p.key);
+    new: if (false) hide.add(p.key);
+- name: 56f a shot of one person takes the camera that shows the face best
+  gaps: P64
+  k: shows_the_face_best
+  edits:
+  - file: src/edit.js
+    old: '      const facePick = [''using'', ''arrived'', ''gesture''].includes(s.idiom)'
+    new: '      const facePick = false && [''using'', ''arrived'', ''gesture''].includes(s.idiom)'
+- name: 44 a merged last shot keeps the ending's subject
+  gaps: P12
+  k: merged_last_shot_holds
+  edits:
+  - file: src/edit.js
+    old: if (s === shots[shots.length - 1]){ last.subject =
+    new: if (false){ last.subject =
+- name: 45 two bodies never drawn over each other
+  gaps: P36
+  k: never_drawn_over_each_other
+  edits:
+  - file: src/rules/bodies_overlap.js
+    old: "if (bo) why.push(`${bo[0]} and ${bo[1]} are drawn over each other`);"
+    new: "if (false) why.push(`${bo[0]} and ${bo[1]} are drawn over each other`);"
+- name: 46 a flight is filmed with a landmark in frame
+  gaps: P33
+  k: tests/test_rule_cases.py::flies_against_nothing   # was 'landmark': only strict-xfail tests (R1, eng)
+  edits:
+  - file: src/rules/flies_against_nothing.js
+    old: "if (fl) why.push(`${fl[0].who} flies against nothing"
+    new: "if (false) why.push(`${fl[0].who} flies against nothing"
+- name: 47 a wave raised above the head and sweeping
+  gaps: P31
+  k: hand_out_to_the_side
+  edits:
+  - file: src/kinds/_cast.js
+    old: const wt = add3(sh, mul3(B.up, armL*.8), mul3(sd, armL*(.66 + .22*sw)*sg), mul3(fw, armL*.15));
+    new: const wt = add3(sh, mul3(B.up, armL*.5), mul3(sd, armL*(.72 + .08*sw)*sg), mul3(fw, armL*.32));
+- name: 41c a flight is judged all along
+  gaps: P29
+  k: park_day_draws_nobody
+  edits:
+  - file: src/edit.js
+    old: const out = acts.filter(a => a.t1 > s.t0 + .1 && a.t0 < s.t1 - .1).flatMap(a => a.do === 'fly'
+    new: const out = acts.filter(a => a.t1 > s.t0 + .1 && a.t0 < s.t1 - .1).flatMap(a => false
+- name: 45b two bodies judged all through the shot
+  gaps: P36
+  k: walking_behind_a_speaker
+  edits:
+  - file: src/rules/bodies_overlap.js
+    old: "...Array.from({ length: Math.floor((s.t1 - s.t0) / .25) }, (_, k) => s.t0 + .125 + .25 * k)].map(t => bodiesOverlap(cam, t, sk))"
+    new: "].map(t => bodiesOverlap(cam, t, sk))"
+- name: 48 a gesture too small to read gets an insert
+  gaps: P31
+  k: too_small_to_read
+  edits:
+  - file: src/edit.js
+    old: if (!o.hand && !noIns.has(a) && reachOf(cams[edit[k][1]], a, t) < HAND_MIN && !inserts.some(x => x[0] === s)) inserts.push([s, a]); }
+    new: if (false) inserts.push([s, a]); }
+- name: 49 a flier never skims the top of a prop
+  gaps: P57
+  k: never_skim
+  edits:
+  - file: src/rules/skims.js
+    old: "if (sk) why.push(`${sk[0].who} skims the top of"
+    new: "if (false) why.push(`${sk[0].who} skims the top of"
+- name: 48b an insert with no clean angle is taken back out
+  gaps: P31
+  k: doer_and_its_target
+  edits:
+  - file: src/edit.js
+    old: '    const failed = applied.filter(a => explain.some('
+    new: '    const failed = [].filter(a => explain.some('
+- name: 50 feet judged all through a shot
+  gaps: P54
+  k: park_day_walking_feet
+  edits:
+  - file: src/rules/feet_touch.js
+    old: "const ftc = [...ts, ...keyTimes(s), ...walkTimes(s)].map(t => feetTouch(cam, t))"
+    new: "const ftc = [...ts, ...keyTimes(s)].map(t => feetTouch(cam, t))"
+- name: 51 a flier is judged against a prop's pieces (the lantern)
+  gaps: P55
+  k: pole_s_lantern_every
+  edits:
+  - file: src/edit.js
+    old: 'for (const bx of (p.pieces && p.pieces.length ? p.pieces : [p.box])){'
+    new: for (const bx of [p.box]){
+- name: 52 a flight keeps twice its height off the ground
+  gaps: P55
+  k: keeps_twice_its_height
+  edits:
+  - file: src/actions/fly.js
+    old: top = Math.max(Math.max(p0[2], p1[2]) + s.cruise, 2 * hb);
+    new: top = Math.max(p0[2], p1[2]) + s.cruise;
+- name: 53 a flight is judged every 0.05 s
+  gaps: P55
+  k: pole_s_lantern_every
+  edits:
+  - file: src/edit.js
+    old: t < Math.min(a.t1, s.t1); t += .05) out.push([a, t]);
+    new: t < Math.min(a.t1, s.t1); t += .1) out.push([a, t]);
+- name: 54 the closing shot shows its person three-quarter on
+  gaps: P56
+  k: three_quarter_not_in_profile
+  edits:
+  - file: src/rules/ends_in_profile.js
+    old: if (pf) why.push(`ends on ${pf} in profile`);
+    new: if (false) why.push(`ends on ${pf} in profile`);
+- name: 56 feet judged against a prop's own top edge above them
+  gaps: P59
+  k: park_day_walking_feet or never_touch_an_outline
+  edits:
+  - file: src/edit.js
+    old: let top = 1e9; for (let i = 0; i < pts.length; i++)
+    new: let top = Math.min(...pts.map(v => v[1])); for (let i = 0; i < 0; i++)
+- name: 55 nothing tall straight up behind a head
+  gaps: P56
+  k: tall_stands_straight_up
+  edits:
+  - file: src/rules/tall_behind.js
+    old: "const tbh = ts.map((t, i) => tallBehind("
+    new: "const tbh = false && ts.map((t, i) => tallBehind("
+- name: 55b a tree's trunk is a piece the edit sees
+  gaps: P56
+  k: tall_stands_straight_up
+  edits:
+  - file: src/props/tree.js
+    old: '79 * k], s, { pieces: ['
+    new: '79 * k], s, { nopieces: ['
+- name: 55c park-day closes on Nana three-quarter, clear of the trunk
+  gaps: P56
+  k: closes_on_nana_three_quarter
+  edits:
+  - file: src/rules/ends_in_profile.js
+    old: if (pf) why.push(`ends on ${pf} in profile`);
+    new: if (false) why.push(`ends on ${pf} in profile`);
+  - file: src/rules/tall_behind.js
+    old: "const tbh = ts.map((t, i) => tallBehind("
+    new: "const tbh = false && ts.map((t, i) => tallBehind("
+- name: 56k feet judged against a part's drawn outline (a gable roof), not its box
+  gaps: P66
+  k: standing_on_the_house_roof
+  edits:
+  - file: src/edit.js
+    old: if (p.outline && p.outline.length) for (const v of p.outline)
+    new: if (false) for (const v of p.outline)
+- name: 56i shoes hidden just under a nearer prop's top edge read as on it
+  gaps: P66
+  k: standing_on_the_house_roof
+  edits:
+  - file: src/edit.js
+    old: 'const under = p.outline && p.outline.length ? .15 : .06;'
+    new: const under = .06;
+- name: 56j the opening wide judges feet on a prop's top edge
+  gaps: P66
+  k: standing_on_the_house_roof
+  edits:
+  - file: src/rules/feet_touch_opening.js
+    old: "when: ctx => ctx.s.idiom === 'establish',"
+    new: "when: ctx => false,"
+- name: 57 a waving or pointing hand is never drawn at another face
+  gaps: P65
+  k: waving_hand_at_another_face or no_hand_is_drawn_at_a_face
+  edits:
+  - file: src/rules/hand_at_face.js
+    old: "const haf = handAtFace(cam, s); if (haf)"
+    new: "const haf = handAtFace(cam, s); if (false && haf)"
+- name: 57b a wave goes up with the hand away from a person close beside
+  gaps: P65
+  k: least_bad_shot and demo-cams or hand_away_from_a_person_beside
+  edits:
+  - file: src/stage.js
+    old: 'return side.l < side.r ? ''r'' : ''l''; };'
+    new: return 'l'; };
+- name: 58 nothing raised is drawn resting on a head
+  gaps: P67
+  k: resting_on_a_head
+  edits:
+  - file: src/rules/rests_on_head.js
+    old: "if (roh) why.push(`${roh[0]} drawn resting on"
+    new: "if (false) why.push(`${roh[0]} drawn resting on"
+- name: 62 a slanted rod behind a head is judged as its line
+  gaps: P61
+  k: swing_leg_runs_up
+  edits:
+  - file: src/edit.js
+    old: for (const [a, b] of p.rods || []){
+    new: for (const [a, b] of []){
+- name: W10 the backdrop is drawn on the horizon
+  gaps: P33
+  k: tests/test_worlds.py::backdrop_fills
+  edits:
+  - file: src/stage.js
+    old: '      if (W.backdrop) sky += W.backdrop.draw('
+    new: '      if (false) sky += W.backdrop.draw('
+- name: B1 the world memo keyed on the exact time (the cut, not only the frame)
+  gaps: P (preqa boot)
+  k: tests/test_boot.py::world_memo_off
+  edits:
+  - file: src/stage.js
+    old: 'const k = t; let F = W._memo.get(k); if (F) return F;'
+    new: 'const k = t.toFixed(4); let F = W._memo.get(k); if (F) return F;'
+- name: cams2d facings set from a world memoised before the cast was placed
+  gaps: P-B2 (cams2)
+  k: tests/test_boot.py::test_the_automatic_cut_is_the_same_with_the_world_memo_off
+  edits:
+  - file: src/stage.js
+    old: "      W._memo.clear(); if (W._heads) W._heads.clear();   // the world folded so far held this actor at its old spot"
+    new: "      // (memo kept)"
+  - file: src/stage.js
+    old: "      catch (e) { prob(['cast', a.id, 'facing'], e.message, 'lint'); }\n      W._memo.clear(); if (W._heads) W._heads.clear();"
+    new: "      catch (e) { prob(['cast', a.id, 'facing'], e.message, 'lint'); }"

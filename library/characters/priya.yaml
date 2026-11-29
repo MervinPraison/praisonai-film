@@ -1,0 +1,12 @@
+kind: human
+doc: "Priya: a cheerful runner with a ponytail, a tomato t-shirt, a skirt and a cap"
+age: adult
+build: average
+height: .97
+skin: "#c68a5e"
+hair: {style: ponytail, color: "#2a1d16"}
+top: {style: tshirt, color: tomato}
+bottom: {style: skirt, color: "#f4b829"}
+shoes: "#fbfaf3"
+extras: [{type: cap, color: cobalt}]
+mood: happy

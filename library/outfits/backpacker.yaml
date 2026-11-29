@@ -1,0 +1,4 @@
+doc: "backpacker: a hoodie, shorts and a backpack"
+top: {style: hoodie, color: forest}
+bottom: {style: shorts, color: sand}
+extras: [backpack]

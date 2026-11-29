@@ -1,0 +1,3 @@
+doc: "rainy day: a mustard jacket and an umbrella in the left hand"
+top: {style: jacket, color: mustard}
+extras: [umbrella]

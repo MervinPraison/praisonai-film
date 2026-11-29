@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=../schema/film.schema.json
+# Nana makes a cup of tea and sits down; the cat keeps her company (library/sets/kitchen.yaml).
+title: Tea time
+name: tea-time
+doc: "Nana Rose takes a mug, boils the kettle and sits at the table with her tea; Marmalade the cat comes round to her (kitchen, 6 cameras, automatic cut)"
+set: kitchen
+cast:
+  nana: {from: nana-rose, at: [88, 50], facing: table}           # at the table, in reach of the mug (a take out of reach walks there first)
+  cat: {from: marmalade, at: [95, 24], facing: nana}   # near the door, past the end of the table: from there the shots of Nana at the counter can show her face (docs/gaps.md S27, S30)
+props:
+  - {id: mug1, color: mustard}                                 # not red: in her hand the red mug ran into her red scarf (docs/gaps.md P46)
+action:
+  - {who: nana, do: take, what: mug1}
+  - {who: nana, do: walk, to: counter.front}
+  - {who: nana, do: put, to: counter.top}
+  - {who: nana, do: set, what: kettle.power, to: 1, dur: 0.6}
+  - {do: set, what: kettle.steam, to: 1, dur: 2.5, after: prev}
+  - {who: nana, do: say, text: "Nearly ready.", to: cat, mood: happy, after: prev}
+  - {who: nana, do: take, what: mug1}
+  - {id: sits, who: nana, do: sit, on: chair1.seat}                      # walks round to the chair by herself
+  - {who: cat, do: walk, to: [50, 100], with: sits}            # over by the fridge, where she can see it from her chair (docs/gaps.md S29)
+  - {who: nana, do: say, text: "Ahh. Perfect.", mood: happy, after: sits}
+  - {who: cat, do: look, at: nana, after: prev}
+cameras:
+  wide: {preset: master, yaw: 40}
+  nana: {preset: follow, who: nana}
+  kettle: {preset: closeup, who: nana, on: kettle}
+  mid: {preset: medium, who: nana}
+  cat: {preset: low, who: cat}
+  map: {preset: top}
+edits:
+  cut: {auto: true, seed: 2}

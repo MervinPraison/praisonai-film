@@ -1,0 +1,49 @@
+doc: "the choices a seeded person (seed: N, and every crowd member) is drawn from"
+# Slots are drawn in this order, one random number each (a chance list: one per entry, in order).
+#   pick: [a, b, a]        one of the list (an entry twice is twice as likely)
+#   weights: {a: 3, b: 1}  one of the names, by weight
+#   from: .94, span: .12   a number from .94 to 1.06 (round: 2 places)
+#   chance: {glasses: .3}  each part with its own chance, at most max: of them (parts that exclude each other skip)
+#   by: age                pick / weights / chance per value of a slot drawn before (else: every other value)
+#   set: [a, b.c]          several slots at once from one pick of a list of lists
+slots:
+  - {set: age, weights: {adult: 3, child: 2, elder: 1}}
+  - set: [top.color, bottom.color, shoes]
+    pick:
+      - ["#f3a6bb", "#465a92", "#2a2420"]
+      - ["#93d3b0", "#3d3935", "#55504a"]
+      - ["#f4b829", "#5a82c6", "#2a2420"]
+      - ["#ef6a4c", "#e3e0d2", "#3d3935"]
+      - ["#76a0e2", "#2f3a52", "#f2efe7"]
+      - ["#fbfaf3", "#8e6236", "#55504a"]
+      - ["#b892d6", "#3d3935", "#2a2420"]
+      - ["#5fb3a8", "#f4b829", "#3d3935"]
+      - ["#c96a4f", "#465a92", "#2a2420"]
+      - ["#e8d27a", "#71b693", "#55504a"]
+      - ["#3d4a6b", "#c6ccce", "#2a2420"]
+      - ["#f09a5a", "#2f3a52", "#f2efe7"]
+  - set: hair.style
+    by: age
+    pick: {elder: [short, short, bun, bald, curly], else: [short, long, bun, ponytail, curly, short, long]}
+  - set: top.style
+    by: age
+    pick: {child: [tshirt, hoodie, dress, tshirt, jacket], else: [tshirt, shirt, jacket, hoodie, dress, coat, tshirt]}
+  - set: bottom.style
+    by: age
+    pick: {child: [trousers, shorts, skirt], else: [trousers, trousers, shorts, skirt]}
+  - set: extras
+    by: age
+    max: 2
+    chance:
+      child: {cap: .2, backpack: .3, scarf: .1}
+      elder: {glasses: .6, hat: .25, scarf: .2, moustache: .2, bag: .2}
+      else: {glasses: .3, beard: .15, cap: .12, backpack: .15, scarf: .1, bag: .15, moustache: .08}
+  - {set: build, weights: {slim: 1, average: 2, broad: 1}}
+  - {set: height, from: .94, span: .12, round: 2}
+  - {set: skin, pick: ["#f6d3b3", "#f1c09a", "#dca47e", "#c68a5e", "#a86d45", "#7c4a2e", "#5c3621"]}
+  - set: hair.color
+    by: age
+    pick:
+      elder: ["#d9d6cf", "#b9b5ad", "#e8e4dc", "#8f8a82"]
+      else: ["#2a1d16", "#4a3020", "#6b4428", "#9a6b3c", "#c9a15a", "#b5523a", "#1c1a1a"]
+  - {set: mood, pick: [happy, happy, neutral, happy, surprised]}

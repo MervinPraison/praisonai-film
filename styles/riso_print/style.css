@@ -1,0 +1,36 @@
+/* riso_print: bold editorial Risograph print chrome */
+html, body {
+  background: #f5ede0;
+}
+#pm-over .pm-b {
+  background: #faf3e6;
+  border: 3px solid #1b2a4a;
+  border-radius: 10px;
+  box-shadow: 6px 6px 0 #ff595e;
+  color: #1b2a4a;
+}
+#pm-over .pm-b b {
+  color: #d9383a;
+  letter-spacing: 0.09em;
+}
+#pm-over .pm-tail path:first-child {
+  fill: #faf3e6;
+  stroke: #1b2a4a;
+  stroke-width: 3;
+}
+#pm-over .pm-tail path:last-child {
+  stroke: #faf3e6;
+}
+#pm-over #pm-cap {
+  background: #1b2a4a;
+  color: #faf3e6;
+  border: 2px solid #ff595e;
+  border-radius: 6px;
+}
+#card {
+  background: #faf3e6;
+  color: #1b2a4a;
+  border: 3px solid #1b2a4a;
+  box-shadow: 6px 6px 0 #ff595e;
+  border-radius: 8px;
+}

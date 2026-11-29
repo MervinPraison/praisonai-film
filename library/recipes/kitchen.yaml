@@ -1,0 +1,30 @@
+# a room recipe for `set: {gen: kitchen, seed: 4, size: small}` (src/generators/kitchen.py): the room, then the
+# required pieces, the optional ones (each kept with probability p), then the items on top, then the marks.
+# Every `place:` is solved into coordinates (src/layout/place.py); `pick:` lists are chosen from by the seed.
+doc: "A kitchen: units with a sink, a cooker and a fridge along the back wall, a table for two, a lamp"
+ground: {type: floor, kind: tile}
+sizes: {small: [96, 84], medium: [112, 100], large: [130, 116]}    # the room's width (along y) and depth (along x)
+room: {door: {pick: [right, left]}, door_at: {pick: [-14, 14]}, window: back, window_at: {pick: [-12, 0, 12]}, window_w: 22,
+       color: {pick: ['#f3e6cc', '#efe4d2', '#f6e3d3', '#e6ecdc']}}
+required:
+  - {id: counter, type: counter, length: {pick: [36, 40, 44]}, color: {pick: ['#9cc7b4', '#c9b79c', '#a9bfd6', '#e3c58f']}, place: {against: room.back, middle: true}}
+  - {id: stove, type: stove, place: {against: room.back, near: counter}}
+  - {id: fridge, type: fridge, place: {against: room.back, near: stove}}
+  # end-on to the back wall, so both chairs are reached from the counter's side; along the wall, one chair faced the counter
+  # across the table and a walk to it went round the table and ended turned away (docs/gaps.md W22)
+  - {id: table, type: table, length: 26, depth: 18, place: {middle: true, in: room, turn: 90, gap: 16}}
+  - {id: chair1, type: chair, place: {near: table, face: table}}
+  - {id: chair2, type: chair, place: {near: table, face: table}}
+optional:
+  - {p: .9, id: lamp, type: lamp, place: {against: room.left}}
+  - {p: .6, id: shelf, type: shelf, place: {against: room.front}}
+  - {p: .7, id: plant, type: plant, place: {against: room.right}}
+  - {p: .6, id: bin, type: bin, r: 3.4, height: 11, place: {near: fridge}}
+items:
+  - {id: kettle, type: kettle, atop: counter}
+  - {p: .8, id: mug1, type: mug, atop: table}
+marks:
+  A: {at: chair1.front, sit: chair1.seat, note: "at the table"}
+  B: {at: chair2.front, sit: chair2.seat, note: "at the table, across"}
+  C: {at: counter.front, note: "at the sink"}
+  D: {at: stove.front, note: "at the cooker"}

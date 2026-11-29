@@ -1,0 +1,190 @@
+# Mutations for docs/gaps.md rows C* (tools/mutate.py loads every tools/mutations/*.yaml as one list).
+# Entry: name (its id first: the runner picks by it), gaps (docs/gaps.md rows), k (pytest -k; a k that starts with
+# "tests/<file>.py::" runs that file instead of tests/test_film*.py), edits: [{file, old, new}] (each old found exactly
+# once; files under src/, bin/, tools/ or render/, never tools/mutate.py). Add yours to its area's file (or a new one).
+- name: 61 a bubble's name tag shows the display name
+  gaps: C12
+  k: name_tag_shows
+  edits:
+  - file: src/actions/say.js
+    old: const name = (W.actor.spec && W.actor.spec.name) || (W.who.charAt(0).toUpperCase() + W.who.slice(1));
+    new: const name = W.actor.ch.name || W.who;
+- name: C1 a named size frames its band
+  gaps: C1
+  k: cams_sizes_frame
+  edits:
+  - file: src/cameras/_sizes.js
+    old: if (cfg.size == null || o.eOf) return o;
+    new: if (true) return o;
+- name: C1b the edit keeps a size's band in frame
+  gaps: C1
+  k: cams_sizes_frame
+  edits:
+  - file: src/cameras/_sizes.js
+    old: film.sizeFrames = (p, def) => p.size != null ?
+    new: film.sizeFrames = (p, def) => false ?
+- name: 'C2 screen: puts the subject on the third'
+  gaps: C2
+  k: cams_screen_puts
+  edits:
+  - file: src/cameras/_compose.js
+    old: '      return film.placeOnScreen(c, subjectAt(t), sx, sy, head, p.headroom);'
+    new: '      return c;'
+- name: 'C2b lead: room ahead'
+  gaps: C2
+  k: cams_lead_gives
+  edits:
+  - file: src/cameras/_compose.js
+    old: 'const amount = p.lead === true ? .33 : isNum(p.lead) ? p.lead : 0;'
+    new: const amount = 0;
+- name: 'C2c deadzone: the camera holds still'
+  gaps: C2
+  k: cams_deadzone
+  edits:
+  - file: src/cameras/_compose.js
+    old: const zx = dz[0] * vb[2] / 2 / sr,
+    new: const zx = 0 * vb[2] / 2 / sr,
+- name: 'C2d thirds: the first of the pair keeps the left'
+  gaps: C2
+  k: cams_thirds
+  edits:
+  - file: src/rules/thirds_side.js
+    old: "if (sw != null) why.push(`${TH[0]} is on the right of ${TH[1]}"
+    new: "if (false) why.push(`${TH[0]} is on the right of ${TH[1]}"
+- name: C3 pins go in where the author says
+  gaps: C3
+  k: cams_pins_stay or cams_a_pin_is_judged
+  edits:
+  - file: src/cameras/_pins.js
+    old: '    for (const p of pins){
+
+      '
+    new: '    for (const p of []){
+
+      '
+- name: C4 cut on action moves the cut into the movement
+  gaps: C4
+  k: cams_cut_on_action
+  edits:
+  - file: src/edit.js
+    old: '    if (o.cut_on_action) for (let i = 1; i < shots.length; i++){'
+    new: '    if (false) for (let i = 1; i < shots.length; i++){'
+- name: C5 shake wobbles the camera
+  gaps: C5
+  k: cams_shake
+  edits:
+  - file: src/camfx/shake.js
+    old: '    return Object.assign({}, c, { yaw: c.yaw + p.amp * 1.1 * n(''y''),'
+    new: '    return c; return Object.assign({}, c, { yaw: c.yaw + p.amp * 1.1 * n(''y''),'
+- name: C5b an impulse jolts on its event
+  gaps: C5
+  k: cams_impulse
+  edits:
+  - file: src/camfx/impulse.js
+    old: '    if (!k) return c;'
+    new: '    return c;'
+- name: C5c a rolled picture is scaled to cover the frame
+  gaps: C5
+  k: cams_roll
+  edits:
+  - file: src/camfx/_camfx.js
+    old: '    return Math.max(c + s * VH / VW, c + s * VW / VH); };'
+    new: '    return 1; };'
+- name: C6 the turn rule judges a blend
+  gaps: C6
+  k: cams_a_blend_too_fast
+  edits:
+  - file: src/cameras/_blend.js
+    old: '    if (sw.deg > film.SWING) prob(i,'
+    new: '    if (false) prob(i,'
+- name: C6b a blend turns the short way round
+  gaps: C6
+  k: cams_a_blend_eases
+  edits:
+  - file: src/cameras/_blend.js
+    old: const shortDeg = (a, b) => ((((b - a) % 360) + 540) % 360) - 180;
+    new: const shortDeg = (a, b) => b - a;
+- name: C6c the shot before a blended pin is chosen so the blend passes
+  gaps: C6
+  k: cams_a_pin_can_blend
+  edits:
+  - file: src/cuts/blend_into_pin.js
+    old: 'return sw.deg > PM.film.SWING ? ['
+    new: 'return false ? ['
+- name: C7 a rail camera travels its path
+  gaps: C7
+  k: cams_rail
+  edits:
+  - file: src/cameras/rail.js
+    old: const track = makePath(pts), K = t => ease(seg(t, cfg.from, to));
+    new: const track = makePath(pts), K = t => 0;
+- name: C8 a director style cuts the film its way
+  gaps: C8
+  k: cams_a_style
+  edits:
+  - file: src/cameras/_styles.js
+    old: '    if (!opts || opts.style == null) return opts;'
+    new: '    return opts;'
+- name: C8b the edit's own options win over its style
+  gaps: C8
+  k: cams_the_edit_s_own_options
+  edits:
+  - file: src/cameras/_styles.js
+    old: '    return Object.assign(base, opts, { _style: st });'
+    new: '    return Object.assign({}, opts, base, { _style: st });'
+- name: C8c a style's shot sizes go on the cameras the edit makes
+  gaps: C8
+  k: cams_a_style
+  edits:
+  - file: src/cameras/_styles.js
+    old: size = sizes[idiom] || sizes[preset], def
+    new: size = null, def
+- name: C3b no jump cut into a pin from the shot before
+  gaps: C3
+  k: cams_pins_stay or cams_no_jump_cut_into_a_pin
+  edits:
+  - file: src/cuts/jump_after_pin.js
+    old: 'return a < o.angle && size < (o.size_change || 1.8) ? [`only ${a.toFixed(0)} degrees and ${size.toFixed(1)}x the size of the pinned shot after`] : [];'
+    new: 'return false ? [`only ${a.toFixed(0)} degrees and ${size.toFixed(1)}x the size of the pinned shot after`] : [];'
+- name: C10a a bubble's tail leaves the side that faces the face
+  gaps: C10
+  k: speech_bubble_tail
+  edits:
+  - file: src/stage.js
+    old: '        if (ox > oy){ const s = f[0] < bx ? 1 : -1;'
+    new: '        if (false){ const s = f[0] < bx ? 1 : -1;'
+- name: C10b a bubble too far for a tail names the speaker
+  gaps: C10
+  k: speech_bubble_tail
+  edits:
+  - file: src/stage.js
+    old: '          if (len > 220 * Math.min(VW, VH) / 1080){'
+    new: '          if (false){'
+- name: C10c 9x16 portrait bubble tails scale by the short edge
+  gaps: C10
+  k: tests/test_style_gate.py::test_bubble_tail_9x16_portrait
+  edits:
+  - file: bin/film_measure.py
+    old: s = 1080 / Math.min(innerWidth, innerHeight);
+    new: s = 1080 / innerHeight;
+- name: C11a reestablish cuts back to a wider shot after N tight speaker shots
+  gaps: C11
+  k: tests/test_film_cams.py::test_cams_cinematic_style_reestablishes_and_caps_holds
+  edits:
+  - file: src/edit.js
+    old: "else if (o.reestablish && tightStreak >= o.reestablish){ ask(t0, 'conversation', b.who, b, { pair: [b.who, near].sort((x, y) => castIds.indexOf(x) - castIds.indexOf(y)), reestablish: true }); tightStreak = 0; }"
+    new: "else if (false){ ask(t0, 'conversation', b.who, b, { pair: [b.who, near].sort((x, y) => castIds.indexOf(x) - castIds.indexOf(y)), reestablish: true }); tightStreak = 0; }"
+- name: C11b max_hold stops holding one camera past the cap
+  gaps: C11
+  k: tests/test_film_cams.py::test_cams_cinematic_style_reestablishes_and_caps_holds
+  edits:
+  - file: src/edit.js
+    old: 'const holdTooLong = !!(o.max_hold && prev && edit.length && (s.t1 - edit[edit.length - 1][0]) > o.max_hold);'
+    new: 'const holdTooLong = false;'
+- name: C11c variety prefers unused camera angles before repeating
+  gaps: C11
+  k: tests/test_film_cams.py::test_cams_cinematic_style_reestablishes_and_caps_holds
+  edits:
+  - file: src/edit.js
+    old: 'const queue = (o.variety && !first && edit.length) ? (() => {'
+    new: 'const queue = (false && !first && edit.length) ? (() => {'

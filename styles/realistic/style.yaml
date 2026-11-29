@@ -1,0 +1,7 @@
+name: realistic
+api_version: 1
+version: 1.0.0
+author: PraisonAI
+doc: Physically shaded 3D studio miniature style with smooth Blinn-Phong lighting, rim highlights, soft feathered shadows, minimal AO creases, and cinematic optical grading
+entry: style.js
+css: style.css

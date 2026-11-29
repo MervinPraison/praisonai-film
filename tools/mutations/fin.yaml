@@ -1,0 +1,22 @@
+# Mutations for docs/gaps.md rows FIN* (lane fin, 22 Nov 2026; tools/mutate.py loads every tools/mutations/*.yaml).
+- name: FIN1a the measured cut is computed once per host, not once per process
+  gaps: FIN1
+  k: tests/test_speed.py::measuring_the_same_cut
+  edits:
+  - file: bin/filmcache.py
+    old: '        fcntl.flock(self.fh, fcntl.LOCK_EX)'
+    new: '        pass'
+- name: FIN4a a shot that could hold searches finer first
+  gaps: FIN4
+  k: test_auto_edit_obeys_its_rules and demo-chars
+  edits:
+  - file: src/edit.js
+    old: '      if (rkey && !noFine && !(refined.has(rkey) && refined.get(rkey) === null)){'
+    new: '      if (rkey && !noFine && !canHold && !(refined.has(rkey) && refined.get(rkey) === null)){'
+- name: FIN1b the measured cut reuses a shot measured clean in an earlier round
+  gaps: FIN1
+  k: tests/test_speed.py::unchanged_shot_once
+  edits:
+  - file: bin/film
+    old: '                    if use_memo and mk in memo:'
+    new: '                    if False:'

@@ -1,0 +1,65 @@
+# Labelled frames of demo-street from the reviewer's examples-r10/demo-street/review.md (tools/preqa/labels.py; edit by hand to correct a label). faults: what the reviewer flagged, its
+# class and the rule ids that should catch it ([] = no rule plugin judges it); ok: times not flagged.
+film: demo-street
+source: examples-r10/demo-street/review.md
+duration_s: 16.17
+faults:
+- t0: 1.5
+  t1: 1.5
+  class: pole in front of the scene
+  rules: []
+  text: lamp post stands in front of Ada as she leaves the bakery (pole through her body)
+- t0: 4.5
+  t1: 7.5
+  class: mostly empty ground
+  rules:
+  - empty_frame
+  text: high wide holds 4 s with Ada and Sam ~6% of the frame height and most of the frame empty paving and road
+- t0: 8.5
+  t1: 15.5
+  class: back of head
+  rules:
+  - back_of_head
+  text: 'Sam''s face is never shown: every shot from 8.3 s on is behind the bench, Sam a back of the head while he waves and while Ada talks to
+    him'
+- t0: 8.5
+  t1: 9.5
+  class: back of head
+  rules:
+  - back_of_head
+  text: Ada seen only from behind (back of hair) at the start of her approach shot
+- t0: 12.5
+  t1: 15.5
+  class: unclassified
+  rules: []
+  text: 'two-shot: Ada''s face is a profile under her hair, one lens visible, on her own line'
+- t0: 12.5
+  t1: 15.5
+  class: cut by the frame edge
+  rules:
+  - edge_crop
+  - cut_by_frame_edge
+  text: tree crowns cut by the bottom-left and top-right frame edges fill two corners of the two-shot
+ok:
+- 0.5
+- 2.5
+- 3.5
+skipped: []
+ok_from: every still outside every fault range
+stills:
+- 0.5
+- 1.5
+- 2.5
+- 3.5
+- 4.5
+- 5.5
+- 6.5
+- 7.5
+- 8.5
+- 9.5
+- 10.5
+- 11.5
+- 12.5
+- 13.5
+- 14.5
+- 15.5

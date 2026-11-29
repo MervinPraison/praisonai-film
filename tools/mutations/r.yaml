@@ -1,0 +1,112 @@
+# Mutations for docs/gaps.md rows R* (tools/mutate.py loads every tools/mutations/*.yaml as one list).
+# Entry: name (its id first: the runner picks by it), gaps (docs/gaps.md rows), k (pytest -k; a k that starts with
+# "tests/<file>.py::" runs that file instead of tests/test_film*.py), edits: [{file, old, new}] (each old found exactly
+# once; files under src/, bin/, tools/ or render/, never tools/mutate.py). Add yours to its area's file (or a new one).
+- name: 25 render --out takes a folder
+  gaps: R8
+  k: render_out_may
+  edits:
+  - file: bin/film
+    old: '    if o.is_dir() or str(out).endswith(("/", "\\")):'
+    new: '    if False:'
+- name: 'R5-2 card: false coerced to the word ''false'''
+  gaps: R5-2
+  k: tests/test_gate.py::card_false
+  edits:
+  - file: bin/film
+    old: '    if any("const" in a and a["const"] is v for a in alts if isinstance(v, bool) or v is None):'
+    new: '    if False:'
+- name: R5-3 face_contrast judges only dark scenes again
+  gaps: R5-3
+  k: tests/test_gate.py::washed
+  edits:
+  - file: src/checks/face_contrast.py
+    old: '    out, seen = [], set()
+
+      '
+    new: "    if (ctx.page().evaluate(\"() => { const E = window.__COMPILED.world.env; return E ? (E.dark || 0) : 0; }\") or 0) < .5:\n        return []\n    out, seen = [], set()\n"
+# round 4 (engine-r4): the round-2 example renders (docs/gaps.md R4-1 .. R4-9)
+- name: 'R4a a trunk ending inside a head is judged (old: past its bottom too)'
+  gaps: R4-1
+  k: trunk_grows_out_of_a_head
+  edits:
+  - file: src/edit.js
+    old: Math.min(...ys) < fb[1] && Math.max(...ys) > fb[1] + .25 * (fb[3] - fb[1]);
+    new: Math.min(...ys) < fb[1] && Math.max(...ys) > fb[3];
+- name: 'R4b a four-legged jump leaps 0.6 of the height (old: a third)'
+  gaps: R4-2
+  k: rex_leaps_clear
+  edits:
+  - file: src/actions/jump.js
+    old: 'legs === 4 ? .6 : .33'
+    new: 'legs === 4 ? .33 : .33'
+- name: R4c a blend is judged by the picture
+  gaps: R4-3
+  k: refuses_a_blend
+  edits:
+  - file: src/cameras/_blend.js
+    old: const pic = opts.hand && film.judgeBlend && film.judgeBlend(W, cam, t, t + b);
+    new: const pic = null;
+- name: R4d a horizon at the frame's top draws no haze band
+  gaps: R4-4
+  k: pale_band_along_the_top
+  edits:
+  - file: src/stage.js
+    old: 'return yh < vb[1] + vb[3] * SKY_MIN ? Math.min(yh, frame[1] - 1) : yh;'
+    new: return yh;
+- name: R4e a pole across a shop sign turns the camera down
+  gaps: R4-6
+  k: pole_is_drawn_across_a_shop_sign
+  edits:
+  - file: src/rules/pole_over_sign.js
+    old: "if (pos) why.push(`${pos[0]} drawn across the ${pos[1]} sign`);"
+    new: "if (false) why.push('');"
+- name: R4f a prop cut by the top edge over a head turns the camera down
+  gaps: R4-7
+  k: prop_hangs_into_the_frame
+  edits:
+  - file: src/rules/cut_above_head.js
+    old: "if (cah) why.push(`${cah[0]} cut by the top edge over ${cah[1]}'s head`);"
+    new: "if (false) why.push('');"
+- name: R4g a head over someone's feet, or feet drawn level in an overlap, turns the camera down
+  gaps: R4-8
+  k: stands_on_toes
+  edits:
+  - file: src/rules/toes_or_pressed.js
+    old: if (tp) why.push(tp.join(' '));   // R4-8,
+    new: if (false) why.push('');   // R4-8,
+- name: R4h a prop drawn hanging from a crown behind it turns the camera down
+  gaps: R4-9
+  k: hanging_from_a_crown
+  edits:
+  - file: src/rules/hangs_from.js
+    old: 'return hf ? [`${hf[0]} looks as if hanging from ${hf[1]}`] : [];'
+    new: 'return [];'
+- name: R5-5a a mouth's corners are its screen extremes again (near profile reads a frown)
+  gaps: R5-5
+  k: tests/test_gate.py::near_profile
+  edits:
+  - file: bin/film_measure.py
+    old: 'const ring = q.length === 12,'
+    new: 'const ring = false,'
+- name: R5-5b skin_warmth measures a cap's pixels as skin again
+  gaps: R5-5
+  k: tests/test_gate.py::skin_warmth_measures
+  edits:
+  - file: src/checks/skin_warmth.py
+    old: 'if not ctx.measure.MAGENTA(q) and not other(q, skins[f["id"]], ctx.measure)'
+    new: 'if not ctx.measure.MAGENTA(q)'
+- name: R12a the edit ignores the cameras a measured render turned down (exclude)
+  gaps: R12
+  k: measured_cut_reaches_only_the_cut
+  edits:
+  - file: src/edit.js
+    old: 'const banned = new Set(((o.exclude || {})[s.t0.toFixed(2)]) || []);'
+    new: 'const banned = new Set([]);'
+- name: R13a robot head draws far ear on top of the face screen without depth sorting
+  gaps: R13
+  k: tests/test_style_core.py::test_robot_far_ear_drawn_behind_face_screen
+  edits:
+  - file: src/kinds/robot.js
+    old: 'items.push({ at: hc, svg: byDepth(headItems) });'
+    new: 'items.push({ at: hc, svg: headItems.map(x => x.svg).join("") });'

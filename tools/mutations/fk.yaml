@@ -1,0 +1,81 @@
+# Mutations for docs/gaps.md row FK2 (lane fk2: backs of heads judged at the moments the reviewer saw).
+- name: FK2a speaks_back judges the line at its two moments only
+  gaps: FK2
+  k: tests/test_rules_back.py::test_a_speaker_turned_away_inside_the_line_is_a_fault
+  edits:
+  - file: src/rules/speaks_back.js
+    old: '      for (let t = Math.max(s.t0 + .1, s.beat.t0 + .3); t < Math.min(s.t1 - .05, s.beat.t1 - .1); t += .25) dense.push(t);'
+    new: '      for (let t = Math.max(s.t0 + .1, s.beat.t0 + .3); false; t += .25) dense.push(t);'
+- name: FK2b pair_back judges a two-shot at three moments only
+  gaps: FK2
+  k: tests/test_rules_back.py::test_a_pair_turned_away_between_the_shot_s_moments_is_a_fault
+  edits:
+  - file: src/rules/pair_back.js
+    old: '    const at = [s.t0 + .25, ts[1], s.t1 - .25]; for (let t = s.t0 + .5; t < s.t1 - .25; t += .25) at.push(t);'
+    new: '    const at = [s.t0 + .25, ts[1], s.t1 - .25];'
+
+- name: FK3a the brow ignores its screen read (face frame only)
+  gaps: R9-frown
+  k: test_faces_do_not_frown_on_happy_or_neutral_lines
+  edits:
+  - file: src/kinds/_cast.js
+    old: '        const cands = [[S[0]*sgn, S[1]*sgn], [Math.sign(S[0]*sgn) || 1, 0]];'
+    new: '        const cands = [[S[0]*sgn, S[1]*sgn]];'
+- name: FK3b happy and neutral brows drawn as straight bars again
+  gaps: R9-frown
+  k: test_faces_do_not_frown_on_happy_or_neutral_lines
+  edits:
+  - file: src/kinds/_cast.js
+    old: '        const bp = arch > .01 ?'
+    new: '        const bp = arch > 99 ?'
+- name: FK3c a say's mood does not reach the human face
+  gaps: R9-frown
+  k: test_say_mood_reaches_the_face_without_life
+  edits:
+  - file: src/kinds/human.js
+    old: "    const mood = pose.mood || look.mood || 'happy';"
+    new: "    const mood = look.mood || 'happy';"
+- name: FK3d brow_mood reads the face frame only
+  gaps: R9-frown
+  k: tests/test_gate.py::test_brow_mood_reads_the_brow_on_the_screen_at_the_review_moments
+  edits:
+  - file: src/checks/brow_mood.py
+    old: '            elif m.get("browScreen") is not None and m["browScreen"] < ctx.measure.BROW_MIN:'
+    new: '            elif False:'
+- name: FK3e brow_mood measures the keyframes only
+  gaps: R9-frown
+  k: tests/test_gate.py::test_brow_mood_reads_the_brow_on_the_screen_at_the_review_moments
+  edits:
+  - file: src/checks/brow_mood.py
+    old: '    for t in moments(ctx):'
+    new: '    for t in ctx.keyframes():'
+# Mutations for docs/gaps.md rows FK* (round 9's fault kinds, lanes fk1-fk3; tools/mutate.py loads every
+# tools/mutations/*.yaml as one list). Same entry shape as every area file.
+- name: FK1a drawn-in feet test off
+  gaps: FK1a
+  k: tests/test_fk1_drawn_in.py::test_feet_behind_a_nearer_fence_read_as_standing_in_it
+  edits:
+  - file: src/rules/interpenetration.js
+    old: '&& feet.every((f, i) => front.some(x => x.m > near(f) && inH(fs[i], x.H)));'
+    new: '&& false;'
+- name: FK1b drawn-in judged by the edit off
+  gaps: FK1a
+  k: tests/test_fk1_drawn_in.py::test_the_edit_refuses_a_camera_that_draws_feet_in_a_prop
+  edits:
+  - file: src/rules/interpenetration.js
+    old: for (const w of withView(c, () => drawnIn(W, t, builtAt(t), seen, c, hid, frameBox(c.c, c.e, VW, VH)))) (hits[w] = hits[w] || 0), hits[w]++;
+    new: ''
+- name: FK1c seated body exempt off
+  gaps: FK1a
+  k: tests/test_fk1_drawn_in.py::test_a_seated_body_behind_a_table_is_not_drawn_in
+  edits:
+  - file: src/rules/interpenetration.js
+    old: if (!A || q.off || (q.sit || 0) > .5 || (q.alt || 0) > 1) continue;
+    new: if (!A || q.off || (q.alt || 0) > 1) continue;
+- name: FK1d feet out of the frame judged
+  gaps: FK1a
+  k: tests/test_fk1_drawn_in.py::test_feet_out_of_the_frame_are_not_drawn_in
+  edits:
+  - file: src/rules/interpenetration.js
+    old: if (vb && fs.some(v => v[0] < vb[0] || v[0] > vb[0] + vb[2] || v[1] < vb[1] || v[1] > vb[1] + vb[3])) continue;
+    new: ''

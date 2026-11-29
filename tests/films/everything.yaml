@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=../../schema/film.schema.json
+# Every action and every camera preset at least once (tests/test_film.py).
+title: Everything
+set: street_corner
+props:
+  - {id: box, type: mailbox, at: [40, 60], z: 1}
+cast:
+  ana: {from: ada}
+  ben: {from: leo}
+  rex: {from: rex, at: bin.front}
+  pip: {from: pip, at: tree.top}
+  kit: {kind: human, seed: 7, at: [200, 118]}
+action:
+  - {who: ana, do: enter, from: left, to: box.front}
+  - {who: ben, do: enter, from: right, to: lamp1.front, at: .5}
+  - {who: rex, do: follow, target: ana, at: .2, dur: 8}
+  - {who: ana, do: open, what: box.door}
+  - {who: ana, do: take, what: box.letter}
+  - {who: ana, do: close, what: box.door}
+  - {who: ana, do: walk, to: ben}
+  - {who: ana, do: give, to: ben}
+  - {who: ben, do: say, text: "Thank you!", to: ana, after: prev}
+  - {who: ana, do: nod}
+  - {who: ben, do: look, at: ana}
+  - {who: ben, do: keys, track: {nod: [[0, 0], [.25, 1], [.5, 0]]}, with: prev}   # inside the look (0.5 s): the timing stays
+  - {who: ana, do: point, at: bakery}
+  - {who: ben, do: put, to: bench.seat_l, after: prev}
+  - {who: ana, do: wave, to: ben}
+  - {who: ana, do: walk, to: bakery.front, with: prev}
+  - {who: ben, do: sit, on: bench.seat, delay: 2}
+  - {who: ben, do: stand}
+  - {who: ana, do: jump}
+  - {who: ana, do: turn, to: car}
+  - {who: ana, do: face, to: ben}
+  - {who: ana, do: reach, at: lamp1.base}
+  - {who: ana, do: run, to: crossing.start}
+  - {do: set, what: bakery.awning, to: 1, at: 3}
+  - {who: ana, do: wait, dur: .5}
+  - {who: ana, do: exit, to: right}
+  - {who: car, do: drive, to: main_road.end, at: 4}
+  - {who: pip, do: fly, to: lamp2.top, at: 6}
+  - {who: kit, do: wander, area: [172, 100, 232, 135], at: 0}
+cameras:
+  wide: {preset: master}
+  around: {preset: wide, who: ana}
+  main: {preset: follow, who: ana}
+  close: {preset: closeup, who: ana}
+  hands: {preset: closeup, who: ana, on: box.letter}
+  mid: {preset: medium, who: ben}
+  low: {preset: low, who: ana}
+  eye: {preset: eye_level, who: ben}
+  map: {preset: top}
+  back: {preset: reverse, who: ana}
+  pair: {preset: two_shot, who: [ana, ben]}
+  ots: {preset: over_shoulder, who: ben, at: ana}
+  spin: {preset: orbit}
+  push: {preset: dolly_in, who: ben}
+  rise: {preset: crane, who: ana}
+  rail: {preset: tracking, who: ana}
+  track: {preset: rail, path: [bench.front, bakery.front, [140, 60]], look: ana, who: ana, from: 2, to: 8}
+  hand: {keys: [{t: 0, yaw: 60, pitch: 30, c: bench.front, e: 60}, {t: 10, yaw: 90, pitch: 20, c: follow, e: 40}], who: ben}
+edits:
+  cut: {auto: true, seed: 3}

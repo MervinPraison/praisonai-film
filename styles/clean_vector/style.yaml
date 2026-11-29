@@ -1,0 +1,7 @@
+name: clean_vector
+api_version: 1
+version: 1.0.0
+author: praisonai-motion
+doc: Crisp modern editorial vector style with clean cel-shading, hairline or lineless strokes, and flat pill bubbles
+entry: style.js
+css: style.css

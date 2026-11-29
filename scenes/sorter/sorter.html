@@ -1,0 +1,636 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Message sorter</title>
+<style>
+  html,body{margin:0;padding:0!important;overflow:hidden;background:#f2efe7}
+  body > header, .controls, .made-with, #readout, .actions, .stats, .idea{display:none!important}
+  .stage{position:fixed!important;inset:0;max-width:none!important;width:100vw!important;height:100vh}
+  #fig{position:absolute;inset:0;width:100vw!important;height:100vh!important;max-width:none!important;margin:0!important;cursor:default}
+  #mail{position:fixed;z-index:5;background:#fffaf0;border:4px solid #231e16;border-radius:22px;box-shadow:8px 8px 0 #231e16;
+    font-family:"Inter","Helvetica Neue",Arial,sans-serif;color:#231e16;opacity:0;transform-origin:50% 0%}
+  #mail .k{font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#cf5038}
+  #mail .b{font-weight:600;line-height:1.22;margin-top:10px}
+  .f16 #mail{left:70px;top:70px;width:640px;padding:26px 32px}
+  .f16 #mail .k{font-size:28px} .f16 #mail .b{font-size:44px}
+  .f9 #mail{left:70px;top:230px;width:940px;padding:30px 38px}
+  .f9 #mail .k{font-size:34px} .f9 #mail .b{font-size:56px}
+  #mail.strip{left:50%!important;top:36px!important;width:auto!important;max-width:1700px;padding:16px 30px!important;display:flex;gap:18px;align-items:baseline;transform-origin:50% 0}
+  #mail.strip .b{margin-top:0;font-size:40px!important;white-space:nowrap} #mail.strip .k{font-size:28px!important;white-space:nowrap}
+  .f9 #mail.strip{display:block;width:940px!important;max-width:940px;top:230px!important} .f9 #mail.strip .b{white-space:normal;font-size:52px!important;margin-top:8px}
+</style>
+</head><body>
+<script src="../../src/fonts.js"></script>
+<script src="../../src/engine.js"></script>
+<script>
+/* Message sorter: the central metaphor of the Gemini Decisions API video.
+   How the (imaginary) machine works, step by step:
+     1. customer messages (envelopes) drop into the HOPPER on top
+     2. inside, the BRAIN reads one message and answers a question (MOOD? / REFUND?) by picking one option;
+        it writes no words
+     3. the GAUGE on the front shows how sure it is (0-100%); the line at 80% is the owner's "pick a line" rule
+     4. the envelope leaves through the SLOT, slides down the CHUTE onto the SPOUT, which turns to the chosen TRAY
+     5. sure answers (80% or more) go to ANGRY / HAPPY / REFUND; an unsure one goes to the tray where A PERSON CHECKS
+   Values are the real full.py results (facts.yaml gd.m.full_*): thank-you happy 100% / no 99% / In a few days,
+   sarcastic late refund angry 96%, broken parcel refund no 56%.
+   Parts: case (cabinet body, rounded profile, left decal), hopper (metal funnel), front (gauge dial with zones,
+   80% line, needle on a hub, readout screen, question sign, status lamp, output slot), chute, hub post, turning spout,
+   four open trays, the person beside the last tray, the board it all stands on; see-through: three question cards,
+   the message being read, the reading beams.
+   x = depth (front face at x = 60), y = width (+y = viewer-left), z = up. */
+const CW = 60, CD = 120, CH = 95, BASE = 3;
+const OUT = rrUV(0, BASE, CD, CH, 9);
+const HUB = [80, 60], HUBZ = 17, SLOT = [60, 60, 22.5];
+const SET_A = [   // the hook's piles: angry, happy, money back, and the tray where a person checks
+  { id:'angry',  label:'ANGRY',           a: 60, dy: 3.2, m: PALS.tomato },
+  { id:'happy',  label:'HAPPY',           a: 20, dy: 1.6, m: PALS.mint },
+  { id:'money',  label:'MONEY|BACK',      a:-20, dy: .8, m: PALS.mustard },
+  { id:'person', label:'A PERSON CHECKS', a:-60, m: PALS.blush },
+];
+const SET_MOOD = [  // the full run: the mood question's three answers, and the person
+  { id:'angry',   label:'ANGRY',           a: 60, dy: 3.2, m: PALS.tomato },
+  { id:'neutral', label:'NEUTRAL',         a: 20, dy: 1.6, m: matOf('#d9d2c2') },
+  { id:'happy',   label:'HAPPY',           a:-20, dy: .8, m: PALS.mint },
+  { id:'person',  label:'A PERSON CHECKS', a:-60, m: PALS.blush },
+];
+const SET_RULES = [  // section 11: does a comment break your rules? (an example, not a test)
+  { id:'ok',     label:'OK',              a: 50, dy: 2.4, m: PALS.mint },
+  { id:'breaks', label:'BREAKS|RULES',    a:  0, dy: 1.2, m: PALS.tomato },
+  { id:'person', label:'A PERSON CHECKS', a:-60, m: PALS.blush },
+];
+const SET_PHOTO = [  // section 11: Google's demo app, is a delivered parcel damaged? (not tested by us)
+  { id:'ok',      label:'OK',              a: 50, dy: 2.4, m: PALS.mint },
+  { id:'damaged', label:'DAMAGED',         a:  0, dy: 1.2, m: PALS.tomato },
+  { id:'person',  label:'A PERSON CHECKS', a:-60, m: PALS.blush },
+];
+const TR = 47, TS = 13, TZ0 = BASE, TZ1 = 14;
+let TRAYS = SET_A;
+function setTrays(set){ TRAYS = set; TRAYS.forEach(t => { const r = t.a*Math.PI/180; t.c = [HUB[0] + TR*Math.cos(r), HUB[1] + TR*Math.sin(r)]; }); }
+setTrays(SET_A);
+const trayOf = id => TRAYS.find(t => t.id === id);
+const PAPER = { l:'#fffaf0', m:'#ece4d2', d:'#c9bfa8' };
+const SCREEN = '#1d2a26', GLOW = '#8af0ae', AMBER = '#ffc24a';
+const BODY = PALS.cobalt;
+const PERSON = [108, -2];
+
+/* ---------- small helpers ---------- */
+const clamp01 = v => Math.max(0, Math.min(1, v));
+const seg = (t, a, b) => clamp01((t - a) / (b - a));
+const p3o = k => 1 - Math.pow(1 - k, 3);
+const lerp = (a, b, k) => a + (b - a)*k;
+const lerp3 = (a, b, k) => [0,1,2].map(i => lerp(a[i], b[i], k));
+const add = (a, b) => [a[0]+b[0], a[1]+b[1], a[2]+b[2]], mul = (a, s) => a.map(v => v*s);
+const bbox = pts => [[0,1,2].map(i => Math.min(...pts.map(p => p[i]))), [0,1,2].map(i => Math.max(...pts.map(p => p[i])))];
+let PXU = 1;                              // drawing units per screen pixel (set by the camera each frame)
+
+function sphere(c, r, m, w = 1.1){
+  const rings = []; for (let la = -90; la <= 90; la += 22.5){ const a = la*Math.PI/180;
+    rings.push(on(PZ(c[2] + r*Math.sin(a)), ellUV(c[0], c[1], Math.max(.01, r*Math.cos(a)), Math.max(.01, r*Math.cos(a)), 20))); }
+  let s = ''; for (let i = 0; i < rings.length - 1; i++) s += loft(rings[i], rings[i+1], n => toneI(n, m));
+  return s + hullInk(rings.flat(), w);
+}
+/* an envelope: centre c, long axis along yaw ang (deg), tipped down by slope (deg) */
+let QUIET = false;        // quiet: no drawn lettering (signs, readouts, board words, tray labels); the plates stay (17 Nov 2026, reel R1)
+let ITEM_KIND = 'mail';   // 'mail' = envelopes, 'parcel' = cardboard boxes (the photo scene)
+function envelope(c, ang, slope = 0, stamp = '#cf5038', hi = false, kind = ITEM_KIND){
+  const a = ang*Math.PI/180, s = slope*Math.PI/180;
+  const u = [Math.cos(a)*Math.cos(s), Math.sin(a)*Math.cos(s), -Math.sin(s)], v = [-Math.sin(a), Math.cos(a), 0], n = norm(cross(u, v));
+  const PARCEL = kind === 'parcel', L = PARCEL ? 5.6 : 6.8, Wd = PARCEL ? 4.6 : 4.7, T = PARCEL ? 2.3 : .55;
+  if (PARCEL) c = add(c, [0, 0, 1.6]);
+  const cn = (su, sv, sn) => add(add(add(c, mul(u, su*L)), mul(v, sv*Wd)), mul(n, sn*T));
+  const top = [cn(-1,-1,1), cn(1,-1,1), cn(1,1,1), cn(-1,1,1)], bot = [cn(-1,-1,-1), cn(1,-1,-1), cn(1,1,-1), cn(-1,1,-1)];
+  const P2 = PARCEL ? (stamp === 'dmg' ? { l:'#b98a55', m:'#9a6f40', d:'#6b4a28' } : { l:'#e0b27a', m:'#c99a5b', d:'#94683a' }) : hi ? { l:'#fff4c2', m:'#f3e3a0', d:'#cdbb72' } : PAPER;
+  let svg = '';
+  for (let i = 0; i < 4; i++){ const q = [top[i], top[(i+1)%4], bot[(i+1)%4], bot[i]], nn = norm(cross(sub(q[1], q[0]), sub(q[3], q[0])));
+    const out = dot(nn, sub(avg(q), c)) < 0 ? nn.map(x => -x) : nn; if (vis(out)) svg += shape(q, toneI(out, P2), .7); }
+  if (vis(n) && PARCEL){ svg += shape(top, toneI(n, P2), 1.1);
+    svg += shape([cn(-1,-.18,1.02), cn(1,-.18,1.02), cn(1,.18,1.02), cn(-1,.18,1.02)], '#e9dcc0', .5);            // tape
+    if (stamp === 'dmg') svg += line([cn(-.7,-.8,1.05), cn(-.2,-.2,1.05), cn(-.45,.3,1.05), cn(.2,.85,1.05)], 1.6)   // a crushed corner: crease lines
+      + line([cn(.35,-.85,1.05), cn(.7,-.3,1.05)], 1.3); }
+  else if (vis(n)){ svg += shape(top, toneI(n, P2), 1.1);
+    const tip = cn(.15, 0, 1.05); svg += line([cn(-1,-1,1.05), tip, cn(-1,1,1.05)], .9);
+    svg += shape([cn(.55,.35,1.08), cn(.85,.35,1.08), cn(.85,.75,1.08), cn(.55,.75,1.08)], stamp, .6); }
+  else if (vis(n.map(x => -x))) svg += shape(bot, toneI(n.map(x => -x), P2), 1.1);
+  return { box: bbox([...top, ...bot]), svg };
+}
+/* an open trough from a to b (floor w wide, walls hgt high); contents drawn on the floor, between its walls */
+function trough(a, b, w, hgt, m, contents = ''){
+  const d = norm(sub(b, a)), sd = norm(cross(d, [0,0,1])), hw = w/2;
+  const fl = [add(a, mul(sd, hw)), add(b, mul(sd, hw)), add(b, mul(sd, -hw)), add(a, mul(sd, -hw))];
+  const wall = sg => { const o = mul(sd, sg*hw); return [add(a, o), add(b, o), add(add(b, o), [0,0,hgt]), add(add(a, o), [0,0,hgt])]; };
+  const nearSg = vis(sd) ? 1 : -1;
+  let s = shape(wall(-nearSg), toneI(mul(sd, nearSg), m), .8);                // far wall, inner face
+  s += shape(fl, toneI([0,0,1], { l:m.m, m:m.m, d:m.d }), .9);
+  s += contents;
+  s += shape(wall(nearSg), toneI(mul(sd, nearSg), m), .9);                    // near wall, outer face
+  const capB = vis(d) ? b : a, cap = [add(capB, mul(sd, hw)), add(capB, mul(sd, -hw)), add(add(capB, mul(sd, -hw)), [0,0,hgt]), add(add(capB, mul(sd, hw)), [0,0,hgt])];
+  s += shape(cap, toneI(vis(d) ? d : mul(d, -1), m), .8);
+  return s;
+}
+/* an open tray: far inner walls, floor, contents, near outer walls, rim */
+function tray(t, contents){
+  const [cx, cy] = t.c, x0 = cx - TS, x1 = cx + TS, y0 = cy - TS, y1 = cy + TS, m = t.m;
+  const W4 = [
+    { n:[1,0,0],  q:[[x1,y0,TZ0],[x1,y1,TZ0],[x1,y1,TZ1],[x1,y0,TZ1]] },
+    { n:[-1,0,0], q:[[x0,y0,TZ0],[x0,y1,TZ0],[x0,y1,TZ1],[x0,y0,TZ1]] },
+    { n:[0,1,0],  q:[[x0,y1,TZ0],[x1,y1,TZ0],[x1,y1,TZ1],[x0,y1,TZ1]] },
+    { n:[0,-1,0], q:[[x0,y0,TZ0],[x1,y0,TZ0],[x1,y0,TZ1],[x0,y0,TZ1]] } ];
+  let s = '';
+  for (const w of W4) if (!vis(w.n)) s += shape(w.q, mix(toneI(w.n.map(v => -v), m), '#000000', .12), .8);
+  s += fill(pd(on(PZ(TZ0 + .6), rectUV(x0, y0, x1, y1))), m.d);
+  s += contents;
+  for (const w of W4) if (vis(w.n)) s += shape(w.q, tone(w.n, m), 1);
+  if (!QUIET && t.id !== 'person' && vis([1,0,0])){ const ls = t.label.split('|');
+    if (ls.length === 1) s += tx(x1 + .3, cy + (t.dy || 0), TZ0 + 2.6, t.label, t.label.length > 6 ? 4.8 : 5.4, INK, 800);
+    else s += tx(x1 + .3, cy + (t.dy || 0), TZ0 + 6.4, ls[0], 5.0, INK, 800) + tx(x1 + .3, cy + (t.dy || 0), TZ0 + 1.5, ls[1], 5.0, INK, 800); }
+  s += ink(pd(on(PZ(TZ1), rectUV(x0, y0, x1, y1))), 1.4) + hullInk([[x0,y0,TZ0],[x1,y1,TZ1],[x0,y1,TZ0],[x1,y0,TZ0],[x0,y0,TZ1],[x1,y1,TZ0],[x0,y1,TZ1],[x1,y0,TZ1]], 2.2);
+  return { box: [[x0, y0, TZ0], [x1, y1, TZ1]], svg: s };
+}
+/* a flat screen-space pill with a leader to a 3D point; sizes in screen px */
+function pill(p3, dxPx, dyPx, text, bg, fsPx = 34, on = true, align = 'middle'){
+  const u = PXU, [X, Y] = P(...p3), fs = fsPx*u, h = fs*1.75, w = text.length*fs*.71 + fs*1.4;
+  let cx = X + dxPx*u, cy = Y + dyPx*u;
+  if (align === 'start') cx += w/2;
+  const ex = cx, ey = cy + (dyPx < 0 ? h/2 : -h/2);
+  return `<g opacity="${on ? 1 : .55}"><path d="M${f(X)} ${f(Y)}L${f(ex)} ${f(ey)}" stroke="${INK}" stroke-width="${f(3*u)}" style="stroke-width:${f(3*u)}" fill="none"/>`
+    + `<circle cx="${f(X)}" cy="${f(Y)}" r="${f(6*u)}" fill="${INK}"/>`
+    + `<rect x="${f(cx - w/2)}" y="${f(cy - h/2)}" width="${f(w)}" height="${f(h)}" rx="${f(h/2)}" fill="${bg}" stroke="${INK}" style="stroke-width:${f(3.5*u)}"/>`
+    + `<text x="${f(cx)}" y="${f(cy + fs*.36)}" font-size="${f(fs)}" text-anchor="middle" font-family="Inter,Helvetica Neue,Arial,sans-serif" font-weight="800" letter-spacing=".03em" fill="${INK}">${text}</text></g>`;
+}
+
+function chipAt(xPx, yPx, text, bg, fsPx = 40, anchor = 'middle'){
+  const vb = document.getElementById('fig').viewBox.baseVal, u = PXU, fs = fsPx*u, h = fs*1.8, w = text.length*fs*.71 + fs*1.5;
+  let cx = vb.x + xPx*u; const cy = vb.y + yPx*u; if (anchor === 'start') cx += w/2; if (anchor === 'end') cx -= w/2;
+  return `<rect x="${f(cx - w/2)}" y="${f(cy - h/2)}" width="${f(w)}" height="${f(h)}" rx="${f(h/2)}" fill="${bg}" stroke="${INK}" style="stroke-width:${f(4*u)}"/>`
+    + `<text x="${f(cx)}" y="${f(cy + fs*.36)}" font-size="${f(fs)}" text-anchor="middle" font-family="Inter,Helvetica Neue,Arial,sans-serif" font-weight="800" letter-spacing=".03em" fill="${INK}">${text}</text>`;
+}
+/* ---------- the route an envelope takes out of the slot ---------- */
+function spoutEnd(aDeg){ const r = aDeg*Math.PI/180; return [HUB[0] + 33*Math.cos(r), HUB[1] + 33*Math.sin(r), 14]; }
+function routePos(u, aDeg, t, stack){
+  // u 0..1: 0-.3 chute, .3-.75 spout, .75-1 drop into the tray
+  const A = [SLOT[0] + 1, SLOT[1], SLOT[2] + 1.2], B = [HUB[0], HUB[1], HUBZ + 1.4], E = add(spoutEnd(aDeg), [0,0,1.4]);
+  const T = [...t.c, TZ0 + 1.6 + stack*1.4];
+  if (u < .3){ const k = u/.3; return { p: lerp3(A, B, k), ang: 0, slope: 14, on: 'chute' }; }
+  if (u < .75){ const k = (u - .3)/.45; return { p: lerp3(B, E, k), ang: aDeg, slope: 8, on: 'spout' }; }
+  const k = (u - .75)/.25; const p = lerp3(E, T, k); p[2] += Math.sin(k*Math.PI)*2.5;
+  return { p, ang: aDeg, slope: 8*(1 - k), on: 'tray' };
+}
+
+/* ---------- see-through: the brain ---------- */
+const CARDS = [
+  { q:'MOOD?',   opts:['HAPPY','NEUTRAL','ANGRY'],              y0: 82, y1: 116 },
+  { q:'REFUND?', opts:['YES','NO'],                             y0: 43, y1: 77 },
+  { q:'REPLY?',  opts:['IN A FEW DAYS','TODAY','RIGHT NOW'],    y0: 4,  y1: 38 } ];
+const CX = 36, CZ0 = 18, CZ1 = 80;
+function brain(st, k){
+  const b = st.brain || { lit: [], read: 0 };
+  let s = '';
+  // the message being read, held under the hopper's throat on a bracket
+  const ec = [30, 60, 88];
+  s += box(26, 52, 84.6, 34, 68, 85.6, METAL, toneI, .6);
+  s += rod([30, 60, 85.6], [30, 60, 94], .8, METAL, toneI, .5);
+  // reading beams to each card
+  CARDS.forEach((c, i) => { const yc = (c.y0 + c.y1)/2, on = b.read > i/3;
+    if (on) s += `<path d="${pd([ec, [CX, yc, CZ1]], false)}" stroke="#ffcf3a" style="stroke-width:${f(9*PXU)}" opacity=".55" fill="none" stroke-linecap="round"/>`
+      + `<path d="${pd([ec, [CX, yc, CZ1]], false)}" stroke="#231e16" style="stroke-width:${f(2*PXU)}" stroke-dasharray="${f(10*PXU)} ${f(8*PXU)}" fill="none"/>`; });
+  s += envelope(ec.map((v, i) => i === 2 ? v + 1.8 : v), 0, 0, '#43c25c', b.read > 0).svg;
+  // three question cards standing on rails, facing the front
+  s += box(CX - 3, 4, CZ0 - 2, CX + 3, 116, CZ0, METAL, toneI, .7);
+  CARDS.forEach((c, i) => {
+    const pick = b.lit[i];
+    s += box(CX - .6, c.y0, CZ0, CX + .6, c.y1, CZ1, CERAMIC, toneI, 1.1);
+    const X = CX + .7, yc = (c.y0 + c.y1)/2;
+    if (!QUIET) s += tx(X, yc, CZ1 - 9, c.q, 6.2, INK, 800);
+    c.opts.forEach((o, j) => { const z = CZ1 - 20 - j*9.5, isPick = pick && pick.opt === j;
+      const r = rectUV(c.y0 + 2, z - 2.6, c.y1 - 2, z + 4.6);
+      s += shape(on(PX(X), r), isPick ? '#ffcf3a' : '#efe9da', isPick ? 1.2 : .6);
+      if (!QUIET) s += tx(X + .05, yc, z - .1, o, o.length > 9 ? 3.3 : 4.4, isPick ? INK : '#8a8170', 800); });
+    if (pick) s += shape(on(PX(X), rectUV(c.y0 + 4, CZ0 + 2.5, c.y1 - 4, CZ0 + 11.5)), SCREEN, 1)
+      + (QUIET ? '' : tx(X + .05, yc, CZ0 + 4.4, pick.pct, 7.4, GLOW, 800));
+  });
+  return s;
+}
+
+/* ---------- the scene ---------- */
+function scene(st, m){
+  m = BODY;
+  const FRONT = facing([1,0,0]), LEFT = facing([0,1,0]);
+  let s = board(-8, -16, 148, 130, BASE, 7);
+  // shadows: the machine (case + hopper), each tray, the person
+  const caseP = [...on(PX(0), OUT), ...on(PX(CW), OUT), ...on(PZ(128), ellUV(30, 60, 25, 32, 12))];
+  s += castShadow(caseP, BASE, boardTop(-8, -16, 148, 130, BASE, 7));
+  for (const t of TRAYS) s += castShadow(on(PZ(TZ1), rectUV(t.c[0]-TS, t.c[1]-TS, t.c[0]+TS, t.c[1]+TS)), BASE, boardTop(-8, -16, 148, 130, BASE, 7));
+  s += castShadow([[PERSON[0]-4, PERSON[1]-4, 52], [PERSON[0]+4, PERSON[1]+4, 52], [PERSON[0]-4, PERSON[1]+4, BASE], [PERSON[0]+4, PERSON[1]-4, BASE]], BASE, boardTop(-8, -16, 148, 130, BASE, 7));
+
+  /* the case and everything on its front */
+  let body = '';
+  if (FRONT){
+    body += fill(pd(on(PX(CW), OUT)), tone([1,0,0], m));
+    const F = (y, z) => [CW + .3, y, z];
+    // question sign
+    body += shape(on(PX(CW + .25), rrUV(36, 84, 84, 92.5, 2)), SCREEN, 1.2);
+    if (st.q && !QUIET) body += tx(CW + .35, 60, 85.6, st.q, st.q.length > 10 ? 5.4 : 6.6, GLOW, 800);
+    // gauge: bezel, dial, zones, 80% line, ticks, needle
+    const GC = [60, 63], GR = 19;
+    body += shape(on(PX(CW + .25), [...arcUV(GC[0], GC[1], GR + 3, 0, 180, 20), [GC[0] - GR - 3, GC[1] - 3], [GC[0] + GR + 3, GC[1] - 3]]), CERAMIC.m, 1.4);
+    body += shape(on(PX(CW + .3), [...arcUV(GC[0], GC[1], GR, 0, 180, 20)]), '#fffaf0', 1);
+    const band = (v0, v1, col) => { const a0 = 180*v0, a1 = 180*v1, n = 12;
+      const outer = arcUV(GC[0], GC[1], GR - 1, a0, a1, n), inner = arcUV(GC[0], GC[1], GR - 6, a1, a0, n);
+      return fill(pd(on(PX(CW + .34), [...outer, ...inner])), col); };
+    body += band(0, .8, '#f3a6bb') + band(.8, 1, '#71b693');
+    for (let i = 0; i <= 10; i++){ const a = 180*i/10*Math.PI/180, r0 = i % 5 ? GR - 3 : GR - 7;
+      body += line([F(GC[0] + r0*Math.cos(a), GC[1] + r0*Math.sin(a)), F(GC[0] + (GR - 1)*Math.cos(a), GC[1] + (GR - 1)*Math.sin(a))], i % 5 ? .8 : 1.2); }
+    { const a = 180*.8*Math.PI/180; body += line([F(GC[0] + (GR - 8)*Math.cos(a), GC[1] + (GR - 8)*Math.sin(a)), F(GC[0] + (GR + 2.5)*Math.cos(a), GC[1] + (GR + 2.5)*Math.sin(a))], 2.6); }
+    if (!QUIET) body += tx(CW + .4, 39.4, 77.2, '80%', 4.6, INK, 800);
+    const na = 180*st.needle*Math.PI/180;
+    if (!st.noNeedle) body += `<path d="${pd([[CW + .5, GC[0], GC[1]], [CW + .5, GC[0] + (GR - 2)*Math.cos(na), GC[1] + (GR - 2)*Math.sin(na)]], false)}" stroke="${INK}" style="stroke-width:${f(9*PXU)}" stroke-linecap="round" fill="none"/>`
+      + `<path d="${pd([[CW + .5, GC[0], GC[1]], [CW + .5, GC[0] + (GR - 2)*Math.cos(na), GC[1] + (GR - 2)*Math.sin(na)]], false)}" stroke="#e2483d" style="stroke-width:${f(5*PXU)}" stroke-linecap="round" fill="none"/>`;
+    body += shape(on(PX(CW + .55), ellUV(GC[0], GC[1], 2.6, 2.6, 14)), INK, 0);
+    // readout screen
+    body += shape(on(PX(CW + .25), rrUV(24, 36, 96, 52, 2.5)), SCREEN, 1.4);
+    if (st.read && !QUIET) body += tx(CW + .35, 60, 39.4, st.read.text, st.read.text.length > 10 ? 7.6 : 9.6, st.read.col, 800);
+    // status lamp
+    const lampC = st.lamp === 'green' ? '#43c25c' : st.lamp === 'amber' ? AMBER : '#5a5f66';
+    body += shape(on(PX(CW + .3), ellUV(104, 74, 5.2, 5.2, 18)), CERAMIC.m, 1.1) + shape(on(PX(CW + .4), ellUV(104, 74, 3.6, 3.6, 18)), lampC, 1);
+    if (st.lamp !== 'off') body += fill(pd(on(PX(CW + .45), ellUV(103.2, 75, 1.2, 1.2, 10))), '#ffffff', 'opacity=".7"');
+    // output slot
+    body += shape(on(PX(CW + .25), rrUV(50, 19, 70, 27, 1.5)), '#1a1714', 1.3);
+    // screws in the corners of the front
+    for (const [y, z] of [[8, 11], [112, 11], [8, 87], [112, 87]]) body += shape(on(PX(CW + .3), ellUV(y, z, 1.4, 1.4, 10)), METAL.m, .6);
+  }
+  body += extrude(OUT, 0, CW, m);
+  if (LEFT){ const sm = tone([0,1,0], m);
+    body += shape(on(PY(CD + .2), rrUV(10, 40, 50, 64, 5)), mix(sm, '#ffffff', .25), 1.2);
+    if (!QUIET) body += txY(30, CD + .3, 48.5, 'SORTER', 8.5, mix(sm, '#000000', .5), 800);
+    let v = ''; for (let z = 18; z <= 30; z += 4) v += pd([[12, CD + .2, z], [48, CD + .2, z]], false);
+    body += `<path d="${v}" fill="none" stroke="${INK}" stroke-width="1.2" opacity=".6"/>`; }
+  if (FRONT) body += ink(pd(on(PX(CW), OUT)), 2.2);
+  body += hullInk([...on(PX(0), OUT), ...on(PX(CW), OUT)], 2.8);
+  const k = ease(st.xr || 0);
+  // the front (gauge, screens) fades out first, then the brain fades in, so the two never overlap as text on text
+  if (k > 0) body = xrGhost(`<g opacity="${f(Math.max(0, 1 - 1.6*k))}">${body}</g>`, '', k, OUT, 0, CW, m) + `<g opacity="${f(Math.max(0, (k - .45)/.55))}">${brain(st, k)}</g>`;
+
+  /* hopper: a metal funnel on the top, envelopes inside it */
+  const HA = on(PZ(CH), ellUV(30, 60, 9, 12, 24)), HB = on(PZ(128), ellUV(30, 60, 25, 32, 24));
+  let inHop = ''; for (let i = 0; i < st.hopper; i++){ const z = 110 + i*3.4, wob = [0, 9, -7, 4, -11][i % 5];
+    inHop += envelope([30 + [-2, 3, -1, 2, 0][i % 5], 60 + [2, -3, 1, -2, 0][i % 5], z], 90 + wob, [4, -6, 3, -3, 5][i % 5], ['#cf5038','#43c25c','#5a82c6','#d49c1f','#d8869c'][i % 5], st.hiTop && i === st.hopper - 1).svg; }
+  let hop = openShell(HA, HB, n => toneI(n, METAL), inHop) + ink(pd(HB), 1.6) + hullInk([...HA, ...HB], 2.4);
+  hop = `<g opacity="${f(1 - .55*k)}">${hop}</g>`;
+
+  /* chute, hub, spout, and the envelope riding them */
+  const mv = st.mv, env = mv ? envelope(mv.p, mv.ang, mv.slope, mv.stamp, true) : null;
+  const ch = trough([SLOT[0], SLOT[1], SLOT[2]], [HUB[0] - 2, HUB[1], HUBZ + .5], 13, 3, METAL, mv && mv.on === 'chute' ? env.svg : '');
+  const hub = cyl(HUB[0], HUB[1], BASE, HUBZ, 3.4, DARK, toneI, 1);
+  const sp = trough([HUB[0], HUB[1], HUBZ], spoutEnd(st.spoutA), 12, 3, PALS.mustard, mv && mv.on === 'spout' ? env.svg : '');
+  const chuteG = { box: [[CW, 25, BASE], [116, 95, 24]], svg: ch + hub + sp };
+
+  /* trays with their envelopes */
+  const parts = [{ box: [[0, 0, 0], [CW, CD, CH]], svg: body }, { box: [[5, 28, CH], [55, 92, 128]], svg: hop }, chuteG];
+  for (const t of TRAYS){ let c = '';
+    for (let i = 0; i < (st.trays[t.id] || 0); i++) c += envelope([t.c[0] + [0, 1, -1][i % 3], t.c[1] + [0, -1, 1][i % 3], TZ0 + 1.6 + i*1.4], t.a + [0, 12, -9][i % 3], 0, (st.trayStamp && st.trayStamp[t.id]) || '#5a82c6').svg;
+    if (mv && mv.on === 'tray' && mv.tray === t.id) c += env.svg;
+    if (st.person && st.person.holding && t.id === 'person') c = '';
+    parts.push(tray(t, c)); }
+
+  /* the person who checks unsure messages */
+  { const [px, py] = PERSON, pr = st.person || { arm: 0, holding: false }, SKIN = { l:'#f6c9a4', m:'#dca47e', d:'#9c6a49' }, SHIRT = PALS.cobalt, TROUS = DARK;
+    let ps = '';
+    ps += rod([px, py - 2.2, BASE], [px, py - 2.2, 24], 1.8, TROUS, toneI, 1) + rod([px, py + 2.2, BASE], [px, py + 2.2, 24], 1.8, TROUS, toneI, 1);
+    ps += rod([px, py, 23], [px, py, 41], 4.6, SHIRT, toneI, 1.6);
+    const sh = [px, py + 4.6, 39], reach = lerp3([px + 1, py + 6.5, 26], [px + 3, py + 12, 46], pr.arm);
+    ps += rod([px, py - 4.6, 39], [px + 1, py - 6.5, 26], 1.4, SHIRT, toneI, 1);
+    ps += rod(sh, reach, 1.4, SHIRT, toneI, 1);
+    ps += sphere([px, py, 47], 5.4, SKIN, 1.6);
+    ps += sphere(reach, 1.6, SKIN, .8);
+    if (pr.holding) ps += envelope(add(reach, [1, 2, 4]), 70, -30, '#e2483d', true, 'mail').svg;
+    parts.push({ box: [[px - 6, py - 7, BASE], [px + 6, py + 7, 53]], svg: ps }); }
+
+  s += byDepth(parts);
+  /* an envelope falling into the hopper, above everything */
+  for (const fe of st.fall || []) s += envelope(fe.p, fe.ang, fe.slope, fe.stamp, fe.hi).svg;
+  /* labels on the trays */
+  if (st.pills){ const PP = st.pills, t = trayOf('person'), lit = PP.lit === 'person';
+    const off = PP.fmt === '9' ? (PP.off9 || [-30, 270]) : (PP.off16 || [30, 190]);
+    if (PP.fmt === '9'){   // 9:16: lead from the tray's right corner straight down, so the line passes right of the HAPPY / MONEY BACK labels
+      const A = [t.c[0] + TS, t.c[1] - TS + 1, TZ0 + 3], vb = document.getElementById('fig').viewBox.baseVal, Xpx = (P(...A)[0] - vb.x)/PXU;
+      s += pill(A, 815 - Xpx, off[1], t.label, lit ? t.m.l : '#fff4d6', PP.fs || 34, true); }
+    else s += pill([t.c[0] + TS, t.c[1] - 4, TZ0 + 3], off[0], off[1], t.label, lit ? t.m.l : '#fff4d6', PP.fs || 34, true); }
+  if (st.extraPills) s += st.extraPills();
+  return s;
+}
+
+/* ---------- camera: fit a set of 3D points into the frame ---------- */
+const FMT = new URLSearchParams(location.search).get('fmt') === '9' ? '9' : '16';
+document.documentElement.classList.add(FMT === '9' ? 'f9' : 'f16');
+const VW = FMT === '9' ? 1080 : 1920, VH = FMT === '9' ? 1920 : 1080;
+function rectOf(pts, padL = .06, padT = .06, padR = padL, padB = padT, ox = 0, oy = 0){
+  const q = pts.map(p => P(...p)), x0 = Math.min(...q.map(p => p[0])), x1 = Math.max(...q.map(p => p[0])), y0 = Math.min(...q.map(p => p[1])), y1 = Math.max(...q.map(p => p[1]));
+  let w = x1 - x0, h = y1 - y0; const W2 = w/(1 - padL - padR), H2 = h/(1 - padT - padB);
+  let vw = Math.max(W2, H2*VW/VH), vh = vw*VH/VW;
+  const cx = (x0 + x1)/2 + (padR - padL)*vw/2 + ox*vw, cy = (y0 + y1)/2 + (padB - padT)*vh/2 + oy*vh;
+  return [cx - vw/2, cy - vh/2, vw, vh];
+}
+const cube = (x0, y0, z0, x1, y1, z1) => { const o = []; for (const x of [x0, x1]) for (const y of [y0, y1]) for (const z of [z0, z1]) o.push([x, y, z]); return o; };
+let SHOTS = {};
+function makeShots(){
+  const all = cube(-8, -16, 0, 148, 130, 128), tall = cube(-8, -16, 0, 148, 130, 175);
+  if (FMT === '16') SHOTS = {
+    all:   rectOf(all, .05, .06, .05, .05),
+    allMail: rectOf(all, .36, .06, .03, .05),
+    tall:  rectOf(tall, .05, .03, .05, .04),
+    gauge: rectOf(cube(CW, 18, 30, CW, 110, 96), .08, .1, .08, .08),
+    gaugeMail: rectOf(cube(CW, 16, 26, CW, 112, 100), .40, .14, .02, .1),   // right edge stops short of the person (kept whole: fully out)
+    out:   rectOf([...cube(CW, 20, 15, CW, 110, 96), ...cube(80, 8, 0, 136, 110, 14)], .38, .06, .04, .06),
+    person: rectOf([...cube(CW, 30, 20, CW, 110, 96), ...cube(80, -10, 0, 136, 50, 54)], .38, .06, .04, .08),
+    inside: rectOf(cube(0, 0, 0, CW, CD, 128), .06, .05, .06, .05),
+    cards: rectOf(cube(CX, 2, CZ0 - 2, CX, 118, 96), .04, .17, .04, .2),     // bottom pad keeps the person's feet in frame
+    five:  rectOf(cube(20, -10, 3, 140, 122, 104), .04, .14, .04, .03),
+    work:  rectOf(cube(20, -10, 3, 140, 122, 120), .04, .03, .04, .03),
+  };
+  else SHOTS = {
+    all:   rectOf(cube(0, -8, 3, 140, 120, 128), .01, .26, .01, .16),
+    allMail: rectOf(cube(0, -8, 3, 140, 120, 128), .01, .27, .01, .16),
+    tall:  rectOf(cube(0, -8, 3, 140, 120, 178), .01, .14, .01, .16),
+    gauge: rectOf(cube(CW, 10, 26, CW, 112, 100), .03, .3, .03, .3),
+    gaugeMail: rectOf(cube(CW, 10, 26, CW, 112, 100), .03, .3, .03, .12),
+    out:   rectOf(cube(0, -8, 3, 140, 120, 128), .01, .27, .01, .16),
+    person: rectOf(cube(0, -8, 3, 140, 120, 128), .01, .27, .01, .16),
+    inside: rectOf(cube(0, 0, 0, CW, CD, 128), .03, .3, .03, .22),
+    cards: rectOf(cube(CX, 2, CZ0 - 2, CX, 118, 96), .02, .3, .02, .3),
+    five:  rectOf(cube(0, -8, 3, 140, 120, 128), .01, .27, .01, .16),
+    work:  rectOf(cube(0, -8, 3, 140, 120, 128), .01, .2, .01, .2),
+  };
+}
+function camAt(keys, t){
+  let i = 0; while (i < keys.length - 1 && t >= keys[i + 1][0]) i++;
+  const [t0, a, mv] = keys[i]; const r0 = SHOTS[a];
+  if (i === keys.length - 1) return r0;
+  const [t1, b] = keys[i + 1], r1 = SHOTS[b], m0 = mv == null ? 0 : mv;   // keys: [time, shot, seconds the move takes before the next key]
+  const k = m0 ? ease(seg(t, t1 - m0, t1)) : 0;
+  return r0.map((v, j) => lerp(v, r1[j], k));
+}
+
+/* ---------- the four scenes, each a pure function of time ---------- */
+const MSG = {
+  thanks:  'Thank you! The shoes fit perfectly and came a day early.',
+  address: 'Hi, can I change the delivery address for order 4471?',
+  zip:     'The jacket is nice, but the zip broke on day two. I want my money back.',
+  sarcasm: 'Oh great, third week waiting for my refund. Fantastic service.',
+  parcel:  'The parcel arrived broken and nobody answers my emails.',
+};
+function countRead(t, a, b, word, pct, col){
+  const k = p3o(seg(t, a, b)), v = Math.round(pct*k);
+  return { read: { text: k >= 1 ? `${word} ${pct}%` : `${v}%`, col: k >= 1 ? col : GLOW }, needle: pct/100*k, done: k >= 1 };
+}
+
+/* one email through the machine, starting at t0. spec: {q, word, pct, col, tray, stamp, second?: {q, word, pct, col}} */
+function sortOne(t, t0, spec, st){
+  const lt = t - t0; if (lt < 0) return 'wait';
+  const two = !!spec.second, cA = [.1, .75], cB = [1.75, 2.45], turn = two ? [2.55, 2.85] : [.85, 1.15], rt = two ? [2.95, 3.75] : [1.2, 2.0];
+  const tr = trayOf(spec.tray);
+  if (spec.wordOnly){ st.q = spec.q; const on = lt > cA[0]; st.read = on ? { text: lt > cA[1] ? spec.word : '...', col: GLOW } : null; st.needle = 0; st.noNeedle = true; st.lamp = lt > cA[1] ? 'green' : 'off'; }
+  else if (!two || lt < cB[0] - .1){ st.q = spec.q; const c = countRead(t, t0 + cA[0], t0 + cA[1], spec.word, spec.pct, spec.col); st.read = c.read; st.needle = c.needle; st.lamp = c.done ? (spec.pct >= 80 ? 'green' : 'amber') : 'off'; }
+  else { const b = spec.second; st.q = b.q; const c = countRead(t, t0 + cB[0], t0 + cB[1], b.word, b.pct, b.col); st.read = c.read; st.needle = c.needle; st.lamp = c.done ? (b.pct >= 80 ? 'green' : 'amber') : 'off'; }
+  st.spoutA = lerp(st.spoutA, tr.a, ease(seg(t, t0 + turn[0], t0 + turn[1])));
+  const u = seg(t, t0 + rt[0], t0 + rt[1]);
+  if (u > 0 && u < 1){ const r = routePos(u, tr.a, tr, st.trays[tr.id] || 0); st.mv = { ...r, stamp: spec.stamp || '#cf5038', tray: tr.id }; return 'moving'; }
+  if (u >= 1){ st.trays[tr.id] = (st.trays[tr.id] || 0) + 1; st.spoutA = tr.a; return 'done'; }
+  return 'reading';
+}
+const CLIPS = {
+
+  // section 11: comments, does a comment break your rules? yes or no (example messages, no percent: not tested)
+  comments: { dur: 7.5, trays: 'RULES', run(t, st){
+    st.trays = {}; st.spoutA = 0; st.hopper = 3;
+    const SP = [
+      { t0: .3,  m: 'Loved this video, thank you!',            q: 'BREAKS RULES?', word: 'NO',  tray: 'ok',     stamp: '#43c25c', wordOnly: true },
+      { t0: 2.3, m: 'Click my link for free followers!!!',     q: 'BREAKS RULES?', word: 'YES', tray: 'breaks', stamp: '#cf5038', wordOnly: true },
+      { t0: 4.3, m: 'Can you make one about spreadsheets?',    q: 'BREAKS RULES?', word: 'NO',  tray: 'ok',     stamp: '#43c25c', wordOnly: true } ];
+    let cur = null;
+    for (const sp of SP){ const r = sortOne(t, sp.t0, sp, st); if (r === 'wait') break; st.hopper--; cur = sp; }
+    if (!cur){ st.q = 'READY'; st.read = null; st.noNeedle = true; }
+    st.mail = cur ? { kicker: 'A comment (example)', text: cur.m, show: 1, out: 0, strip: true } : null;
+    st.cam = camAt([[0, 'five', 0], [7.5, 'five']], t);
+    st.pills = { fmt: FMT, fs: FMT === '9' ? 40 : 34, off16: [300, -10] };
+    st.extraPills = () => chipAt(FMT === '16' ? VW - 40 : VW/2, FMT === '16' ? VH - 60 : 560, 'EXAMPLE, NOT A TEST', '#fff4d6', FMT === '9' ? 38 : 32, FMT === '16' ? 'end' : 'middle');
+  } },
+  // section 11: photos, Google's own demo app checks if a delivered parcel is damaged (not tested by us)
+  photos: { dur: 7.5, trays: 'PHOTO', items: 'parcel', run(t, st){
+    st.trays = {}; st.spoutA = 0; st.hopper = 2;
+    const SP = [
+      { t0: .4,  m: 'Photo: a parcel left at the door',   q: 'DAMAGED?', word: 'NO',  tray: 'ok',      stamp: 'ok',  wordOnly: true },
+      { t0: 3.0, m: 'Photo: a crushed parcel at the door', q: 'DAMAGED?', word: 'YES', tray: 'damaged', stamp: 'dmg', wordOnly: true } ];
+    let cur = null;
+    for (const sp of SP){ const r = sortOne(t, sp.t0, sp, st); if (r === 'wait') break; st.hopper--; cur = sp; }
+    if (!cur){ st.q = 'READY'; st.read = null; st.noNeedle = true; }
+    st.trayStamp = { ok: 'ok', damaged: 'dmg' };
+    st.mail = cur ? { kicker: "Google's demo app", text: cur.m, show: 1, out: 0, strip: true } : null;
+    st.cam = camAt([[0, 'five', 0], [7.5, 'five']], t);
+    st.pills = { fmt: FMT, fs: FMT === '9' ? 40 : 34, off16: [300, -10] };
+    st.extraPills = () => chipAt(FMT === '16' ? VW - 40 : VW/2, FMT === '16' ? VH - 60 : 560, "GOOGLE'S DEMO, NOT TESTED BY US", '#fff4d6', FMT === '9' ? 38 : 32, FMT === '16' ? 'end' : 'middle');
+  } },
+
+  // hook: three emails, one per spoken word: angry, happy, money back (real full.py results)
+  hook3: { dur: 6.6, trays: 'A', run(t, st){
+    st.trays = {}; st.mail = null; st.fall = []; st.spoutA = 20;
+    const n0 = 3; let inHop = 0;
+    for (let i = 0; i < n0; i++){ const t0 = .05 + i*.28, k = seg(t, t0, t0 + .55);
+      if (k >= 1) inHop++; else if (k > 0){ const z = lerp(176, 104 + i*3.2, k*k); if (z >= 127) st.fall.push({ p: [30, 60 + (i - 1)*3, z], ang: 90 + (i - 1)*12 + (1 - k)*40, slope: (1 - k)*25, stamp: ['#cf5038','#43c25c','#d49c1f'][i] }); else inHop++; } }
+    const SP = [
+      { t0: 0.9, q: 'MOOD?', word: 'ANGRY', pct: 97, col: GLOW, tray: 'angry', stamp: '#cf5038' },
+      { t0: 2.6, q: 'MOOD?', word: 'HAPPY', pct: 100, col: GLOW, tray: 'happy', stamp: '#43c25c' },
+      { t0: 4.3, q: 'REFUND?', word: 'YES', pct: 99, col: GLOW, tray: 'money', stamp: '#d49c1f' } ];
+    let gone = 0;
+    for (const sp of SP){ const r = sortOne(t, sp.t0, sp, st); if (r !== 'wait') gone++; if (r === 'wait') break; }
+    st.hopper = Math.max(0, inHop - gone);
+    if (t < 0.9){ st.q = 'READY'; st.read = null; st.needle = 0; st.lamp = 'off'; }
+    st.cam = camAt([[0, 'work', 0], [6.6, 'work']], t);
+    st.pills = null;
+  } },
+  // hook: how sure, 0 -> 97% (the broken parcel's mood)
+  sure97: { dur: 5, trays: 'A', run(t, st){
+    st.trays = { happy: 1 }; st.hopper = 3;
+    st.mail = { kicker: 'A customer writes', text: MSG.parcel, show: seg(t, 0, .4), out: 0 };
+    st.q = 'MOOD?';
+    const c = countRead(t, .9, 2.6, 'ANGRY', 97, GLOW); st.read = t > .9 ? c.read : null; st.needle = t > .9 ? c.needle : 0; st.lamp = c.done ? 'green' : 'off';
+    st.cam = camAt([[0, 'gaugeMail', 0], [5, 'gaugeMail']], t);
+    st.pills = null;
+  } },
+  // the full run: five shop emails, the real answers; two want money back; the parcel goes to a person
+  five: { dur: 19, trays: 'MOOD', run(t, st){
+    st.trays = {}; st.spoutA = -20; st.hopper = 5;
+    const SP = [
+      { t0: .6,  m: MSG.thanks,  q: 'MOOD?', word: 'HAPPY',   pct: 100, col: GLOW, tray: 'happy',   stamp: '#43c25c' },
+      { t0: 2.8, m: MSG.address, q: 'MOOD?', word: 'NEUTRAL', pct: 95,  col: GLOW, tray: 'neutral', stamp: '#5a82c6' },
+      { t0: 5.0, m: MSG.parcel,  q: 'MOOD?', word: 'ANGRY',   pct: 97,  col: GLOW, tray: 'person',  stamp: '#e2483d', second: { q: 'REFUND?', word: 'NO', pct: 56, col: AMBER } },
+      { t0: 9.1, m: MSG.sarcasm, q: 'MOOD?', word: 'ANGRY',   pct: 96,  col: GLOW, tray: 'angry',   stamp: '#d49c1f' },
+      { t0: 11.2, m: MSG.zip,    q: 'MOOD?', word: 'ANGRY',   pct: 88,  col: GLOW, tray: 'angry',   stamp: '#d49c1f' } ];
+    let cur = null;
+    for (const sp of SP){ const r = sortOne(t, sp.t0, sp, st); if (r === 'wait') break; st.hopper--; cur = sp; }
+    if (!cur){ st.q = 'READY'; st.read = null; st.needle = 0; st.lamp = 'off'; }
+    st.mail = cur ? { kicker: 'Email ' + (SP.indexOf(cur) + 1) + ' of 5', text: cur.m, show: 1, out: 0, strip: true } : null;
+    if (t > 13.4) st.mail = { kicker: 'Result', text: '3 angry. 2 want money back. 1, the broken parcel, is unsure: a person checks it.', show: ease(seg(t, 13.4, 13.8)), out: 0, strip: true };
+    st.person = { arm: ease(seg(t, 13.8, 14.6)), holding: t > 14.2 };
+    st.cam = camAt([[0, 'five', 0], [19, 'five']], t);
+    st.pills = { fmt: FMT, fs: FMT === '9' ? 40 : 34, lit: (st.trays.person ? 'person' : null), off16: [300, -10], off9: [-70, 200] };
+    // the parcel was ANGRY 97% for mood too: it sits with the person, tagged, so all three angry emails stay visible
+    st.extraPills = t > 13.9 ? () => FMT === '16'
+      ? pill([trayOf('angry').c[0] + TS, trayOf('angry').c[1] + 2, TZ1], -300, 30, 'ANGRY + MONEY BACK', '#f4b829', 34)
+        + pill(add([PERSON[0], PERSON[1], 0], [3, 12, 50]), 150, -150, 'ANGRY TOO, REFUND 56%', '#f3a6bb', 34)
+      : pill([trayOf('angry').c[0] + TS, trayOf('angry').c[1] + TS, TZ0 + 2], -60, 170, 'ANGRY + MONEY BACK', '#f4b829', 40)
+        + chipAt(VW/2, 560, 'PERSON HOLDS: ANGRY TOO, REFUND 56%', '#f3a6bb', 36) : null;
+  } },
+  // (a) idle, then five messages drop into the hopper
+  arrive: { dur: 8, run(t, st){
+    st.hopper = 0; st.fall = [];
+    for (let i = 0; i < 5; i++){ const t0 = 1.6 + i*.75, k = seg(t, t0, t0 + .7);
+      if (t < t0) continue;
+      if (k >= 1){ st.hopper++; continue; }
+      const z = lerp(176, 110 + i*3.4, k*k), ang = 90 + [0, 9, -7, 4, -11][i] + (1 - k)*40;
+      st.fall.push({ p: [30 + [-2, 3, -1, 2, 0][i], 60 + [2, -3, 1, -2, 0][i], z], ang, slope: (1 - k)*25, stamp: ['#cf5038','#43c25c','#5a82c6','#d49c1f','#d8869c'][i] }); }
+    // the hopper's near wall must hide envelopes once they are below its rim: move them in
+    st.fall = st.fall.filter(fe => { if (fe.p[2] < 127){ st.hopper += 0; st._inside = (st._inside || 0) + 1; return false; } return true; });
+    st.hopper += st._inside || 0; st._inside = 0;
+    st.q = 'READY'; st.read = null; st.needle = 0; st.lamp = 'off';
+    st.cam = camAt([[0, 'work', 0], [8, 'work']], t);
+    st.pills = { fmt: FMT, fs: FMT === '9' ? 40 : 34, off16: [300, -10], off9: [-70, 270] };
+    st.mail = null;
+  } },
+  // (b) the sarcastic message: MOOD? -> the gauge counts to 96% -> ANGRY tray
+  sort: { dur: 10, run(t, st){
+    st.trays = { happy: 1 }; st.hopper = t < 2.2 ? 5 : 4; st.hiTop = t < 2.2;
+    st.mail = { kicker: 'A customer writes', text: MSG.sarcasm, show: seg(t, .2, .7), out: 0 };
+    st.q = t > 2.4 ? 'MOOD?' : '';
+    const c = countRead(t, 2.8, 4.6, 'ANGRY', 96, GLOW);
+    if (t > 2.8){ st.read = c.read; st.needle = c.needle; } else { st.read = null; st.needle = 0; }
+    st.lamp = c.done ? 'green' : 'off';
+    const sa = trayOf('angry').a; st.spoutA = lerp(20, sa, ease(seg(t, 4.9, 5.6)));
+    const u = seg(t, 5.7, 7.3);
+    if (u > 0 && u < 1){ const r = routePos(u, sa, trayOf('angry'), 0); st.mv = { ...r, stamp: '#cf5038', tray: 'angry' }; }
+    if (u >= 1) st.trays.angry = 1;
+    st.cam = camAt(FMT === '16'
+      ? [[0, 'allMail', 0], [2.2, 'allMail', 1.0], [3.2, 'gaugeMail', 1.1], [5.8, 'out', 0], [10, 'out']]
+      : [[0, 'allMail', 0], [2.2, 'allMail', 1.0], [3.2, 'gaugeMail', 1.1], [5.8, 'out', 0], [10, 'out']], t);
+    st.pills = { fmt: FMT, fs: FMT === '9' ? 40 : 34, lit: u >= 1 ? 'angry' : null };
+  } },
+  // (c) the broken parcel: REFUND? -> 56%, under the 80% line -> a person checks
+  unsure: { dur: 11, run(t, st){
+    st.trays = { happy: 1, angry: 1 }; st.hopper = t < 2.2 ? 4 : 3; st.hiTop = t < 2.2;
+    st.mail = { kicker: 'A customer writes', text: MSG.parcel, show: seg(t, .2, .7), out: 0 };
+    st.q = t > 2.4 ? 'REFUND?' : '';
+    const c = countRead(t, 2.8, 4.6, 'NO', 56, AMBER);
+    if (t > 2.8){ st.read = c.read; st.needle = c.needle; } else { st.read = null; st.needle = 0; }
+    st.lamp = c.done ? 'amber' : 'off';
+    const pa = trayOf('person').a; st.spoutA = lerp(20, pa, ease(seg(t, 6.5, 7.1)));
+    const u = seg(t, 7.2, 8.8);
+    if (u > 0 && u < 1){ const r = routePos(u, pa, trayOf('person'), 0); st.mv = { ...r, stamp: '#e2483d', tray: 'person' }; }
+    if (u >= 1) st.trays.person = 1;
+    st.person = { arm: ease(seg(t, 9.0, 9.8)), holding: t > 9.4 };
+    st.cam = camAt([[0, 'allMail', 0], [2.2, 'allMail', 1.0], [3.2, 'gaugeMail', 1.0], [7.0, 'person', 0], [11, 'person']], t);
+    st.pills = { fmt: FMT, fs: FMT === '9' ? 40 : 34, lit: u >= 1 ? 'person' : null };
+    st.extraPills = t > 4.7 ? () => FMT === '9' ? chipAt(VW/2, 610, 'UNDER 80%: NOT SURE', '#ffc24a', 42) : pill([CW, 44.6, 74], 20, -210, 'UNDER 80%: NOT SURE', '#ffc24a', 34) : null;
+    if (t > 6.2) st.extraPills = null;
+  } },
+  // (d) see-through: the brain reads the thank-you note and picks one answer per question; it writes no words
+  brain: { dur: 9, run(t, st){
+    st.trays = { happy: 1, angry: 1, person: 1 }; st.hopper = 3;
+    st.xr = ease(seg(t, .4, 1.6));
+    st.q = t > 2 ? 'READING' : ''; st.read = t > 7 ? { text: 'WORDS: 0', col: GLOW } : null; st.needle = 0; st.lamp = t > 7 ? 'green' : 'off';
+    const lit = [];
+    if (t > 3.2) lit[0] = { opt: 0, pct: '100%' };
+    if (t > 4.4) lit[1] = { opt: 1, pct: '99%' };
+    if (t > 5.6) lit[2] = { opt: 0, pct: '92%' };
+    st.brain = { read: seg(t, 2.0, 2.9)*1.01 + (t > 2.9 ? 1 : 0), lit };
+    st.mail = { kicker: 'A customer writes', text: MSG.thanks, show: seg(t, 1.6, 2.1), out: 0, strip: true };
+    st.cam = camAt([[0, 'all', 0], [1.0, 'all', 1.4], [2.4, 'cards', 0], [9, 'cards']], t);
+    st.pills = null;
+    st.extraPills = t > 6.9 ? () => chipAt(VW/2, FMT === '16' ? VH - 80 : VH - 470, 'IT PICKS. IT WRITES NO WORDS.', '#93d3b0', FMT === '9' ? 46 : 46) : null;
+  } },
+  // (d2) see-through on the SARCASTIC email (17 Nov 2026, reel R1): the same three questions on the email the story is
+  // about, so the boards never contradict "angry, 96% sure"; values from the Decision 1 test (full.py, every run):
+  // angry 96%, refund yes 82%, reply right now 95%. No banner: the reel says "it picks" in its own words.
+  brainsarc: { dur: 9, quiet: true, run(t, st){
+    st.trays = { happy: 1, angry: 1, person: 1 }; st.hopper = 3;
+    st.xr = ease(seg(t, .4, 1.6));
+    st.q = t > 2 ? 'READING' : ''; st.read = t > 7 ? { text: 'WORDS: 0', col: GLOW } : null; st.needle = 0; st.lamp = t > 7 ? 'green' : 'off';
+    const lit = [];
+    if (t > 3.2) lit[0] = { opt: 2, pct: '96%' };
+    if (t > 4.4) lit[1] = { opt: 0, pct: '82%' };
+    if (t > 5.6) lit[2] = { opt: 2, pct: '95%' };
+    st.brain = { read: seg(t, 2.0, 2.9)*1.01 + (t > 2.9 ? 1 : 0), lit };
+    st.mail = { kicker: 'A customer writes', text: MSG.sarcasm, show: seg(t, 1.6, 2.1), out: 0, strip: true };
+    st.cam = camAt([[0, 'all', 0], [1.0, 'all', 1.4], [2.4, 'cards', 0], [9, 'cards']], t);
+    st.pills = null; st.extraPills = null;
+  } },
+};
+
+/* ---------- a scene from data: `auto-video motion scene render` with template: sorter and a spec ----------
+   window.__SPEC = {duration, trays: a|mood|rules|photo, item_kind: mail|parcel, camera: [[t, shot, move_s], ...],
+     kicker: "Email {n} of {total}", items: [{at, text, question, answer, pct, tray, stamp, word_only,
+     second: {question, answer, pct}}], result: {at, text, kicker}, person_at, chip: {text, color}, labels, hopper}
+   Shots: all, allMail, tall, gauge, gaugeMail, out, person, inside, cards, five, work. A pct under 80 reads amber. */
+const STAMPS = { red:'#cf5038', green:'#43c25c', blue:'#5a82c6', yellow:'#d49c1f', pink:'#e2483d', ok:'ok', dmg:'dmg' };
+function specClip(S){
+  const items = S.items || [], T = String(S.trays || 'mood').toUpperCase();
+  const dur = +S.duration || 10, cam = (S.camera && S.camera.length) ? S.camera : [[0, 'five', 0]];
+  return { dur, trays: T, items: S.item_kind || 'mail', quiet: !!S.quiet_text, run(t, st){
+    st.trays = Object.assign({}, S.start_trays || {}); st.spoutA = +(S.spout || 0);
+    st.hopper = S.hopper != null ? +S.hopper : items.length;
+    if ((S.item_kind || 'mail') === 'parcel') st.trayStamp = { ok: 'ok', damaged: 'dmg' };
+    const SP = items.map(it => { const pct = it.pct == null ? 100 : +it.pct;
+      const o = { t0: +it.at, m: it.text || '', q: it.question || 'MOOD?', word: String(it.answer || ''), pct,
+                  col: pct >= 80 ? GLOW : AMBER, tray: it.tray, stamp: STAMPS[it.stamp] || it.stamp || '#5a82c6', wordOnly: !!it.word_only };
+      if (it.second){ const p2 = it.second.pct == null ? 100 : +it.second.pct;
+        o.second = { q: it.second.question || 'REFUND?', word: String(it.second.answer || ''), pct: p2, col: p2 >= 80 ? GLOW : AMBER }; }
+      return o; });
+    let cur = null;
+    for (const sp of SP){ const r = sortOne(t, sp.t0, sp, st); if (r === 'wait') break; st.hopper--; cur = sp; }
+    if (!cur){ st.q = 'READY'; st.read = null; st.needle = 0; st.lamp = 'off'; if (SP.length && SP[0].wordOnly) st.noNeedle = true; }
+    const k = S.kicker || 'A message';
+    st.mail = cur && cur.m ? { kicker: k.replace('{n}', String(SP.indexOf(cur) + 1)).replace('{total}', String(SP.length)),
+                               text: cur.m, show: 1, out: 0, strip: true } : null;
+    if (S.result && t > +S.result.at) st.mail = { kicker: S.result.kicker || 'Result', text: S.result.text,
+                                                  show: ease(seg(t, +S.result.at, +S.result.at + .4)), out: 0, strip: true };
+    if (S.person_at != null) st.person = { arm: ease(seg(t, +S.person_at, +S.person_at + .8)), holding: t > +S.person_at + .4 };
+    st.cam = camAt(cam.map(c => [+c[0], c[1], c[2] == null ? 0 : +c[2]]), t);
+    st.pills = S.labels === false ? null : { fmt: FMT, fs: FMT === '9' ? 40 : 34, lit: (st.trays.person ? 'person' : null), off16: [300, -10], off9: [-70, 200] };
+    if (S.chip && S.chip.text) st.extraPills = () => chipAt(FMT === '16' ? VW - 40 : VW/2, FMT === '16' ? VH - 60 : 560, S.chip.text,
+                                                           S.chip.color || '#fff4d6', FMT === '9' ? 38 : 32, FMT === '16' ? 'end' : 'middle');
+  } };
+}
+
+let ui;
+ui = mountFigure({ fig:'01', title:'Message sorter', size:[142, 144, 175], center:[63, 58], palette:'cobalt', credit:false, turn:'full',
+  state:{ hopper:0, trays:{}, needle:0, lamp:'off', spoutA:20, q:'', read:null, xr:0 }, scene, buttons: [] });
+setCam(28, 33);
+makeShots();
+const mailEl = document.createElement('div'); mailEl.id = 'mail'; mailEl.innerHTML = '<div class="k"></div><div class="b"></div>'; document.body.appendChild(mailEl);
+window.__seek = (name, t) => {
+  const c = name === 'spec' ? specClip(window.__SPEC || {}) : CLIPS[name], st = ui.st;
+  if (!c) throw new Error('sorter: no clip ' + name + ' (built in: ' + Object.keys(CLIPS).join(', ') + ', or spec)');
+  setTrays({ MOOD: SET_MOOD, RULES: SET_RULES, PHOTO: SET_PHOTO }[c.trays] || SET_A);
+  ITEM_KIND = c.items || 'mail';
+  QUIET = !!c.quiet;
+  for (const k of Object.keys(st)) if (k !== 'pal' && k !== 'az') delete st[k];
+  Object.assign(st, { hopper:0, trays:{}, needle:0, lamp:'off', spoutA:20, q:'', read:null, xr:0, fall:[], mv:null, person:null, brain:null, pills:null, extraPills:null, hiTop:false, noNeedle:false, trayStamp:null });
+  c.run(t, st);
+  const r = st.cam; PXU = r[2] / VW;
+  document.getElementById('fig').setAttribute('viewBox', r.map(v => v.toFixed(2)).join(' '));
+  ui.render();
+  const m = st.mail;
+  if (m && m.show > 0){ mailEl.querySelector('.k').textContent = m.kicker; mailEl.querySelector('.b').textContent = m.text;
+    const e = ease(m.show), o = 1 - ease(m.out || 0); mailEl.style.opacity = (e*o).toFixed(3);
+    mailEl.classList.toggle('strip', !!m.strip);
+    mailEl.style.transform = (m.strip ? 'translateX(-50%) ' : '') + `translateY(${((1 - e)*30 - (m.out || 0)*20).toFixed(1)}px) scale(${(0.96 + .04*e).toFixed(3)})`; }
+  else mailEl.style.opacity = 0;
+  return c.dur;
+};
+window.__personBox = () => {   // the little person's box on screen, in px (for the in-frame check)
+  const [px, py] = PERSON, vb = document.getElementById('fig').viewBox.baseVal, pts = [];
+  for (const x of [px - 6, px + 6]) for (const y of [py - 7, py + 16]) for (const z of [BASE, 53]) pts.push(P(x, y, z));
+  const X = pts.map(q => (q[0] - vb.x)/PXU), Y = pts.map(q => (q[1] - vb.y)/PXU);
+  return [Math.min(...X), Math.min(...Y), Math.max(...X), Math.max(...Y)];
+};
+window.__clips = Object.fromEntries(Object.entries(CLIPS).map(([k, v]) => [k, v.dur]));
+const q0 = new URLSearchParams(location.search);
+if (q0.has('clip')) window.__seek(q0.get('clip'), +(q0.get('t') || 0));
+</script></body></html>

@@ -1,0 +1,16 @@
+# Mutations for WD15 (Round 16): cold preflight drops stale last-host affinity when shared engine inputs change
+# and bounds executor prefer_wait so downstream steps do not stall behind one saturated host.
+- name: WD15a preflight keeps stale host affinity even after shared engine inputs change
+  gaps: WD15
+  k: tests/test_flow_pkg.py::drops_stale_host_affinity
+  edits:
+  - file: praisonai_motion/preflight/core.py
+    old: '                if tid.partition("[")[0] in cold_steps:'
+    new: '                if False and tid.partition("[")[0] in cold_steps:'
+- name: WD15b preflight executor prefer_wait regresses back to 480 s
+  gaps: WD15
+  k: tests/test_flow_pkg.py::test_the_film_compile_prefers_its_last_host
+  edits:
+  - file: tools/preflight.yaml
+    old: 'executor: {kind: runpy, run_py: tools/run.py, wait: 900, prefix: pf, priority: 10, prefer_wait: 45}'
+    new: 'executor: {kind: runpy, run_py: tools/run.py, wait: 900, prefix: pf, priority: 10, prefer_wait: 480}'

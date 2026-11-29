@@ -1,0 +1,101 @@
+# Mutations for the generic runners (praisonai_motion/flow, praisonai_motion/preflight) and the film preflight steps
+# (tools/preflight_hooks.py): bin/film flow and bin/film preflight (docs/next-round.md "How a round runs"). Tests:
+# tests/test_flow_pkg.py (fake commands, no browser).
+- name: FL1 a failed node no longer skips what needs it
+  gaps: FL1
+  k: tests/test_flow_pkg.py::failure_skips
+  edits:
+  - file: praisonai_motion/flow/core.py
+    old: 'bad = [n for n, s in zip(t.needs, sts) if s in (FAILED, SKIPPED)]'
+    new: 'bad = []'
+- name: FL2 independent nodes run one at a time
+  gaps: FL2
+  k: tests/test_flow_pkg.py::start_at_once
+  edits:
+  - file: praisonai_motion/flow/core.py
+    old: 'with ThreadPoolExecutor(max_workers=max_parallel) as pool:'
+    new: 'with ThreadPoolExecutor(max_workers=1) as pool:'
+- name: FL3 resume never skips a fresh node
+  gaps: FL3
+  k: tests/test_flow_pkg.py::resume
+  edits:
+  - file: praisonai_motion/flow/core.py
+    old: 'if resume and fresh(t):'
+    new: 'if False and resume and fresh(t):'
+- name: FL4 a per node waits for every item of the node it needs
+  gaps: FL4
+  k: tests/test_flow_pkg.py::same_item
+  edits:
+  - file: praisonai_motion/flow/core.py
+    old: 'if t.node.per and dep.per == t.node.per:'
+    new: 'if False:'
+- name: FL5 after starts a node before the one it follows ended
+  gaps: FL5
+  k: tests/test_flow_pkg.py::after_waits
+  edits:
+  - file: praisonai_motion/flow/core.py
+    old: ' and all(state_of(n) for n in t.after):'
+    new: ':'
+- name: FL6 preflight --fast runs every tier
+  gaps: FL6
+  k: tests/test_flow_pkg.py::fast_stops
+  edits:
+  - file: praisonai_motion/preflight/core.py
+    old: 'if fast and any(i["severity"] == "error" for i in issues):'
+    new: 'if False:'
+- name: FL7 a failing command with no parser reports nothing
+  gaps: FL7
+  k: tests/test_flow_pkg.py::without_a_parser
+  edits:
+  - file: praisonai_motion/preflight/core.py
+    old: 'if o.rc not in s.ok_rc and not any('
+    new: 'if False and not any('
+- name: FL8 a tests/known id whose test is gone passes preflight
+  gaps: FL8
+  k: tests/test_flow_pkg.py::known_ids
+  edits:
+  - file: tools/preflight_hooks.py
+    old: 'elif not re.search(rf"^\s*(async\s+)?def {re.escape(base)}\(", src[fname], re.M):'
+    new: 'elif False:'
+- name: FL9 a mutation id used twice passes preflight
+  gaps: FL9
+  k: tests/test_flow_pkg.py::id_used_twice
+  edits:
+  - file: tools/preflight_hooks.py
+    old: '        if len(files) > 1:'
+    new: '        if len(files) > 2:'
+- name: FL10 issues get no owner area
+  gaps: FL10
+  k: tests/test_flow_pkg.py::one_register
+  edits:
+  - file: praisonai_motion/preflight/core.py
+    old: '            if not i.get("area") and self.area_of:'
+    new: '            if False:'
+- name: FL11 a parent is silent while its children work (no heartbeat)
+  gaps: FL11
+  k: tests/test_flow_pkg.py::beats_while
+  edits:
+  - file: praisonai_motion/flow/core.py
+    old: '                if not fin:                               # nothing ended'
+    new: '                if False:                                 # nothing ended'
+- name: FL12 a queued child is not said
+  gaps: FL12
+  k: tests/test_flow_pkg.py::beats_while
+  edits:
+  - file: praisonai_motion/flow/core.py
+    old: '                if why != last_wait:'
+    new: '                if False:'
+- name: FL13 queue time is not measured
+  gaps: FL13
+  k: tests/test_flow_pkg.py::how_long_children_queued
+  edits:
+  - file: praisonai_motion/flow/core.py
+    old: '        queued = (started or time.monotonic()) - t0'
+    new: '        queued = 0.0'
+- name: FL14 a broken parser loses its step's issues
+  gaps: FL14
+  k: tests/test_flow_pkg.py::broken_parser
+  edits:
+  - file: praisonai_motion/preflight/core.py
+    old: '                except Exception as e:            # noqa: BLE001  a broken hook or parser is an issue, never lost'
+    new: '                except ZeroDivisionError as e:    # noqa: BLE001  a broken hook or parser is an issue, never lost'

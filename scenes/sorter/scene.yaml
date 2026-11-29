@@ -1,0 +1,56 @@
+name: sorter
+title: Sorting machine (hand-inked isometric, studio_ink style)
+page: sorter.html
+sizes: [16x9, 9x16]
+license: "private, praisonai-motion"
+use: >-
+  Any "the AI sorts things into groups" story, acted out: items drop into a hopper, a gauge counts to "how sure",
+  the item slides down a chute into its tray; an unsure one (under 80%) goes to the tray where a person checks.
+  Messages by mood, comments that break rules, parcels damaged or not, tickets by team.
+pick_when: [sort, sorting, classify, group, groups, mood, triage, how sure, confidence, percent, tray, "person checks", emails, messages, comments]
+made_for: "Gemini Decision 1 (15 Nov 2026): hook3, sure97, five, unsure, brain, comments, photos"
+clips:          # built-in clips: `clip: <name>` (they hold the Decision 1 test values)
+  hook3: "hook: three emails sorted, one per spoken word (angry 97, happy 100, money back yes 99), 6.6 s"
+  sure97: "gauge close-up counting 0 -> ANGRY 97%, 5 s"
+  arrive: "idle machine, five messages drop into the hopper, 8 s"
+  sort: "the sarcastic email: MOOD? -> 96% -> ANGRY tray, 10 s"
+  unsure: "the broken parcel: REFUND? -> NO 56% (amber, under 80%) -> a person checks, 11 s"
+  brain: "see-through: the brain answers three questions at once, writes no words, 9 s"
+  brainsarc: "see-through on the sarcastic email (ANGRY 96%, YES 82%, RIGHT NOW 95% picked), quiet: the boards carry no lettering, no banner, 9 s"
+  five: "five shop emails, real answers, result strip, the person holds the unsure one, 19 s"
+  comments: "comments: BREAKS RULES? yes/no, example chip (no percent), 7.5 s"
+  photos: "parcel photos: DAMAGED? yes/no, Google-demo chip, 7.5 s"
+spec:           # `spec:` instead of `clip:` builds a new clip from data
+  duration: {type: number, default: 10, range: [2, 60], help: "seconds"}
+  trays: {type: enum, values: [a, mood, rules, photo], default: mood,
+          help: "tray set: a = angry/happy/money/person, mood = angry/neutral/happy/person, rules = ok/breaks/person, photo = ok/damaged/person"}
+  item_kind: {type: enum, values: [mail, parcel], default: mail}
+  camera: {type: list, default: [[0, five, 0]], help: "[[t, shot, move seconds before the next key], ...]; shots: all, allMail, tall, gauge, gaugeMail, out, person, inside, cards, five, work"}
+  kicker: {type: string, default: "A message", help: "card kicker; {n} and {total} are filled in"}
+  items: {type: list, required: true, help: "[{at, text, question, answer, pct, tray, stamp, word_only, second: {question, answer, pct}}]; a pct under 80 reads amber; stamp: red green blue yellow pink (ok/dmg for parcels)"}
+  result: {type: map, help: "{at, text, kicker}: a result strip from `at`"}
+  person_at: {type: number, help: "the person reaches for the unsure item at this time"}
+  chip: {type: map, help: "{text, color}: an honesty chip, e.g. EXAMPLE, NOT A TEST"}
+  labels: {type: bool, default: true, help: "tray labels on screen"}
+  quiet_text: {type: bool, default: false, help: "no drawn lettering (question sign, readout, 80% mark, SORTER, tray words): the plates stay; your own text carries the words"}
+trays:
+  a: [angry, happy, money, person]
+  mood: [angry, neutral, happy, person]
+  rules: [ok, breaks, person]
+  photo: [ok, damaged, person]
+shots: [all, allMail, tall, gauge, gaugeMail, out, person, inside, cards, five, work]
+example: |
+  scenes:
+    sorter-tickets:
+      template: sorter
+      sizes: [16x9, 9x16]
+      spec:
+        duration: 9
+        trays: rules
+        kicker: "Ticket {n} of {total}"
+        items:
+          - {at: 0.4, text: "My invoice is wrong", question: "SPAM?", answer: "NO", pct: 98, tray: ok, stamp: green}
+          - {at: 2.6, text: "WIN A FREE PHONE!!!", question: "SPAM?", answer: "YES", pct: 99, tray: breaks, stamp: red}
+          - {at: 4.8, text: "Is this a refund or not?", question: "SPAM?", answer: "NO", pct: 61, tray: person, stamp: pink}
+        person_at: 7.0
+        chip: {text: "EXAMPLE, NOT A TEST"}

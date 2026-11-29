@@ -1,0 +1,26 @@
+# yaml-language-server: $schema=../schema/film.schema.json
+# A street made by a generator (seed 3: a bakery, a cafe and a bookshop, a crossing), in autumn at golden hour, with a
+# skyline on the horizon; Sam waits on the bench across the road (mark D), Ada comes out of the bakery (mark A) and
+# crosses to him. bin/film expand films/demo-street.yaml prints the street as plain YAML.
+title: Autumn street
+doc: "A generated high street at golden hour in autumn, a skyline backdrop: Ada leaves the bakery and crosses to Sam on the bench"
+set: {gen: street, shops: [BAKERY, CAFE, BOOKS], crossing: true, seed: 3}
+env: {time: golden, season: autumn, wind: .4}
+backdrop: auto
+cast:
+  ada: {from: ada, at: mark.A}
+  sam: {from: sam, at: mark.D, facing: road}
+action:
+  - {who: sam, do: sit, on: mark.D, at: 0}
+  - {do: set, what: lights.signal, to: 2, dur: 0.4, at: 1.0}            # the light goes green before she reaches the kerb
+  - {who: ada, do: walk, to: crossing.end, via: [crossing.start], at: 0.5}   # over the zebra (round 1: she crossed beside it, on red)
+  - {who: sam, do: wave, to: ada, after: prev}   # he waves as she comes off the crossing: once she stands at his knees, every angle drew his hand at her face (P65)
+  - {who: ada, do: walk, to: [176, 118], after: prev}   # up to the bench, in front of his tree side, short of his knees (V2: from [184, 84] under the round-4 rules her walk showed only the back of her head; [176, 118] walks clean and the line goes over Sam's shoulder. E16: from [170, 125] the both-faces angle looked through Sam at her; walking right up to him, every angle showed the back of her head on arrival)
+  - {who: ada, do: say, text: "Fresh bread for the bench!", to: sam, mood: happy, after: prev}
+cameras:
+  wide: {preset: master, yaw: 40}
+  ada: {preset: follow, who: ada}
+  low: {preset: low, who: sam, yaw: 200}
+  horizon: {preset: master, yaw: 90, pitch: 4, distance: 120}
+edits:
+  cut: {auto: true, seed: 1}

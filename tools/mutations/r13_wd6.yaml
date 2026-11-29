@@ -1,0 +1,8 @@
+# Mutations for lane r13-wd6 (docs/gaps.md WD6: __faceBoxes includes drawn eye/mouth anchors).
+- name: WD6a faceBoxes drops eye and mouth anchors so chibi three-quarter faces crop only cheek
+  gaps: WD6
+  k: tests/test_r13_wd6.py::test_face_box_covers_features_on_chibi_three_quarter_face
+  edits:
+  - file: src/stage.js
+    old: "          try { const an = a.ch.anchors(q, ctxOf(W, t)); if (an && an.eye) pts = pts.concat([an.eye, an.mouth].filter(Boolean)); } catch (e) {} }"
+    new: "          try { const an = a.ch.anchors(q, ctxOf(W, t)); if (false && an && an.eye) pts = pts.concat([an.eye, an.mouth].filter(Boolean)); } catch (e) {} }"

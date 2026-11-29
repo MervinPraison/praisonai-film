@@ -1,0 +1,221 @@
+# Mutations for docs/gaps.md rows L* (tools/mutate.py loads every tools/mutations/*.yaml as one list).
+# Entry: name (its id first: the runner picks by it), gaps (docs/gaps.md rows), k (pytest -k; a k that starts with
+# "tests/<file>.py::" runs that file instead of tests/test_film*.py), edits: [{file, old, new}] (each old found exactly
+# once; files under src/, bin/, tools/ or render/, never tools/mutate.py). Add yours to its area's file (or a new one).
+- name: L0 no life means no life (old films unchanged)
+  gaps: L0
+  k: without_life
+  edits:
+  - file: src/life/_life.js
+    old: '    if (v == null || v === false) return {};'
+    new: '    if (v === false) return {}; if (v == null) v = true;'
+- name: L1 a blink shuts the eyes
+  gaps: L1
+  k: life_blink_is_seeded
+  edits:
+  - file: src/kinds/_cast.js
+    old: s += o.blink > .02 ? lidEye(
+    new: s += false ? lidEye(
+- name: L1b a blink on a head turn
+  gaps: L1
+  k: life_blink_on_a_head_turn
+  edits:
+  - file: src/life/blink.js
+    old: '    if (c.on_turn > 0){'
+    new: '    if (false){'
+- name: L2 breathing lifts the chest
+  gaps: L2
+  k: life_breathe
+  edits:
+  - file: src/kinds/_cast.js
+    old: 'Q.torso * (1 + .035 * (pose.breathe || 0) + '
+    new: 'Q.torso * (1 + 0 * (pose.breathe || 0) + '
+- name: L3 a life plugin's scalar from YAML
+  gaps: L3
+  k: one_more_life_plugin
+  edits:
+  - file: src/life/_life.js
+    old: 'def.scalar ? { [def.scalar]: val }'
+    new: def.scalar ? {}
+- name: L4 the face draws the mood weights
+  gaps: L4
+  k: life_mood_blends
+  edits:
+  - file: src/kinds/_cast.js
+    old: const byMood = (tab, dflt) => moodW ?
+    new: const byMood = (tab, dflt) => false ?
+- name: L4b the human hands its mood weights to the face
+  gaps: L4
+  k: life_mood_blends
+  edits:
+  - file: src/kinds/human.js
+    old: 'blink: pose.blink, moodW: pose.moodW, browOut });'
+    new: 'blink: pose.blink, browOut });'
+- name: L4c mood_in switches mood blending on by itself
+  gaps: L4
+  k: life_mood_blends
+  edits:
+  - file: src/life/mood.js
+    old: '    auto: A => A.steps.some('
+    new: '    auto: A => false && A.steps.some('
+- name: L5 a mood change blends, never snaps
+  gaps: L5
+  k: life_mood
+  edits:
+  - file: src/life/mood.js
+    old: 'const k = e.r > 0 ? ease(Math.min(1, (t - e.t) / e.r)) : 1,'
+    new: const k = 1,
+- name: L6 the spring overshoots and settles
+  gaps: L6
+  k: ease_every_name
+  edits:
+  - file: src/ease.js
+    old: '    return k => x(k) + r * k*k*(3 - 2*k);'
+    new: '    return k => k;'
+- name: L6b back overshoots
+  gaps: L6
+  k: ease_every_name
+  edits:
+  - file: src/ease.js
+    old: 'back: back(), ''back-in'''
+    new: 'back: k => k, ''back-in'''
+- name: L7a turn takes its ease
+  gaps: L7
+  k: ease_on_turn
+  edits:
+  - file: src/actions/turn.js
+    old: 'apply(p, u, pose){ const e = (p.ez || ease)(clamp(u / Math.max(p.dur, 1e-6)));'
+    new: 'apply(p, u, pose){ const e = (ease)(clamp(u / Math.max(p.dur, 1e-6)));'
+- name: L7b wave takes its ease
+  gaps: L7
+  k: ease_on_turn
+  edits:
+  - file: src/actions/wave.js
+    old: '    pose.wave = p.ez ? '
+    new: '    pose.wave = false ? '
+- name: L7c look eases the gaze
+  gaps: L7
+  k: ease_on_turn
+  edits:
+  - file: src/actions/look.js
+    old: '    if (!p.ez || u >= p.dur){ pose.lookAt = to; return; }'
+    new: '    if (true){ pose.lookAt = to; return; }'
+- name: L7d set/open/close take their ease
+  gaps: L7
+  k: ease_on_turn
+  edits:
+  - file: src/stage.js
+    old: lerp(p.v0, p.v1, (p.ez || ease)(clamp(u / p.tw)))
+    new: lerp(p.v0, p.v1, (ease)(clamp(u / p.tw)))
+- name: L7e a camera key takes its ease
+  gaps: L7
+  k: ease_on_turn
+  edits:
+  - file: src/cameras/keys.js
+    old: '    if (!keys.some(k => k.ez)) return keys;'
+    new: '    return keys;'
+- name: L7f a wrong ease is a check error
+  gaps: L7
+  k: ease_a_wrong_name
+  edits:
+  - file: src/actions/wave.js
+    old: 'ez: s.ease != null ? PM.film.easeOf(s.ease) : null };'
+    new: 'ez: null };'
+- name: 'L8 jump: the crouch before'
+  gaps: L8
+  k: jump_anticipates
+  edits:
+  - file: src/actions/jump.js
+    old: pose.squash = p.crouch * ease(u / p.a); return; }
+    new: pose.squash = 0; return; }
+- name: 'L8b jump: the squash and settle after'
+  gaps: L8
+  k: jump_anticipates
+  edits:
+  - file: src/actions/jump.js
+    old: '    pose.squash = p.sd > 0 ? p.q * (1 - p.ez(clamp(u / p.sd))) : 0;'
+    new: '    pose.squash = 0;'
+- name: L8c the biped crouches on squash
+  gaps: L8
+  k: jump_anticipates
+  edits:
+  - file: src/kinds/_cast.js
+    old: '[0, 0, jump - Math.max(0, sq) * .22 * Lg]'
+    new: '[0, 0, jump]'
+- name: L8d sit dips into the seat
+  gaps: L8
+  k: jump_anticipates
+  edits:
+  - file: src/actions/sit.js
+    old: '    if (s.dip != null && s.dip !== false){'
+    new: '    if (false){'
+- name: L9 a look draws on twos
+  gaps: L9
+  k: look_storybook or one_more_look
+  edits:
+  - file: src/looks/_look.js
+    old: '      state: st => c.twos > 0 ?'
+    new: '      state: st => false ?'
+- name: L10 a look boils the lines
+  gaps: L10
+  k: look_storybook
+  edits:
+  - file: src/looks/_look.js
+    old: '          if (c.boil > 0 && tb)'
+    new: '          if (false && tb)'
+- name: L10b a look's wobble
+  gaps: L10
+  k: look_storybook
+  edits:
+  - file: src/looks/_look.js
+    old: '          if (c.wobble !== 1 && dm)'
+    new: '          if (false && dm)'
+- name: L11 a look repaints the frame
+  gaps: L11
+  k: look_storybook or one_more_look
+  edits:
+  - file: src/looks/_look.js
+    old: '      svg: (svg, st) => { const s = paint(svg);'
+    new: '      svg: (svg, st) => { const s = svg;'
+- name: L12 the stage draws through the look
+  gaps: L12
+  k: look_storybook or one_more_look
+  edits:
+  - file: src/stage.js
+    old: '      scene: st => { const s2 = stepState(st); let svg = drawScene(W, s2, cams); if (W._style) svg = W._style.svg(svg, st); return look ? look.svg(svg, st) : svg; },'
+    new: '      scene: st => drawScene(W, st, cams),'
+- name: L0b no look means no look (old films unchanged)
+  gaps: L0
+  k: without_life
+  edits:
+  - file: src/looks/_look.js
+    old: '    if (spec == null || spec === false) return null;'
+    new: '    if (spec === false) return null; if (spec == null) spec = ''crisp'';'
+- name: 'L13 keys: each key moves along its own ease'
+  gaps: L13
+  k: keys_action
+  edits:
+  - file: src/actions/keys.js
+    old: v = a.v + (b.v - a.v) * b.ez((u - a.t) / (b.t - a.t));
+    new: v = a.v + (b.v - a.v) * ((u - a.t) / (b.t - a.t));
+- name: 'L13b keys: the keyed amount reaches the pose'
+  gaps: L13
+  k: keys_action
+  edits:
+  - file: src/actions/keys.js
+    old: '        pose[k] = v;'
+    new: '        pose[k] = ks[0].v;'
+- name: 'L13c keys: times that go backwards are an error'
+  gaps: L13
+  k: keys_action
+  edits:
+  - file: src/actions/keys.js
+    old: if (!(ks[i].t > ks[i - 1].t))
+    new: if (false)
+- name: 'L13d keys: only keyable pose keys'
+  gaps: L13
+  k: keys_action
+  edits:
+  - file: src/actions/keys.js
+    old: if (!KEYABLE.includes(k)) throw
+    new: if (false) throw

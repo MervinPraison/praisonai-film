@@ -1,0 +1,7 @@
+# Defaults for bin/render and bin/film render; --hosts / --encoder / --joiner win. A host or encoder is a file in
+# render/hosts/ or render/encoders/ (or in a folder named by FILM_RENDER_PLUGINS): add a file, no core edit.
+hosts: [mac]          # name or name:workers
+encoder: x264         # frames -> one clip
+joiner: concat        # clips -> the film
+text_on_mac: false    # true: shots with text are final only on the Mac (the old rule). Off since the bundled fonts:
+                      # Linux text is within 11/255 of the Mac per 4x4 block (tolerance 32); FILM_TEXT_ON_MAC=1 / --text-on-mac

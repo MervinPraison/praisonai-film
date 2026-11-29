@@ -1,0 +1,71 @@
+name: Verify and release PraisonAI Film
+
+on:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish this verified Python candidate
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install build 'twine>=7'
+      - run: python -m build packages/pypi/aifilm --outdir dist
+      - run: python tests/installed/audit.py dist && python -m twine check --strict dist/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aifilm-candidate
+          path: dist/
+
+  installed:
+    needs: build
+    strategy:
+      matrix:
+        include:
+          - {os: ubuntu-latest, python: '3.10', artifact: '*.tar.gz'}
+          - {os: macos-latest, python: '3.13', artifact: '*.whl'}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: aifilm-candidate
+          path: dist
+      - run: python -m pip install dist/${{ matrix.artifact }}
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg libatomic1 && python -m playwright install --with-deps --only-shell chromium
+      - if: runner.os == 'macOS'
+        run: |
+          command -v ffmpeg || brew install ffmpeg
+          python -m playwright install --only-shell chromium
+      - run: python -I tests/installed/smoke.py
+
+  publish:
+    if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'
+    needs: installed
+    runs-on: ubuntu-latest
+    environment: pypi
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: aifilm-candidate
+          path: dist
+      - run: python -m pip install 'twine>=7'
+      - run: python -m twine upload --non-interactive dist/*
+        env:
+          TWINE_USERNAME: __token__
+          TWINE_PASSWORD: ${{ secrets.PYPI_TOKEN }}

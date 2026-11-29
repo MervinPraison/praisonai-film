@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=../schema/film.schema.json
+# A boy and his grandmother in the park, and a little bird (library/sets/park.yaml).
+title: The bird in the park
+name: park-day
+doc: "Leo runs to the pond, Nana Rose sits on the bench, Pip the bird flies down to say hello and away again (park, 7 cameras, automatic cut)"
+set: park
+cast:
+  leo: {from: leo}
+  nana: {from: nana-rose}
+  pip: {from: pip, at: tree1.top}
+action:
+  - {who: leo, do: enter, from: left, to: pond.edge_l, speed: 36}   # Leo runs ahead
+  - {who: nana, do: enter, from: right, to: pond.edge_r, speed: 19, after: prev}   # once Leo has run to the pond; round its far side, away from him
+  - {who: nana, do: walk, to: bench.front, speed: 21}            # a little quicker to the bench: the lamp stays clear of her head (P56 restage)
+  - {id: sits, who: nana, do: sit, on: bench.seat}
+  - {id: lands, who: pip, do: fly, to: rock.top, after: sits, delay: 1}   # once Nana has sat down, Pip flies down to the rock
+  - {who: leo, do: point, at: pip, after: lands, dur: 3}             # he points at Pip while he tells Nana
+  - {who: leo, do: say, text: "Look, Nana! A bird!", to: nana, mood: surprised, with: prev, delay: .6}
+  - {id: shh, who: nana, do: say, text: "Shh. Say hello softly.", to: leo, mood: happy}
+  - {who: leo, do: wave, to: pip, after: shh}
+  - {who: pip, do: nod, after: prev}
+  - {who: nana, do: wave, to: leo, after: prev}   # Nana waves to Leo, then Pip flies off and Leo jumps for joy
+  - {id: off, who: pip, do: fly, to: tree2.top, after: prev}
+  - {who: leo, do: jump, with: prev}
+  - {who: nana, do: nod, after: off}
+cameras:
+  wide: {preset: master, yaw: 35}
+  leo: {preset: follow, who: leo}
+  nana: {preset: medium, who: nana}
+  bird: {preset: closeup, who: pip}
+  pair: {preset: two_shot, who: [leo, nana]}
+  low: {preset: low, who: leo, turn: 50}            # side-on: the swing stays out of frame
+  rise: {preset: crane, who: leo}
+edits:
+  cut: {auto: true, seed: 3}

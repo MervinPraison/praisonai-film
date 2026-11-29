@@ -1,0 +1,6 @@
+doc: "the choices a seeded bird is drawn from (slots as in human.yaml; value: '@wing' copies a slot drawn before)"
+slots:
+  - set: [color, belly, wing]
+    pick: [["#5a82c6", "#f3e2c4", "#3c5a9a"], ["#e2483d", "#f6d3b3", "#9a2e26"], ["#f4b829", "#fbf3e2", "#7a5a1a"], ["#71b693", "#e8f0d8", "#3c6a52"], ["#6b4428", "#e8d2b0", "#3d2a1a"]]
+  - {set: size, from: .8, span: .45, round: 2}
+  - {set: crest, chance: .35, value: "@wing", else: null}

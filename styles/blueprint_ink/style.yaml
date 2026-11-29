@@ -1,0 +1,7 @@
+name: blueprint_ink
+api_version: 1
+version: 1.0.0
+author: praisonai-motion
+doc: Architectural cyanotype blueprint style with Prussian-blue washes, crisp white technical lines, and drafting grid
+entry: style.js
+css: style.css

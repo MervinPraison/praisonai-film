@@ -1,0 +1,3 @@
+# Known failures of film street-corner: test id -> gap id (docs/gaps.md).
+# Strict xfail (tests/conftest.py): a listed test that passes is an XPASS failure, so its line must go.
+# A bare test id is a test in tests/test_film.py; another file is written FILE.py::test_id.

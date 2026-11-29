@@ -1,0 +1,37 @@
+# yaml-language-server: $schema=../schema/film.schema.json
+# The camera lane's demo (docs/architecture.md "Camera composition"): named shot sizes, thirds framing, a pin inside the
+# automatic edit, a blend, a little handheld shake and a rail move, in the park (library/sets/park.yaml).
+title: Rex jumps
+name: demo-cams
+doc: "Mira meets Sam on the park bench; his dog Rex jumps for them (park; sizes, thirds, pins, a blend, handheld, a rail)"
+set: park
+cast:
+  sam: {from: sam, at: bench.front, facing: [85, 107]}    # first in the cast: he keeps the left third (thirds: true). rsA: the listener opens to the two-shot south-west of them, the pin's side of the line (E16e cheat, further: at [58, 150] he read three-quarter back, share 0.05)
+  mira: {from: mira}
+  rex: {from: rex, at: [10, 170], facing: sam}   # round 4: at [24, 158] the hand edit's blend drew him on the bin's and the near planter's top edges (R4-5)
+action:
+  - {id: comes, who: mira, do: enter, from: left, to: [100, 150], at: 0.2, speed: 40}   # stops out in front of the bench, not against it: from the angles that show her face her feet were drawn on the bench (integrate, P54 feet rule)
+  - {who: mira, do: turn, to: sam, dur: 0.3, after: comes}   # rsA: arrived before the first two-shot, she turns to Sam and then speaks (walking, she showed her back in it)
+  - {id: hello, who: mira, do: say, text: "Hello, Sam! Is that your dog?", to: sam, at: 2.4}
+  - {who: sam, do: turn, to: [100, 150], dur: 0.3, with: watch}    # to Mira for his own line (the pinned sam_ots)
+  - {id: watch, who: sam, do: say, text: "That is Rex. Watch this!", to: mira, after: hello}
+  - {id: hop, who: rex, do: jump, anticipate: .4, dur: .8, squash: .4, settle: spring, after: watch}   # rsA: a crouch, a leap and a landing that fill the pinned low shot (1.6 s), so Mira's line starts after it
+  - {who: sam, do: turn, to: [85, 107], dur: 0.4, after: watch}     # E16e: Sam opens out of the line while Rex jumps (the stage cheat), so "What a jump!" plays on both faces (was his back, -0.19)
+  - {id: wow, who: mira, do: say, text: "What a jump!", to: sam, mood: happy, after: hop}
+  - {id: biscuits, who: sam, do: say, text: "He does it for biscuits.", to: mira, mood: happy}
+  - {id: bye, who: mira, do: wave, to: sam, after: biscuits}   # cams2: after his line, on its own pinned two-shot (during it, the shot on Sam left her wave out: least bad)
+  - {who: sam, do: turn, to: [85, 107], dur: 0.4, after: biscuits}   # cams2: he opens out again for her wave (E16e cheat), so the closing two-shot shows his face
+cameras:
+  wide: {preset: master, yaw: 35}
+  glide: {preset: rail, path: [[120, 300], [190, 300]], look: mira, from: 0.6, to: 3.6, pitch: 12, shake: 0.5, screen: [-0.3, 0], hide: [tree2, rock, bed2]}   # a track beside her way in; pitch 12 (cams2): at 16 the fence ran along the top edge as a pale band (R4-4 test); tree2 cheated out: from here Rex's head showed over its crown, as if he sat in it (gaps S33); the rock and bed2 too: Mira stepped on the rock's top edge, Rex on the planter's (round 4, the blend judge)
+  walk: {preset: follow, who: mira, lead: true, shake: 0.6}
+  mira_mcu: {preset: medium, who: mira, size: MCU, screen: [-0.33, 0]}   # cams2: no longer in the hand edit (beside her Sam is cut by the bottom/right edge at turn 35-60; a CU leaves no room for a bubble's tail, gaps cams2-6); kept for round 4's fixture; Mira on the left third, looking right to Sam: on the right third Sam beside her was cut in half by the right edge (round 2, 5 s; R4-3)
+  sam_ots: {preset: over_shoulder, who: mira, at: sam, side: 1, turn: 36, pitch: 18, screen: [-0.33, 0], hide: [bench]}   # cams2: the bench behind his legs cheated out (cut by the frame edge, G5); Sam on the left third, past Mira's shoulder; pitch 18 (E16e): at 12 the fence's top was drawn touching his head (gaps G3), at 24 he is cut below the knee; turn 36: at 30 the swing's seat sat on her head, at 40-45 behind his, from 46 his face is lost (P67)
+  sam_ots_in: {preset: over_shoulder, who: mira, at: sam, side: 1, turn: 36, pitch: 18, screen: [-0.33, 0], distance: 16, hide: [bench]}   # cams2: the demo's blend, a push-in past her shoulder (a blend that turns crossed Rex over the edge or stood Mira on the bench)
+  pair: {preset: two_shot, who: [sam, mira], yaw: 220, pitch: 31, distance: 36, hide: [bed2, bench]}   # cams2: the bench cheated out too (from here its back rail ran across her shoes: she read as standing on it, render 22 Nov); yaw 220 with bed2 cheated out: at 210 more than 40% empty ground and bed2 cut by the edge (G4/G5); rsA: both faces, from the pin's side of the line (the edit's own pick for the greeting)
+  rex_low: {preset: low, who: rex, size: LS, yaw: 188, pitch: 24, impulse: [{on: rex.jump}], roll: 6, hide: [bed2]}   # the near planter cheated out: behind it he read as standing in the flowers (gaps S33)
+edits:
+  # exact: the author's showcase hand rows (rail glide, 1.9 s pair L-cut into Sam's line, sam_ots, 10.6 s pair, closing
+  # master wide) are wanted as written and their faults accepted (owner, 22 Nov 2026: docs/gaps.md R11b, RN12b, WD5)
+  cut: {auto: true, seed: 1, thirds: true, pin: [{at: watch, camera: sam_ots, exact: true}, {at: hop, camera: rex_low}, {at: wow, camera: pair, exact: true}, {at: bye, camera: pair, exact: true}]}
+  hand: [[0, wide], [0.6, glide, {exact: true}], [1.9, pair, {exact: true}], [6.6, sam_ots, {exact: true}], [7.6, sam_ots_in, {blend: 1.0}], [8.8, rex_low], [10.6, pair, {exact: true}], [12.8, wide, {exact: true}]]

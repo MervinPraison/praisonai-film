@@ -1,0 +1,7 @@
+name: riso_print
+api_version: 1
+version: 1.0.0
+author: praisonai-motion
+doc: Tactile 3-ink Risograph screen-print style (coral, teal, mustard & deep navy on warm newsprint)
+entry: style.js
+css: style.css

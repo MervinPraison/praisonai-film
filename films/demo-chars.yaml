@@ -1,0 +1,37 @@
+# yaml-language-server: $schema=../schema/film.schema.json
+# The characters lane's demo (docs/architecture.md "Making characters"): a chibi and a lanky person, an outfit layered
+# with wear:, a variant (mira/winter), the new parts (beanie, round glasses, umbrella, afro, bob), Monk skin tones,
+# a palette theme (dusk), a fox from species data and a seeded crowd of 6 wandering about a library set.
+title: A dusk walk in the garden
+name: demo-chars
+doc: "Mira in her winter variant meets a chibi friend with an afro and a lanky one under an umbrella, while a seeded crowd of six strolls about the garden (theme: dusk)"
+set: garden
+theme: dusk
+env: {time: dusk}                                                            # the light the title promises: lamps on, an evening grade
+cast:
+  mira: {from: mira/winter, at: [174, 128]}                                   # a variant: the winter coat, scarf and beanie
+  bo: {kind: human, style: chibi, skin: monk-07, hair: {style: afro, color: black-hair}, wear: [backpacker], mood: happy, at: [150, 176]}
+  lin: {from: ada, style: lanky, skin: monk-03, hair: {style: bob, color: auburn}, extras: [round_glasses, umbrella], at: [200, 146]}
+  rusty: {kind: quad, species: fox, at: [20, 80]}                              # an animal from library/species/fox.yaml
+crowd: {count: 6, seed: 40, area: [-22, 100, 30, 206], gap: 18, do: wander}   # a strip behind the house, out of the talk's shots (extras count for the edit's rules, gaps H8), long enough to stroll: round 1's [-22, 150, 30, 206] packed them in one clump
+action:                                                                       # rsB restage: a V open to the front (Mira at its point, Bo in front of her on the left, Lin on the right); Bo's lines are to them both, said to the front; no turn back to the front after a line: the staging standards stage the lines (src/standards; least bad unchanged without those turns, std1)
+  - {who: mira, do: walk, to: [164, 157], at: 1.2}                           # her first line starts after the 2.4 s opening wide (at .5 it began at 1.8 s, inside it)
+  - {who: lin, do: walk, to: [184, 148], with: prev}
+  - {who: bo, do: turn, to: [150, 216], with: prev, dur: 0.3}        # Bo and Lin open to the front (the stage cheat): the 2.4 s two-shot shows both faces (E16b)
+  - {who: lin, do: turn, to: [184, 200], after: prev, dur: 0.3}
+  - {who: bo, do: wave, with: prev}                                     # a wave to the front, not turned to Mira: his face stays toward us
+  - {who: mira, do: say, text: "Bo! Lin! What a lovely evening.", to: bo}
+  - {who: bo, do: say, text: "Look at everyone out walking!"}                 # to them both: he speaks open to the front
+  - {who: lin, do: say, text: "And I brought the umbrella, just in case.", to: mira}
+  - {who: mira, do: nod, dur: 1.2}
+  - {who: bo, do: say, text: "Then we are ready for anything!", mood: happy}   # Bo has the last word, to them both, open to the front: the cut earns a fifth shot
+  - {who: rusty, do: walk, to: [96, 28], at: 2}                        # off north, past the tree: at [95, 95] he stopped behind the talk and read as perched on Mira's head; at [40, 24] he crossed a crowd strolling there
+cameras:
+  wide: {preset: master, yaw: 40}
+  trio: {preset: two_shot, who: [mira, bo]}
+  mira: {preset: closeup, who: mira}
+  lin: {preset: medium, who: lin}
+  lin_cu: {preset: closeup, who: lin}
+  bo: {preset: closeup, who: bo}
+edits:
+  cut: {auto: true, seed: 1}

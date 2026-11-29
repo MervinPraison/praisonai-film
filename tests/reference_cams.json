@@ -1,0 +1,451 @@
+{
+ "miras-letter": {
+  "auto": [
+   "70c8ac91f294f944",
+   "2cf85b70c81a3cbf",
+   "d1f00b17ca0263d8",
+   "6316c86ee5f3e505",
+   "cab16a9c53640578"
+  ],
+  "cam:at_box": [
+   "dc797f40a6d61663",
+   "829b882487e615be",
+   "eb9ec2306aa8244c",
+   "4426bde7210bc8d0",
+   "84813a85b13ef057"
+  ],
+  "cam:eye": [
+   "28e1e1da4ce869db",
+   "86f811ea8cb34139",
+   "eaa8ca2e63bb7832",
+   "5a2a2019338132a7",
+   "62e43ae976524136"
+  ],
+  "cam:low": [
+   "633ef695bdfc4762",
+   "111a0552d0cc0554",
+   "b917be4635e4102c",
+   "7ac71270bc654e3b",
+   "c032f5ca1affb553"
+  ],
+  "cam:main": [
+   "3a282e0016897bbd",
+   "a1a7a3122826725e",
+   "746effea120f50db",
+   "3e9d04aea6f198e2",
+   "e5acb671ffb94534"
+  ],
+  "cam:ots": [
+   "7685222c1bc4db63",
+   "75463a65bce2e52e",
+   "7e7eb355ab4eb98d",
+   "fe334b6c0203d4d6",
+   "7fd6da134f520792"
+  ],
+  "cam:path_side": [
+   "3793d53ae4da7313",
+   "9c78a7cafa1f5d1b",
+   "acaeba0279283013",
+   "53be72e75bcf45a6",
+   "e831b2c928cfd47a"
+  ],
+  "cam:reverse": [
+   "edae9957e3ced3d4",
+   "4f9081de866cfff1",
+   "d0aaa7bc92c8a891",
+   "ab9b43c48631113b",
+   "859a761209af70d4"
+  ],
+  "cam:top": [
+   "f5adb9cf92949402",
+   "5d0686986c9093f3",
+   "a8fff4decb914e81",
+   "3056215346db6371",
+   "a15d37cec8b84915"
+  ],
+  "cam:wave": [
+   "60744ea69cd1ff6e",
+   "3bf5984a5ed10da2",
+   "e0a07a6be1f2a0a8",
+   "cb0f848f7523b963",
+   "c37c2809ea3cebeb"
+  ],
+  "cam:wide": [
+   "70c8ac91f294f944",
+   "3b78ade492a93a03",
+   "f84602e6ea2737f3",
+   "8758e31386932823",
+   "30c331fe23d5a3a4"
+  ],
+  "cut": [
+   "440f91afb9b38566",
+   "c016517d77c2fd63",
+   "852519cea304e10c",
+   "09e90b847f02163c",
+   "c37c2809ea3cebeb"
+  ],
+  "edits": {
+   "auto": [
+    [
+     0,
+     "wide"
+    ],
+    [
+     2.4,
+     "auto_wide_mira_wide_g0_59_16"
+    ],
+    [
+     5.891,
+     "auto_wide_mira_wide_g300_59_16"
+    ],
+    [
+     9.583,
+     "auto_wide_mira_wide_g255_31_38"
+    ],
+    [
+     11.283,
+     "auto_medium_mira_medium_g0_41_16"
+    ],
+    [
+     14.414,
+     "auto_medium_mira_in_14_high"
+    ],
+    [
+     16.098,
+     "auto_eye_level_mira_in_42"
+    ]
+   ],
+   "cut": [
+    [
+     0,
+     "auto_adjust_wide_0_20_1"
+    ],
+    [
+     2.4,
+     "auto_adjust_main__30__8_1"
+    ],
+    [
+     4.6,
+     "auto_adjust_low__150_0_1_25"
+    ],
+    [
+     7,
+     "auto_adjust_path_side_0_20_0_85"
+    ],
+    [
+     8.6,
+     "auto_adjust_main__120_0_1_25"
+    ],
+    [
+     9.7,
+     "auto_adjust_at_box__15__8_1"
+    ],
+    [
+     11.283,
+     "auto_adjust_at_box_150__8_1_25"
+    ],
+    [
+     12.9,
+     "auto_adjust_main__30_0_0_85"
+    ],
+    [
+     15.6,
+     "wave"
+    ]
+   ],
+   "film": [
+    [
+     0,
+     "main"
+    ]
+   ]
+  },
+  "film": [
+   "3a282e0016897bbd",
+   "a1a7a3122826725e",
+   "746effea120f50db",
+   "3e9d04aea6f198e2",
+   "e5acb671ffb94534"
+  ]
+ },
+ "park-day": {
+  "cam:bird": [
+   "67d5140cc0525c93",
+   "27b043eddb0a2e82",
+   "7994b091cb219a7a",
+   "37f3a67692aed242",
+   "2b8fbde64b1f2235"
+  ],
+  "cam:leo": [
+   "79ed86f44ed9e8ca",
+   "3a91a9dfa486125c",
+   "4ee72afb6eb9c04a",
+   "b27f3015bc69135a",
+   "c32931f03fbd5cc0"
+  ],
+  "cam:low": [
+   "dacc6c5615cb0826",
+   "116633cc93be3c6e",
+   "2af7feb688b2f909",
+   "b03f1c7bc7784526",
+   "a9e99f00eeedc4fc"
+  ],
+  "cam:nana": [
+   "4ea565d7fc71eadf",
+   "bb7fc763e75ec209",
+   "b51e966c6857a27b",
+   "4abca0420a67d036",
+   "41547a12783246a5"
+  ],
+  "cam:pair": [
+   "e82168e91c2a036b",
+   "77f54a66820723d1",
+   "97c6b29d5deb0344",
+   "ef57b3e1c8a3a09a",
+   "5c63a82e6a9cb31b"
+  ],
+  "cam:rise": [
+   "77ee87c2684b7afa",
+   "ec45393ba4b16bf8",
+   "e11214e3720c05c4",
+   "b4570eb0ce6b9dbb",
+   "4c59a59717f17dff"
+  ],
+  "cam:wide": [
+   "d7ce6b95370befe7",
+   "d91e4e708deebfa0",
+   "7c1ba6165e3fd742",
+   "742ddb851810cd88",
+   "af240c52692b5cad"
+  ],
+  "cut": [
+   "3f7a7cc34f77fed0",
+   "7a13e44529d7b07b",
+   "c105149a5fb569a9",
+   "ad6d385e7cfbede2",
+   "55867d16b55cef9c"
+  ],
+  "edits": {
+   "cut": [
+    [
+     0,
+     "auto_master_210"
+    ],
+    [
+     2.4,
+     "auto_wide_nana_wide_g195_83_16"
+    ],
+    [
+     5.793,
+     "auto_wide_nana_wide_g90_44_38"
+    ],
+    [
+     9.97,
+     "auto_wide_nana_wide_g142_5_83_38"
+    ],
+    [
+     13.21,
+     "auto_wide_nana_wide_g97_5_57_38_inc"
+    ],
+    [
+     14.91,
+     "auto_medium_nana_medium_g0_30_38"
+    ],
+    [
+     17.132,
+     "auto_wide_pip_wide_g285_41_6"
+    ],
+    [
+     20.13,
+     "auto_medium_pip_medium_g60_16_16_inc"
+    ],
+    [
+     21.83,
+     "auto_two_shot_shot_leo_nana_two_shot_g60_36_16_ipip_inc"
+    ],
+    [
+     29.23,
+     "auto_medium_nana_medium_g300_26_38_ipip_inc"
+    ],
+    [
+     32.03,
+     "auto_medium_pip_medium_g202_5_20_38_ileo"
+    ],
+    [
+     34.764,
+     "auto_medium_nana_medium_g22_5_54_16"
+    ]
+   ]
+  }
+ },
+ "street-corner": {
+  "cam:dog": [
+   "52ab7a650be5bbe0",
+   "c26236c4d1053970",
+   "cc6988413cb30d72",
+   "0f1e1b3fe6c31392",
+   "2a4961e9d9eb98bc"
+  ],
+  "cam:map": [
+   "dce3d9cd41eef49b",
+   "1ccb3669e0b93fe6",
+   "e0e9abe0e9f2b73b",
+   "c1ce6e794c682280",
+   "b832497b9bebde55"
+  ],
+  "cam:pair": [
+   "49c5843a4799ed35",
+   "f7fb6e6e543f4b26",
+   "c0c323779c060f09",
+   "c4f494b2b7861c08",
+   "fd127ab5703a78d7"
+  ],
+  "cam:sam_close": [
+   "03db664b4dda8a8a",
+   "81ccbf47e7e9d055",
+   "9058a85e7d850e8e",
+   "6f62abc3c77a8c81",
+   "6513e3203d44736b"
+  ],
+  "cam:walk": [
+   "aa202f0b20436fee",
+   "2856061354ddd898",
+   "4b7c54f8d7d336ca",
+   "e95c00f72b763f79",
+   "b27c78837d11fb37"
+  ],
+  "cam:wide": [
+   "31479163dd6ac1d7",
+   "c79cd0ad84ee1459",
+   "f88adb8315b15080",
+   "0b513983df652e25",
+   "1efc9cc51ab4a820"
+  ],
+  "cut": [
+   "31479163dd6ac1d7",
+   "6f3609bedfd0a0af",
+   "335a4d1de83fa3ce",
+   "8c247630a67787b1",
+   "60e9ce5bbec76a88"
+  ],
+  "edits": {
+   "cut": [
+    [
+     0,
+     "wide"
+    ],
+    [
+     2.4,
+     "auto_wide_sam_wide_g75_62_38"
+    ],
+    [
+     5.514,
+     "auto_two_shot_priya_rex_two_shot_g28_63_16"
+    ],
+    [
+     11.414,
+     "auto_two_shot_priya_sam_two_shot_g60_45_16_irex"
+    ],
+    [
+     14.814,
+     "auto_medium_priya_medium_g352_5_40_16"
+    ]
+   ]
+  }
+ },
+ "tea-time": {
+  "cam:cat": [
+   "a9f5b31b4758706d",
+   "0d2bb9aaf4809a20",
+   "5ad7834ff8e38a50",
+   "8b05fe26bf1feb99",
+   "5c3ae29b1f97c636"
+  ],
+  "cam:kettle": [
+   "280fbade97c2e8ed",
+   "b84e4ddb480bbe18",
+   "3920a55fcc517247",
+   "3d5f714b867a8f80",
+   "781a053604f0d4a2"
+  ],
+  "cam:map": [
+   "9505e6521c8ed55b",
+   "eccbc3464d85652d",
+   "b893cbd6179c488f",
+   "59269da1639f069a",
+   "f2c74c7ae9001001"
+  ],
+  "cam:mid": [
+   "fab4e7a0864b6df7",
+   "48f37505f58e7b77",
+   "8ae9a69c5add7934",
+   "3447ddc4d295d1d0",
+   "f8fe602249a35ea8"
+  ],
+  "cam:nana": [
+   "1e7399895e2523a4",
+   "aa15554f729b21ef",
+   "bac6c44ad228120b",
+   "7b3e7479cd7a1a42",
+   "e95e2257f257458a"
+  ],
+  "cam:wide": [
+   "5bc35d92d381f4ed",
+   "2acf8d032eb67e14",
+   "152aeb30377570e0",
+   "d6ed786df2ac9d86",
+   "e0fe4ff5a19ac5f4"
+  ],
+  "cut": [
+   "5bc35d92d381f4ed",
+   "ac1cd7ee8598639f",
+   "320196383791c128",
+   "4120975718c08fb5",
+   "bd4b559e4779d0f6"
+  ],
+  "edits": {
+   "cut": [
+    [
+     0,
+     "wide"
+    ],
+    [
+     2.4,
+     "auto_follow_nana_in80_high_r0__2_90"
+    ],
+    [
+     4.783,
+     "auto_follow_nana_50_high"
+    ],
+    [
+     7.965,
+     "auto_wide_nana_wide_g255_47_16"
+    ],
+    [
+     9.665,
+     "auto_medium_nana_medium_g225_89_16"
+    ],
+    [
+     14.165,
+     "auto_two_shot_nana_cat_both0_level"
+    ],
+    [
+     15.965,
+     "auto_medium_nana_in_139_high"
+    ],
+    [
+     18.334,
+     "auto_follow_nana_in_123"
+    ],
+    [
+     20.741,
+     "auto_medium_nana_medium_g75_54_16"
+    ],
+    [
+     22.441,
+     "auto_closeup_nana_25_high_r7_5__2_90"
+    ]
+   ]
+  }
+ }
+}

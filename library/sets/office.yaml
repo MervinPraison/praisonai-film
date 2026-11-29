@@ -1,0 +1,22 @@
+doc: "An office: two desks with a monitor and a laptop, swivel chairs, a whiteboard, a bookcase, a plant and a lamp"
+ground: {type: floor, kind: carpet, color: '#a9b6c9'}
+bounds: [0, 0, 140, 120]
+base: 3
+props:
+  - {id: room, type: room, at: [70, 60], h: 0, width: 110, depth: 120, door: front, door_at: 30, window: back, window_w: 36, color: '#eef0f0'}
+  - {id: desk1, type: desk, at: [35, 38], h: 0}
+  - {id: monitor, type: monitor, atop: desk1, at: [31, 38], h: 0}
+  - {id: chair1, type: office_chair, at: [56, 38], h: 180}
+  - {id: desk2, type: desk, at: [35, 84], h: 0}
+  - {id: laptop, type: laptop, atop: desk2, at: [36, 82], h: 0}
+  - {id: chair2, type: office_chair, at: [56, 84], h: 180}
+  - {id: board, type: whiteboard, at: [92, 12], h: 90}
+  - {id: shelf, type: shelf, at: [100, 110], h: -90}
+  - {id: plant, type: plant, at: [122, 100]}
+  - {id: lamp, type: lamp, at: [18, 108]}
+  - {id: bin, type: bin, at: [62, 108], r: 3, height: 9}
+marks:
+  A: {at: chair1.front, sit: chair1.seat, note: "at desk 1"}
+  B: {at: chair2.front, sit: chair2.seat, note: "at desk 2"}
+  C: {at: board.front, note: "at the whiteboard"}
+  D: {at: shelf.front, note: "at the bookcase"}

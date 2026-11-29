@@ -1,0 +1,84 @@
+# Labelled frames of demo-cams from the reviewer's examples-r10/demo-cams/review.md (tools/preqa/labels.py; edit by hand to correct a label). faults: what the reviewer flagged, its
+# class and the rule ids that should catch it ([] = no rule plugin judges it); ok: times not flagged.
+film: demo-cams
+source: examples-r10/demo-cams/review.md
+duration_s: 18.42
+faults:
+- t0: 2.5
+  t1: 5.5
+  class: body through body or furniture
+  rules: &id001
+  - interpenetration
+  text: 'pair: Mira stands right behind Sam''s shoulder, her arm and hand drawn over his back; the two read as one overlapping block'
+- t0: 11.5
+  t1: 12.5
+  class: body through body or furniture
+  rules: *id001
+  text: 'pair: Mira stands right behind Sam''s shoulder, her arm and hand drawn over his back; the two read as one overlapping block'
+- t0: 15.5
+  t1: 17.5
+  class: body through body or furniture
+  rules: *id001
+  text: 'pair: Mira stands right behind Sam''s shoulder, her arm and hand drawn over his back; the two read as one overlapping block'
+- t0: 11.5
+  t1: 12.5
+  class: action not seen
+  rules:
+  - action_seen
+  text: 'pair: Mira says "What a jump!" with her face turned to camera, not to Sam or Rex; Rex is off frame in the whole pair shot'
+- t0: 2.5
+  t1: 5.5
+  class: pole in front of the scene
+  rules: &id002
+  - edge_crop
+  - cut_by_frame_edge
+  text: lamp post runs full height through the left third of every pair shot, its lamp cut by the top edge
+- t0: 11.5
+  t1: 17.5
+  class: pole in front of the scene
+  rules: *id002
+  text: lamp post runs full height through the left third of every pair shot, its lamp cut by the top edge
+- t0: 6.5
+  t1: 8.5
+  class: back of head
+  rules: &id003
+  - back_of_head
+  - edge_crop
+  - cut_by_frame_edge
+  text: 'OTS: Mira is a back of the head and shoulders cut by the bottom and right edges for 3 s per line'
+- t0: 13.5
+  t1: 15.5
+  class: back of head
+  rules: *id003
+  text: 'OTS: Mira is a back of the head and shoulders cut by the bottom and right edges for 3 s per line'
+- t0: 16.5
+  t1: 16.5
+  class: unclassified
+  rules: []
+  text: 'Mira''s last wave: closed mouth flat (reads neutral, not happy) and Sam stares at camera, not at her'
+ok:
+- 0.5
+- 1.5
+- 9.5
+- 10.5
+skipped: []
+ok_from: every still outside every fault range
+stills:
+- 0.5
+- 1.5
+- 2.5
+- 3.5
+- 4.5
+- 5.5
+- 6.5
+- 7.5
+- 8.5
+- 9.5
+- 10.5
+- 11.5
+- 12.5
+- 13.5
+- 14.5
+- 15.5
+- 16.5
+- 17.5

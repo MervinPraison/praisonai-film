@@ -1,0 +1,4 @@
+kind: quad
+doc: "Rusty: a red fox with a white-tipped tail (kind: quad, species: fox from library/species/fox.yaml)"
+species: fox
+size: 1

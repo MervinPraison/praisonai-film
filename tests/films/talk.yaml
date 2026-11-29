@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=../../schema/film.schema.json
+title: A chat
+set: park
+cast:
+  sam: {from: sam, at: bench.front, facing: pond}
+  priya: {from: priya}
+action:
+  - {who: priya, do: enter, from: right, to: sam}
+  - {who: priya, do: say, text: "Is this seat free?", to: sam}
+  - {who: sam, do: say, text: "It is. Please, sit down.", to: priya}
+  - {who: priya, do: say, text: "Thank you. Lovely pond.", to: sam}
+  - {who: sam, do: say, text: "The ducks come at noon.", to: priya}
+  - {who: priya, do: nod}
+edits:
+  cut: auto

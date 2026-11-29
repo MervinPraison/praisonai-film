@@ -1,0 +1,16 @@
+{
+ "base": "f82b831",
+ "note": "sha256 of #art + #pm-over after __seek, measure=False; made from a clean export of the base commit by tests/test_worlds.py::_hash_old_films (rerun it there only when a picture change is meant). Re-made 18 Nov on integrate from a clean export of f82b831 (integrate before ideas-worlds was merged: lane-film + lane-park), because lane-park changed 4 of these frames from ff33ee8 (its edit rules); ideas-worlds changes none of them (export of f82b831 == the merged tree at all 10 keys); street-corner cut 10.0 re-recorded 21 Nov on r2-small: only the bubble tail changed (C10; the stills differ inside a 40x65 px box at the tail) Re-recorded 21 Nov on integrate2 (096b24f) after an element diff against 3d5144b showed only brows, open mouths (r2-faces F1) and speech-bubble tails/data-who (r2-small) changed. Re-recorded on engine-r4 (21 Nov 2026) for tea-time|cut|1.0, tea-time|cam:wide|14.0, park-day|cut|2.0: the horizon at the frame top draws no sky or haze strip (gaps R4-4). Re-recorded 22 Nov on lane fin (main e36f89b + fin) on the Mac: every changed key traced in docs/gaps.md FIN7. Re-recorded 27 Nov 2026 in Round 16 (r16-s3-polish) on the Mac after traced R11-R16 visual review.",
+ "hashes": {
+  "tea-time|cut|1.0": "df5734be5eb2d11566c2984f5079c1a34a66dae288f16e14528b0351856ef291",
+  "tea-time|cut|9.7": "2d37c455352ab270fc025a866985ef8d3c1962630f99c0a64ec3e6da2dc08b5f",
+  "tea-time|cam:wide|14.0": "ae1d97c46c34ee17bbefd3eb5317853fd6f8e429851bcfee95758a4689a89dda",
+  "tea-time|cam:cat|19.5": "16785bb3e50c874b5a7bdf845966f7d280a2b842ba0a0c65815fb4a192d1dafb",
+  "park-day|cut|2.0": "ae05d230e510681f5d7caa10ae303b6bf0b4e8cfe7e52ee3bb16445bdfa32341",
+  "park-day|cut|12.0": "3d8618aac073738872d7868336bb98d690b5ea3e1d494956603d857527087106",
+  "street-corner|cut|3.0": "c528d0a8f46202a2cb72a3bbdd29a8f454fee93dc652f571d3dc56a0af78e0d1",
+  "street-corner|cut|10.0": "597e49af13914f8a9f9c90b9b5e81bb705f34cd666b7ac41f1243523f29e5538",
+  "miras-letter|cut|3.0": "18e150dfd81e643dfd3d83ff0c52d0ae11b7ef20f270f164b79fdfb67aef04b1",
+  "miras-letter|cut|9.3": "0c8eacb0199b792ef8ad015317764c2a4799b579949a79b89fbbf5d026f27d7c"
+ }
+}

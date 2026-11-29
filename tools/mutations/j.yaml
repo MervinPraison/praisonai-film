@@ -1,0 +1,166 @@
+# Mutations for docs/gaps.md rows J* (tools/mutate.py loads every tools/mutations/*.yaml as one list).
+# Entry: name (its id first: the runner picks by it), gaps (docs/gaps.md rows), k (pytest -k; a k that starts with
+# "tests/<file>.py::" runs that file instead of tests/test_film*.py), edits: [{file, old, new}] (each old found exactly
+# once; files under src/, bin/, tools/ or render/, never tools/mutate.py). Add yours to its area's file (or a new one).
+# the guarded runner (tools/run.py; docs/next-round.md "Running long jobs"), gaps J1-J4
+- name: J1 a hung run is killed at its timeout
+  gaps: J1
+  k: tests/test_run_guard.py::hung_run
+  edits:
+  - file: tools/run.py
+    old: '            state = "timeout"                # remote:'
+    new: '            pass                             # remote:'
+- name: J2 a silent idle run is marked stalled
+  gaps: J2
+  k: tests/test_run_guard.py::stalled
+  edits:
+  - file: tools/run.py
+    old: '                    state = "stalled"'
+    new: '                    pass'
+- name: J3 a host over its load cap refuses
+  gaps: J3
+  k: tests/test_run_guard.py::load_cap
+  edits:
+  - file: tools/run.py
+    old: '    if ld > cap:'
+    new: '    if False:'
+- name: J4 a host with its heavy runs refuses another
+  gaps: J4
+  k: tests/test_run_guard.py::heavy_runs
+  edits:
+  - file: tools/run.py
+    old: '        if len(live) >= int(cfg["max_heavy"]):'
+    new: '        if False:'
+- name: J6a a shot render host skips the runner's caps again
+  gaps: J6
+  k: tests/test_run_guard.py::obeys_the_runner
+  edits:
+  - file: render/base.py
+    old: '        why = caps_refusal(self.ssh)                     # over its load cap or its heavy runs: skipped, like an unreachable host'
+    new: '        why = None'
+- name: J9f runner admits a run without counting runs started in the last 5 minutes
+  gaps: J9
+  k: tests/test_run_guard.py::test_runs_started_in_the_last_minutes_count_before_the_load_shows_them
+  edits:
+  - file: tools/run.py
+    old: '    return sum(float(r.get("cpus", 2)) for r in records()'
+    new: '    return 0 * sum(float(r.get("cpus", 2)) for r in records()'
+- name: J9g runner admits by run count, ignoring the cpus a run asks for
+  gaps: J9
+  k: tests/test_run_guard.py::test_a_run_is_admitted_by_the_cpus_it_asks_for_not_by_a_count
+  edits:
+  - file: tools/run.py
+    old: '    if cpus > left:'
+    new: '    if False:'
+- name: J9b1 runner reads the 5-minute load, so a host stays refused for minutes after a run ends
+  gaps: J9b
+  k: tests/test_run_guard.py::test_admission_reads_the_one_minute_load_so_a_host_frees_as_soon_as_a_run_ends
+  edits:
+  - file: tools/run.py
+    old: '    ld = float(r.stdout.split()[0])'
+    new: '    ld = float(r.stdout.split()[1])'
+- name: J10a a failure's reason is printed only at the end (-rfE), not the moment it happens
+  gaps: J10
+  k: tests/test_stagetest.py::test_a_failure_s_reason_is_printed_at_once_even_when_the_run_is_then_killed
+  edits:
+  - file: tools/pytest_stream.py
+    old: '    if report.failed:'
+    new: '    if False:'
+- name: J10b the first failing film does not stop the stage's other films
+  gaps: J10
+  k: tests/test_stagetest.py::test_the_first_failing_film_stops_the_others_and_prints_its_reason
+  edits:
+  - file: tools/stagetest.py
+    old: '            if n != cause and p.poll() is None:'
+    new: '            if False:'
+- name: J10c a job that ran no test counts as a pass
+  gaps: J10
+  k: tests/test_stagetest.py::test_a_job_that_ran_no_test_is_not_a_pass
+  edits:
+  - file: tools/stagetest.py
+    old: '        elif r["rc"] == 0 and r["tests"] == 0:'
+    new: '        elif False:'
+- name: J10d a failing stage does not stop the later stages
+  gaps: J10
+  k: tests/test_stagetest.py::test_a_failing_stage_stops_the_run
+  edits:
+  - file: tools/stagetest.py
+    old: '        if not ok:'
+    new: '        if False:'
+- name: J10e stage 1 takes a test that opened a page as fast
+  gaps: J10
+  k: tests/test_stagetest.py::test_stage_1_takes_measured_fast_tests_without_a_page_and_the_changed_ones
+  edits:
+  - file: tools/stagetest.py
+    old: '    return bool(t) and not t.get("page") and float(t.get("s", 1e9)) <= limit'
+    new: '    return bool(t) and float(t.get("s", 1e9)) <= limit'
+- name: J10f stage 2 runs the Mac-only pixel tests on any host
+  gaps: J10
+  k: tests/test_stagetest.py::test_stage_2_is_one_job_per_film_without_the_mac_only_pixel_tests
+  edits:
+  - file: tools/stagetest.py
+    old: '            if f in want and i not in done and not mac_only(i, pats):'
+    new: '            if f in want and i not in done:'
+- name: J10g a test's page use is not counted
+  gaps: J10
+  k: tests/test_stagetest.py::test_each_test_s_time_and_page_use_are_streamed
+  edits:
+  - file: tools/pytest_stream.py
+    old: '            _PAGES["n"] += 1'
+    new: '            pass'
+- name: J10h a test id with a space in its param is lost from the times
+  gaps: J10
+  k: tests/test_stagetest.py::test_learn_keeps_the_newest_time_and_a_page_once_seen
+  edits:
+  - file: tools/stagetest.py
+    old: 'TIME_RE = re.compile(r"^TIME ([\d.]+) page=([01]) (.+)$")'
+    new: 'TIME_RE = re.compile(r"^TIME ([\d.]+) page=([01]) (\S+)$")'
+- name: J10i a light stage still asks for a cpu reservation, so it queues behind heavy jobs
+  gaps: J10
+  k: tests/test_stagetest.py::test_a_light_stage_runs_its_jobs_without_a_cpu_reservation
+  edits:
+  - file: tools/stagetest.py
+    old: '            *(["--light"] if job.get("light") else []),'
+    new: '            *([] if job.get("light") else []),'
+- name: J9c1 admission is not locked, so jobs started together all book the same host
+  gaps: J9c
+  k: tests/test_run_guard.py::test_runs_started_together_never_overbook_one_host
+  edits:
+  - file: tools/run.py
+    old: '        with admit_lock():'
+    new: '        with contextlib.nullcontext():'
+- name: J9d1 a remote run starts with an empty film cache
+  gaps: J9d
+  k: tests/test_run_guard.py::test_a_remote_run_shares_the_host_s_film_cache
+  edits:
+  - file: tools/run.py
+    old: ' && export FILM_CACHE_DIR="${{FILM_CACHE_DIR:-{cache}}}" && '''
+    new: ' && '''
+- name: J10j stage 1 ignores its always list, so no film is compiled there
+  gaps: J10c
+  k: tests/test_stagetest.py::test_a_stage_s_always_list_runs_however_slow_the_test
+  edits:
+  - file: tools/stagetest.py
+    old: '        sel = fast | extra | always'
+    new: '        sel = fast | extra'
+- name: J11a joint anchors widen a person's footprint
+  gaps: J11
+  k: tests/test_compile.py::test_every_film_compiles
+  edits:
+  - file: src/stage.js
+    old: "!/^(elbow|shoulder|knee)_/.test(k) && "
+    new: ""
+- name: J9e1 the runner joins a command's words without quoting them
+  gaps: J9e
+  k: tests/test_run_guard.py::test_a_command_word_with_a_space_stays_one_word
+  edits:
+  - file: tools/run.py
+    old: '    cmd = shlex.join(a.cmd) if len(a.cmd) > 1 else a.cmd[0]'
+    new: '    cmd = " ".join(a.cmd) if len(a.cmd) > 1 else a.cmd[0]'
+- name: J12a the far-side kill reads s[p[i]], so every parent pid joins the kill list
+  gaps: J12
+  k: tests/test_run_guard.py::test_the_far_side_kill_lists_only_the_run_s_own_descendants
+  edits:
+  - file: tools/run.py
+    old: 'for(i in p) if((p[i] in s) && !(i in s)){{s[i]=1;c=1}}'
+    new: 'for(i in p) if(s[p[i]] && !s[i]){{s[i]=1;c=1}}'

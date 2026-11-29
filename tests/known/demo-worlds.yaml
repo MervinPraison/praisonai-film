@@ -1,0 +1,4 @@
+# Known failures of film demo-worlds: test id -> gap id (docs/gaps.md).
+# Strict xfail (tests/conftest.py): a listed test that passes is an XPASS failure, so its line must go.
+# A bare test id is a test in tests/test_film.py; another file is written FILE.py::test_id.
+"test_no_example_cut_settles_for_a_least_bad_shot[demo-worlds]": RS6b  # 5.06 s lamp cut by the top edge over Nana at the sink (rs6-lb-demo-worlds, massedcomputemain)

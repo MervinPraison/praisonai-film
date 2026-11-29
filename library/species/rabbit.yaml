@@ -1,0 +1,6 @@
+doc: "a rabbit: small and round, a short muzzle with whiskers, tall ears and a little white tail"
+body: {backH: 5.2, bodyL: 6.5, backR: 2.4, rumpR: 2.8, headR: 2.1, headLong: .9, neckL: 1.6, neckR: 1.3, legW: 1.3, rootDrop: 1.2, pawR: .6, legR: .75, legH: 1.08, stride: 9, runStride: 16}
+tail: {n: 2, len: 1.2, r: .9, curl: 0, lift: 1.2, wag: .1, wagHz: 2, sitWrap: .2}
+face: {snout: short, ears: pointy, earSize: 1.9, earInner: "#e9a6b0", whiskers: true, nose: "#e79aa6", eyes: "#231e16"}
+look: {color: "#b9a48a", belly: "#f3ece0", tailTip: "#fbfaf3"}
+speed: 14

@@ -1,0 +1,24 @@
+title: Local Release Demo — Client Revision v2
+name: studio-brief-v2
+doc: "Client revision v2: updated headline, revised dialogue line, new camera seed, and Marmalade jump"
+size: 16x9
+style: realistic
+set: garden
+life: {blink: {every: [2, 5], on_turn: 30}, breathe: 0.4}
+tail: 1.0
+cast:
+  ada: {from: ada, style: realistic, at: [132, 96], facing: [106, 98]}
+  bolt: {from: bolt, at: [106, 98], facing: [132, 96]}
+  marmalade: {from: marmalade, at: [118, 72], facing: [118, 96]}
+action:
+  - {id: l1, who: ada, do: say, text: "Client revision approved: updated message, fresh camera cuts, and realistic 3D lighting.", to: bolt, mood: happy, dur: 3.6, at: 0.4}
+  - {who: bolt, do: wave, with: l1, dur: 1.2}
+  - {id: l2, who: bolt, do: say, text: "Delivered locally in seconds with every previous style preserved!", to: ada, mood: happy, dur: 3.6, after: l1}
+  - {who: marmalade, do: jump, height: 5, with: l2}
+cameras:
+  wide: {preset: master, yaw: 24}
+  pair: {preset: two_shot, who: [ada, bolt]}
+  ada_m: {preset: medium, who: ada}
+  bolt_m: {preset: medium, who: bolt}
+edits:
+  cut: {auto: true, style: cinematic, seed: 5}

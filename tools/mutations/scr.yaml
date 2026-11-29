@@ -1,0 +1,22 @@
+# Mutations for docs/gaps.md row SCR (lane scr: round 9's screen-only "body through a prop" lines and the seat draw order).
+- name: SCR1a a seated person against their seat falls back to the box middles
+  gaps: SCR
+  k: tests/test_scr_screen.py::test_a_seated_person_is_drawn_over_their_seat_from_the_front_and_under_it_from_behind
+  edits:
+  - file: src/stage.js
+    old: '        if (!o && st && q.owner === st.owner && q.box[1][2] <= a.box[1][2]) o = st.front ? 1 : -1;'
+    new: ''
+- name: SCR1b drawn-over not judged by the edit
+  gaps: SCR
+  k: tests/test_scr_screen.py::test_a_post_drawn_across_a_body_rejects_the_camera
+  edits:
+  - file: src/rules/interpenetration.js
+    old: "        for (const w of withView(c, () => drawnOver(W, t, builtAt(t), seen, c, hid, frameBox(c.c, c.e, VW, VH)))) (hits[w] = hits[w] || 0), hits[w]++; }"
+    new: '        }'
+- name: SCR1c drawn-over counts every piece, not only posts
+  gaps: SCR
+  k: tests/test_scr_screen.py::test_a_counter_in_front_of_the_legs_is_not_drawn_across
+  edits:
+  - file: src/rules/interpenetration.js
+    old: '        const fp = fr.filter(post);'
+    new: '        const fp = fr;'

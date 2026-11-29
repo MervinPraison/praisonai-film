@@ -1,0 +1,39 @@
+# Mutations for docs/gaps.md rows CAMS* (tools/mutate.py loads every tools/mutations/*.yaml as one list).
+# Entry: name (its id first: the runner picks by it), gaps (docs/gaps.md rows), k (pytest -k; a k that starts with
+# "tests/<file>.py::" runs that file instead of tests/test_film*.py), edits: [{file, old, new}] (each old found exactly
+# once; files under src/, bin/, tools/ or render/, never tools/mutate.py). Add yours to its area's file (or a new one).
+- name: cams2a the world's memo keyed by a rounded time
+  gaps: cams2 (a frame a pure function of time)
+  k: tests/test_film.py::test_a_frame_is_a_pure_function_of_time
+  edits:
+  - file: src/stage.js
+    old: "const k = t; let F = W._memo.get(k); if (F) return F;"
+    new: "const k = t.toFixed(4); let F = W._memo.get(k); if (F) return F;"
+- name: cams2b a camera's memo keyed by a rounded time
+  gaps: cams2 (a frame a pure function of time)
+  k: tests/test_film.py::test_a_frame_is_a_pure_function_of_time
+  edits:
+  - file: src/stage.js
+    old: "const memo = new Map(), atM = t => { const k = t; let v = memo.get(k);"
+    new: "const memo = new Map(), atM = t => { const k = t.toFixed(3); let v = memo.get(k);"
+- name: cams2c a hand edit's shot has no subject
+  gaps: cams2 (hand shots framed on their camera's subject)
+  k: tests/test_gate.py::test_a_hand_edit_shot_is_framed_on_its_camera_s_subject
+  edits:
+  - file: bin/film_gate.py
+    old: '"subject": subject(r[0], r[1]),'
+    new: '"subject": (),'
+- name: cams2e a push-in blend past one shoulder loses the shoulder
+  gaps: cams2-3
+  k: tests/test_film_r4.py::test_a_push_in_past_one_shoulder_keeps_that_shoulder
+  edits:
+  - file: src/cameras/_blend.js
+    old: "shoulder: [from, to].every(c => c.preset === 'over_shoulder') && String(from.who) === String(to.who) ? [].concat(to.who || []) : [],"
+    new: "shoulder: [],"
+- name: cams2g a camera placed on screen in the mounted projection (cams2-7)
+  gaps: cams2-7 (a camera the same before and after the mount)
+  k: tests/test_film.py::test_a_camera_is_the_same_whether_first_asked_before_or_after_the_mount
+  edits:
+  - file: src/stage.js
+    old: "const o = [OX, OY, RC, RCZ]; OX = OY = 0; RC = [0, 0]; RCZ = 0;"
+    new: "const o = [OX, OY, RC, RCZ];"

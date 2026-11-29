@@ -1,0 +1,7 @@
+# Known failures of film park-day: test id -> gap id (docs/gaps.md).
+# Strict xfail (tests/conftest.py): a listed test that passes is an XPASS failure, so its line must go.
+# A bare test id is a test in tests/test_film.py; another file is written FILE.py::test_id.
+"test_no_example_cut_settles_for_a_least_bad_shot[park-day]": V1
+"test_park_day_draws_nobody_on_what_they_do_not_rest_on": V1
+"test_park_day_draws_nobody_on_a_person_a_flight_passes": FIN6
+"test_park_day_point_plays_with_the_line_and_is_in_shot": FIN6

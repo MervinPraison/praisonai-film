@@ -1,0 +1,78 @@
+# Labelled frames of street-corner from the reviewer's examples-r10/street-corner/review.md (tools/preqa/labels.py; edit by hand to correct a label). faults: what the reviewer flagged, its
+# class and the rule ids that should catch it ([] = no rule plugin judges it); ok: times not flagged.
+film: street-corner
+source: examples-r10/street-corner/review.md
+duration_s: 19.17
+faults:
+- t0: 0.5
+  t1: 1.5
+  class: body through body or furniture
+  rules:
+  - interpenetration
+  text: traffic-light head and pole overlap Sam in the establishing wide (reads as standing in the pole)
+- t0: 6.5
+  t1: 10.5
+  class: unclassified
+  rules: &id001 []
+  text: 'two-shot: Rex''s snout touches the bench''s end post'
+- t0: 15.5
+  t1: 18.5
+  class: unclassified
+  rules: *id001
+  text: 'two-shot: Rex''s snout touches the bench''s end post'
+- t0: 6.5
+  t1: 10.5
+  class: mostly empty ground
+  rules:
+  - empty_frame
+  text: 'two-shot: the left half of the frame is empty paving while the three are packed into the right half'
+- t0: 6.5
+  t1: 10.5
+  class: pole in front of the scene
+  rules: &id002 []
+  text: lamp post and traffic-light pole run full height through the right of the frame in front of the scene
+- t0: 15.5
+  t1: 18.5
+  class: pole in front of the scene
+  rules: *id002
+  text: lamp post and traffic-light pole run full height through the right of the frame in front of the scene
+- t0: 11.5
+  t1: 14.5
+  class: back of head
+  rules:
+  - back_of_head
+  text: 'Sam''s medium: Rex seen only from behind, a hind leg drawn as a stick standing up from his back'
+- t0: 16.5
+  t1: 16.5
+  class: back of head
+  rules:
+  - back_of_head
+  - face_hidden
+  text: Sam walks to the bench with his back to camera (three-quarter back, face hidden) during Priya's sit
+ok:
+- 2.5
+- 3.5
+- 4.5
+- 5.5
+skipped: []
+ok_from: every still outside every fault range
+stills:
+- 0.5
+- 1.5
+- 2.5
+- 3.5
+- 4.5
+- 5.5
+- 6.5
+- 7.5
+- 8.5
+- 9.5
+- 10.5
+- 11.5
+- 12.5
+- 13.5
+- 14.5
+- 15.5
+- 16.5
+- 17.5
+- 18.5

@@ -1,0 +1,79 @@
+# Labelled frames of demo-chars from the reviewer's examples-r10/demo-chars/review.md (tools/preqa/labels.py; edit by hand to correct a label). faults: what the reviewer flagged, its
+# class and the rule ids that should catch it ([] = no rule plugin judges it); ok: times not flagged.
+film: demo-chars
+source: examples-r10/demo-chars/review.md
+duration_s: 18.0
+faults:
+- t0: 3.5
+  t1: 5.5
+  class: body through body or furniture
+  rules:
+  - interpenetration
+  text: 'Mira''s line: Bo stands pressed in front of Mira, her arm and hand drawn behind his shoulder (bodies overlap)'
+- t0: 6.5
+  t1: 8.5
+  class: drawing fault
+  rules: &id001 []
+  text: Bo's eye on the side of his face is drawn on the edge of his afro (a dark blob in the hair)
+- t0: 14.5
+  t1: 17.5
+  class: drawing fault
+  rules: *id001
+  text: Bo's eye on the side of his face is drawn on the edge of his afro (a dark blob in the hair)
+- t0: 6.5
+  t1: 8.5
+  class: unclassified
+  rules: &id002 []
+  text: Bo's hand and forearm pass into his own thigh/shorts while he stands
+- t0: 14.5
+  t1: 17.5
+  class: unclassified
+  rules: *id002
+  text: Bo's hand and forearm pass into his own thigh/shorts while he stands
+- t0: 10.5
+  t1: 13.5
+  class: body through body or furniture
+  rules:
+  - interpenetration
+  text: 'Lin''s line: the umbrella shaft runs down through her face and chest'
+- t0: 9.5
+  t1: 13.5
+  class: mostly empty ground
+  rules:
+  - empty_frame
+  text: 'Lin''s line: Bo in front of Mira, Lin''s arm over Mira''s shoulder; three bodies in one block, right 40% of the frame empty ground'
+- t0: 9.5
+  t1: 13.5
+  class: unclassified
+  rules: []
+  text: Lin's skin reads pale grey against the dusk sky
+- t0: 14.5
+  t1: 17.5
+  class: unclassified
+  rules: []
+  text: Bo's last line is "to them both" but Lin is not in the shot
+ok:
+- 0.5
+- 1.5
+- 2.5
+skipped: []
+ok_from: every still outside every fault range
+stills:
+- 0.5
+- 1.5
+- 2.5
+- 3.5
+- 4.5
+- 5.5
+- 6.5
+- 7.5
+- 8.5
+- 9.5
+- 10.5
+- 11.5
+- 12.5
+- 13.5
+- 14.5
+- 15.5
+- 16.5
+- 17.5

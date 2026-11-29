@@ -1,0 +1,34 @@
+/* clean_vector: modern crisp editorial vector style */
+html, body {
+  background: #f5f7fb;
+}
+#pm-over .pm-b {
+  background: #ffffff;
+  border: 2px solid #1e293b;
+  border-radius: 18px;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.14);
+  color: #0f172a;
+}
+#pm-over .pm-b b {
+  color: #2563eb;
+  letter-spacing: 0.06em;
+}
+#pm-over .pm-tail path:first-child {
+  fill: #ffffff;
+  stroke: #1e293b;
+  stroke-width: 2;
+}
+#pm-over .pm-tail path:last-child {
+  stroke: #ffffff;
+}
+#pm-over #pm-cap {
+  background: rgba(15, 23, 42, 0.92);
+  color: #f8fafc;
+  border-radius: 10px;
+}
+#card {
+  background: #ffffff;
+  color: #0f172a;
+  border: 2px solid #1e293b;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14);
+}

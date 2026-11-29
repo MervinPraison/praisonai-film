@@ -1,0 +1,8 @@
+kind: robot
+doc: "Bolt: a friendly silver helper robot with blue trim and an antenna"
+height: .95
+color: "#c6ccce"
+trim: "#76a0e2"
+eyes: "#93d3f0"
+antenna: true
+mood: happy

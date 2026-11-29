@@ -1,0 +1,32 @@
+# Mutations for docs/gaps.md rows F* (tools/mutate.py loads every tools/mutations/*.yaml as one list).
+# Entry: name (its id first: the runner picks by it), gaps (docs/gaps.md rows), k (pytest -k; a k that starts with
+# "tests/<file>.py::" runs that file instead of tests/test_film*.py), edits: [{file, old, new}] (each old found exactly
+# once; files under src/, bin/, tools/ or render/, never tools/mutate.py). Add yours to its area's file (or a new one).
+- name: 60 raised (surprised) brows are drawn over the fringe
+  gaps: F2
+  k: surprised_brows_show
+  edits:
+  - file: src/kinds/human.js
+    old: 'moodW: pose.moodW, browOut });'
+    new: 'moodW: pose.moodW });'
+- name: F1 the brow is drawn level in the face's own frame (old 3D bar)
+  gaps: F1
+  k: faces_do_not_frown
+  edits:
+  - file: src/kinds/_cast.js
+    old: '        const A = [M0[0] - e[0]*L/2 - nn[0]*h, M0[1] - e[1]*L/2 - nn[1]*h], Bp = [M0[0] + e[0]*L/2 + nn[0]*h, M0[1] + e[1]*L/2 + nn[1]*h];'
+    new: '        const A = qo, Bp = qi;'
+- name: 'F1b a sad brow lifts its inner end (old sign: angry)'
+  gaps: F1
+  k: faces_do_not_frown
+  edits:
+  - file: src/kinds/_cast.js
+    old: 'tilt = byMood({ sad: .12, surprised: .03, happy: .03 }, .02);'
+    new: 'tilt = byMood({ sad: -.12, surprised: .03, happy: .03 }, .02);'
+- name: 'F1c a happy open mouth lifts its corners (old: turned down)'
+  gaps: F1
+  k: faces_do_not_frown
+  edits:
+  - file: src/kinds/_cast.js
+    old: hgt*Math.sin(a) + lift*Math.cos(a)*Math.cos(a)
+    new: hgt*Math.sin(a) - lift*Math.cos(a)*Math.cos(a)

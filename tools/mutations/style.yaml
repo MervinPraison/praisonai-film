@@ -1,0 +1,89 @@
+# Visual Style Plugin System mutations (Steps 1-6). Each mutation breaks one load-bearing invariant
+# of the style runtime, pack loader, gate integration, or canvas post-stage and must be CAUGHT.
+- name: STY1a PM.draw.ink routes through active style draw.ink hook
+  gaps: STY1
+  k: tests/test_style_core.py::test_custom_style_overrides_all_six_slots_and_preserves_colored_accents
+  edits:
+  - file: src/draw.js
+    old: "      if (S.draw && S.draw.ink) return S.draw.ink(d, w, col, meta, sctxOf(S));"
+    new: "      if (false && S.draw && S.draw.ink) return S.draw.ink(d, w, col, meta, sctxOf(S));"
+
+- name: STY1b PM.draw bypasses active style during window.__IDBUF pass
+  gaps: STY1
+  k: tests/test_style_core.py::test_idbuf_bypasses_active_style_completely
+  edits:
+  - file: src/draw.js
+    old: "  const active = () => (typeof window !== 'undefined' && window.__IDBUF) ? null : (PM.draw._active || null);"
+    new: "  const active = () => (PM.draw._active || null);"
+
+- name: STY1c PM.styleOf detects inheritance cycle on extends chain
+  gaps: STY1
+  k: tests/test_style_core.py::test_style_extends_inheritance_validation_and_look_composition
+  edits:
+  - file: src/style.js
+    old: "      if (seen.has(cur)){ prob(['style'], `style '${name}': inheritance cycle through '${cur}'`, 'lint'); return null; }"
+    new: "      if (chain.length > 50){ return null; }"
+
+- name: STY1d bin/film wraps drawing plugins in PM.draw destructuring IIFE
+  gaps: STY1
+  k: tests/test_style_core.py::test_custom_style_overrides_all_six_slots_and_preserves_colored_accents
+  edits:
+  - file: bin/film
+    old: "    if wrap_draw and _should_wrap_draw(path, code):"
+    new: "    if False and wrap_draw and _should_wrap_draw(path, code):"
+
+- name: STY2a style pack loader rejects unsupported api_version
+  gaps: STY2
+  k: tests/test_style_packs.py::test_manifest_validation_and_inheritance_chain
+  edits:
+  - file: praisonai_motion/styles/loader.py
+    old: "    if api_v != SUPPORTED_API_VERSION:"
+    new: "    if False and api_v != SUPPORTED_API_VERSION:"
+
+- name: STY2b style pack loader base64-inlines woff2 fonts into HTML CSS
+  gaps: STY2
+  k: tests/test_style_packs.py::test_self_contained_html_inlining_fonts_css_palettes_and_parts
+  edits:
+  - file: praisonai_motion/styles/loader.py
+    old: "            b64 = base64.b64encode(p.read_bytes()).decode(\"ascii\")"
+    new: "            b64 = \"\""
+
+- name: STY2c gate stamp key hashes external style pack contents
+  gaps: STY2
+  k: tests/test_style_packs.py::test_cli_style_override_and_gate_stamp_invalidation
+  edits:
+  - file: bin/film_gate.py
+    old: "    if getattr(film, \"style_packs\", None):"
+    new: "    if False and getattr(film, \"style_packs\", None):"
+
+- name: STY3a paper_at_frame_edge enables __PAPER_PROBE so dark styles still reveal blank edges
+  gaps: STY3
+  k: tests/test_style_gate.py::test_paper_probe_catches_exposed_edge_under_custom_background
+  edits:
+  - file: src/checks/paper_at_frame_edge.py
+    old: "    pg.evaluate(\"() => { window.__PAPER_PROBE = true; document.documentElement.dataset.paperProbe = '1';\""
+    new: "    pg.evaluate(\"() => {\""
+
+- name: STY3b skin_warmth honours style gate skin_warmth skip
+  gaps: STY3
+  k: tests/test_style_gate.py::test_style_gate_tolerances_and_hard_floors
+  edits:
+  - file: src/checks/skin_warmth.py
+    old: "    if mode == \"skip\":"
+    new: "    if False and mode == \"skip\":"
+
+- name: STY3c style_contract catches non-deterministic style rendering
+  gaps: STY3
+  k: tests/test_style_gate.py::test_style_contract_catches_nondeterminism_and_nan
+  edits:
+  - file: src/checks/style_contract.py
+    old: "    if png1 != png2:"
+    new: "    if False and png1 != png2:"
+
+- name: STY4a canvas post-stage hides itself during __IDBUF and __PAPER_PROBE
+  gaps: STY4
+  k: tests/test_style_canvas.py::test_canvas_post_stage_bypasses_probes_and_idbuf_and_absent_on_default
+  edits:
+  - file: src/canvas.js
+    old: "    if (window.__IDBUF || window.__PAPER_PROBE || window.__SOLO){"
+    new: "    if (false && (window.__IDBUF || window.__PAPER_PROBE || window.__SOLO)){"

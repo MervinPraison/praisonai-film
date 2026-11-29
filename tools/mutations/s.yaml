@@ -1,0 +1,154 @@
+# Mutations for docs/gaps.md rows S* (tools/mutate.py loads every tools/mutations/*.yaml as one list).
+# Entry: name (its id first: the runner picks by it), gaps (docs/gaps.md rows), k (pytest -k; a k that starts with
+# "tests/<file>.py::" runs that file instead of tests/test_film*.py), edits: [{file, old, new}] (each old found exactly
+# once; files under src/, bin/, tools/ or render/, never tools/mutate.py). Add yours to its area's file (or a new one).
+- name: 6a overlap check
+  gaps: S1
+  k: walking_through
+  edits:
+  - file: src/stage.js
+    old: '        if (overlap(rectOf(ids[i], p), rectOf(ids[j], q))){ seen.add(key);'
+    new: '        if (false){ seen.add(key);'
+- name: 6b follow keeps its gap
+  gaps: S2
+  k: walking_through or actions_do_what
+  edits:
+  - file: src/actions/follow.js
+    old: '          if (d < g - 1e-6){'
+    new: '          if (false){'
+- name: 12 pond blocks feet
+  gaps: S3
+  k: stands_in_walks_over
+  edits:
+  - file: src/props/pond.js
+    old: '{ blocks: true }'
+    new: '{ blocks: false }'
+- name: 13 goal in a prop stops short
+  gaps: S4
+  k: stands_in_walks_over
+  edits:
+  - file: src/stage.js
+    old: b = exitPoint(b, f.r, raws); tail.splice(0, tail.length, b); } }
+    new: b = exitPoint(b, f.r, raws); tail.unshift(b); } }
+- name: 14 stand-in / jump-through check
+  gaps: S4 S5
+  k: stands_in_walks_over
+  edits:
+  - file: src/stage.js
+    old: '        if (f){ seenP.add(id); prob([''action'']'
+    new: '        if (false){ seenP.add(id); prob([''action'']'
+- name: 15 give way
+  gaps: S8
+  k: every_action_and_preset
+  edits:
+  - file: src/stage.js
+    old: '      if (hits(0)){ const w ='
+    new: '      if (false){ const w ='
+- name: 16 two planning passes
+  gaps: S2
+  k: every_action_and_preset
+  edits:
+  - file: src/stage.js
+    old: '    if (Object.keys(prior).length) P1 = plan(prior);'
+    new: '    if (false) P1 = plan(prior);'
+- name: 18 cast with no place starts clear of props
+  gaps: S9
+  k: cast_starts_clear
+  edits:
+  - file: src/stage.js
+    old: '      if (cs.at == null){ const q = film.clearOfProps(W, a.id, a.pose0.x, a.pose0.y, .45);'
+    new: '      if (false){ const q = film.clearOfProps(W, a.id, a.pose0.x, a.pose0.y, .45);'
+- name: 19 named cast place moved clear of props
+  gaps: S9
+  k: cast_starts_clear
+  edits:
+  - file: src/stage.js
+    old: if (typeof cs.at === 'string' && !(p[2] > W.base + 1)){ const q = film.clearOfProps(
+    new: if (false){ const q = film.clearOfProps(
+- name: 20 a seated person is met in front
+  gaps: S13
+  k: seated_person
+  edits:
+  - file: src/stage.js
+    old: if (qo && !qo.off && (qo.sit || 0) > .5) end =
+    new: if (false) end =
+- name: 21 a seated body stays square to its seat
+  gaps: S13
+  k: seated_person
+  edits:
+  - file: src/stage.js
+    old: film.faceFirst = (W, pt, lim = 40) => { if ((W.pose.sit || 0) > .5) return null;
+    new: film.faceFirst = (W, pt, lim = 40) => {
+  - file: src/actions/say.js
+    old: if (s.to != null && !((W.pose.sit || 0) > .5)){
+    new: if (s.to != null){
+- name: 22 a take out of reach walks there first
+  gaps: S14
+  k: out_of_reach
+  edits:
+  - file: src/actions/take.js
+    old: if (!((W.pose.sit || 0) > .5) && Math.hypot(pt[0] - W.pose.x, pt[1] - W.pose.y) > W.actor.H * .5){
+    new: if (false){
+- name: 23 the first step starts where the cast stands
+  gaps: S15
+  k: first_step_starts or out_of_reach
+  edits:
+  - file: src/stage.js
+    old: '    W._memo.clear(); if (W._heads) W._heads.clear();   // a pose worked out while placing the cast'
+    new: '    //'
+- name: 27 a put lands on a free spot
+  gaps: S18
+  k: free_spot
+  edits:
+  - file: src/actions/put.js
+    old: '    if (!into) pt = F.freeSpot('
+    new: '    if (false) pt = F.freeSpot('
+- name: 31 feet off props, clear of a pond
+  gaps: S19
+  k: feet_stay_off
+  edits:
+  - file: src/stage.js
+    old: '        if (fp){ seenP.add(id); prob([''action''], `${id} has a foot on'
+    new: '        if (false){ seenP.add(id); prob([''action''], `${id} has a foot on'
+- name: 31b pond places on the grass
+  gaps: S19
+  k: feet_stay_off
+  edits:
+  - file: src/props/pond.js
+    old: 'return { front: F.at(a + 18, 0, 0),'
+    new: 'return { front: F.at(a + 6, 0, 0),'
+- name: 37 nobody reads as standing in the pond
+  gaps: S20
+  k: standing_in_the_pond
+  edits:
+  - file: src/rules/feet_on_water.js
+    old: "if (fw) why.push(`${fw[0]} looks as if standing in"
+    new: "if (false) why.push(`${fw[0]} looks as if standing in"
+- name: 38 feet never touch an outline on screen
+  gaps: S25
+  k: never_touch_an_outline
+  edits:
+  - file: src/rules/feet_touch.js
+    old: "if (ftc) why.push(`${ftc[0]}'s feet touch"
+    new: "if (false) why.push(`${ftc[0]}'s feet touch"
+- name: 59 a prop hidden from a camera takes its shadow with it
+  gaps: S33
+  k: hidden_from_a_camera_casts_no_shadow
+  edits:
+  - file: src/stage.js
+    old: if (shadows[i].owner && st.hide.has(shadows[i].owner)) shadows.splice(i, 1);
+    new: if (false) shadows.splice(i, 1);
+- name: 63 a way over a road goes over its zebra
+  gaps: S32
+  k: goes_over_the_zebra_on_green
+  edits:
+  - file: src/stage.js
+    old: 'const kerbs = opts.noCross ? [] : film.crossings(W, pts);'
+    new: const kerbs = [];
+- name: 63b a walker waits at the kerb for green
+  gaps: S32
+  k: goes_over_the_zebra_on_green
+  edits:
+  - file: src/stage.js
+    old: if (ok(T0 + h)){ hold = Math.round(h * 10) / 10; break; }
+    new: if (ok(T0 + h)){ hold = 0; break; }

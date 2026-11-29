@@ -1,0 +1,25 @@
+doc: "A park: a pond with lily pads, a swing, a picnic table, a bench by the water, flower beds, trees, a rock and a fence with a gate"
+ground: grass
+bounds: [0, 0, 220, 200]
+base: 3
+props:
+  - {id: fence, type: fence, at: [110, 8], h: 90, length: 180}
+  - {id: path, type: stepping_stones, points: [[110, 18], [104, 60], [96, 104], [112, 150], [140, 172]]}
+  - {id: pond, type: pond, at: [145, 118], length: 52, width: 34}
+  - {id: bench, type: bench, at: [80, 126], h: 0}
+  - {id: swing, type: swing, at: [160, 45], h: 0}
+  - {id: picnic, type: picnic_table, at: [55, 62], h: 0}
+  - {id: bed1, type: flower_bed, at: [30, 125], h: 0}
+  - {id: bed2, type: flower_bed, at: [60, 182], h: 90, length: 26}
+  - {id: tree1, type: tree, at: [28, 38]}
+  - {id: tree2, type: tree, at: [196, 176], scale: .9}
+  - {id: tree3, type: tree, at: [200, 80], scale: 1.1}
+  - {id: rock, type: rock, at: [118, 178], r: 6}
+  - {id: bin, type: bin, at: [76, 146]}
+  - {id: lamp, type: lamp_post, at: [80, 96], h: 0}
+marks:
+  A: {at: bench.front, sit: bench.seat_l, note: "on the bench by the pond, left"}
+  B: {at: bench.front, sit: bench.seat_r, note: "on the bench by the pond, right"}
+  C: {at: picnic.front, sit: picnic.seat_f, note: "at the picnic table"}
+  D: {at: pond.front, note: "at the pond's edge"}
+  E: {at: swing.front, sit: swing.seat, note: "on the swing"}

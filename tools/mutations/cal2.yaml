@@ -1,0 +1,15 @@
+# Mutations for docs/gaps.md "cal2" (lane cal2: rules scored on the round-10 labels). Entry: name (id first), gaps, k, edits.
+- name: CAL2a empty_frame counts room round a person and a walker's lead room
+  gaps: G4, cal2
+  k: tests/test_rules_g.py::room_round_a_person
+  edits:
+  - file: src/rules/empty_frame.js
+    old: '  const ROOM = .5, LEAD = 1; '
+    new: '  const ROOM = 0, LEAD = 0;   '
+- name: CAL2b preqa asks back_of_head about the shot's subject outside a line
+  gaps: cal2, Calibration
+  k: tests/test_rules_g.py::subject_outside_a_line
+  edits:
+  - file: tools/preqa/rule_verdicts.py
+    old: "    : rule === 'back_of_head' ? R.at(W, t, built, seen, c, null, ots ? cwho : [], subj) : rule === 'edge_crop' ? R.at(W, t, built, seen, c, skip) : R.at(W, t, built, seen, c);"
+    new: "    : rule === 'edge_crop' ? R.at(W, t, built, seen, c, skip) : R.at(W, t, built, seen, c);"

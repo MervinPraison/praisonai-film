@@ -1,0 +1,30 @@
+# Mutations for docs/gaps.md rows CK* (lane cachekey, 22 Nov 2026: what the shared film cache's keys hold; tools/mutate.py
+# loads every tools/mutations/*.yaml).
+- name: CK0a the edit cache key holds the built page (a checkout with one plugin changed gets its own cut)
+  gaps: CK0
+  k: tests/test_cachekey.py::two_checkouts
+  edits:
+  - file: bin/film
+    old: '            self._edit_key = cache.key("autoedit", ae_key)'
+    new: '            self._edit_key = cache.key("autoedit", list(self.size))'
+- name: CK1a the page key leaves the checkout's path out (the same files at another path share keys)
+  gaps: CK1
+  k: tests/test_cachekey.py::two_checkouts or page_key
+  edits:
+  - file: bin/film
+    old: '    return b.replace(f"//# sourceURL={ROOT.resolve().as_uri()}/".encode(), b"//# sourceURL=ROOT/")'
+    new: '    return b'
+- name: CK2a the measured cut's key holds the machine and Chromium
+  gaps: CK2
+  k: tests/test_cachekey.py::holds_the_browser
+  edits:
+  - file: bin/film
+    old: '    dk = cache.key("measure_paper", key, lib, list(size), rounds, _browser_id())'
+    new: '    dk = cache.key("measure_paper", key, lib, list(size), rounds)'
+- name: CK3a a run lists the uncommitted files it reads
+  gaps: CK3
+  k: tests/test_run_guard.py::uncommitted
+  edits:
+  - file: tools/run.py
+    old: '    return sorted(line[3:] for line in r.stdout.splitlines() if line.strip()) if r.returncode == 0 else []'
+    new: '    return []'

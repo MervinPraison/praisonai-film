@@ -1,0 +1,16 @@
+doc: "Mira's garden: a cottage, a stepping-stone path to a red mailbox, a tree and three flowering bushes"
+ground: grass
+bounds: [-24, -10, 206, 206]
+base: 3
+props:
+  - {id: house, type: house, at: [45, 145], h: 0, door_at: -3}
+  - {id: path, type: stepping_stones, points: [[73, 142], [110, 142], [156, 58], [159, 30]]}
+  - {id: tree, type: tree, at: [52, 46]}
+  - {id: box, type: mailbox, at: [145, 40], h: 0}
+  - {id: bush1, type: bush, at: [80, 118], r: 7}
+  - {id: bush2, type: bush, at: [80, 172], r: 6.5}
+  - {id: bush3, type: bush, at: [128, 186], r: 8}
+marks:
+  A: {at: box.front, note: "at the mailbox"}
+  B: {at: house.front, note: "at the front door"}
+  C: {at: tree.front, note: "under the tree"}

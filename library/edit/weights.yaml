@@ -1,0 +1,12 @@
+# The automatic edit's least-bad pick (src/edit.js): when no camera passes every rule, each camera's score is its number
+# of reasons plus each reason's weight below (the first entry that matches it: `starts` a prefix, `match` a JavaScript
+# regex); a reason none matches weighs its rule plugin's own `weight` (src/rules/*.js), else 0. Data, so a new weight is
+# one line here, not an edit of the core (docs/gaps.md M11). Lowest score wins.
+reasons:
+  - {starts: 'loses', weight: 20}                 # the subject is lost from the frame
+  # the picture rules a least-bad shot may still never break (tests/test_film.py test_auto_edit_obeys_its_rules: not too
+  # far out, nothing in the way, no head cut): one more than the other picture rules, so a tie never settles for them
+  # (r11, tea-time 2.4 s: too far out tied at 7 with a counter cut by the frame edge and won as the first judged)
+  - {match: 'too far out|blocked|hidden behind|head off', weight: 7}
+  - {match: 'blank paper|the pinned shot after|shows the back of|with their back to us|speaks too small|^cuts .* by the frame edge$', weight: 6}   # picture rules
+  - {match: 'crosses the line', weight: 2}        # the line of action

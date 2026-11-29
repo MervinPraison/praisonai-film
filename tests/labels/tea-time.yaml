@@ -1,0 +1,69 @@
+# Labelled frames of tea-time from the reviewer's examples-r10/tea-time/review.md (tools/preqa/labels.py; edit by hand to correct a label). faults: what the reviewer flagged, its
+# class and the rule ids that should catch it ([] = no rule plugin judges it); ok: times not flagged.
+film: tea-time
+source: examples-r10/tea-time/review.md
+duration_s: 25.75
+faults:
+- t0: 2.5
+  t1: 3.5
+  class: unclassified
+  rules: []
+  text: 'high follow: the cat''s front paws touch the far corner of the table top (reads as stepping onto the table)'
+- t0: 14.5
+  t1: 15.5
+  class: back of head
+  rules:
+  - back_of_head
+  text: 'two-shot "Nearly ready.": the cat is seen from behind under the table, its head behind the table leg'
+ok:
+- 0.5
+- 1.5
+- 4.5
+- 5.5
+- 6.5
+- 7.5
+- 8.5
+- 9.5
+- 10.5
+- 11.5
+- 12.5
+- 13.5
+- 16.5
+- 17.5
+- 18.5
+- 19.5
+- 20.5
+- 21.5
+- 22.5
+- 23.5
+- 24.5
+- 25.5
+skipped: []
+ok_from: every still outside every fault range
+stills:
+- 0.5
+- 1.5
+- 2.5
+- 3.5
+- 4.5
+- 5.5
+- 6.5
+- 7.5
+- 8.5
+- 9.5
+- 10.5
+- 11.5
+- 12.5
+- 13.5
+- 14.5
+- 15.5
+- 16.5
+- 17.5
+- 18.5
+- 19.5
+- 20.5
+- 21.5
+- 22.5
+- 23.5
+- 24.5
+- 25.5

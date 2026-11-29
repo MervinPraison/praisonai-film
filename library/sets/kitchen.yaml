@@ -1,0 +1,22 @@
+doc: "A kitchen: units with a sink and a kettle, a cooker, a fridge, and a table for two with mugs"
+ground: {type: floor, kind: tile}
+bounds: [0, -14, 120, 110]
+base: 3
+props:
+  - {id: room, type: room, at: [60, 55], h: 0, width: 100, depth: 100, door: right, door_at: 20, window: back, window_at: -5, window_w: 22}
+  - {id: counter, type: counter, at: [17, 45], h: 0, length: 40, sink_at: 8}
+  - {id: kettle, type: kettle, atop: counter, at: [17, 31]}
+  - {id: stove, type: stove, at: [17, 74], h: 0}
+  - {id: fridge, type: fridge, at: [18, 95], h: 0}
+  - {id: table, type: table, at: [72, 55], h: 0, length: 26, depth: 18}
+  - {id: chair1, type: chair, at: [72, 37], h: 90}
+  - {id: chair2, type: chair, at: [72, 73], h: -90}
+  - {id: mug1, type: mug, atop: table, at: [72, 50]}
+  - {id: mug2, type: mug, atop: table, at: [74, 60], h: 180, color: cobalt}
+  - {id: bin, type: bin, at: [100, 95], r: 3.4, height: 11}
+marks:
+  A: {at: chair1.front, sit: chair1.seat, note: "at the table, by the window side"}
+  B: {at: chair2.front, sit: chair2.seat, note: "at the table, by the door side"}
+  C: {at: counter.front, note: "at the sink"}
+  D: {at: stove.front, note: "at the cooker"}
+  E: {at: fridge.front, note: "at the fridge"}

@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=../../schema/film.schema.json
+title: Two friends
+set: street_corner
+cast:
+  ana: {from: ada}
+  ben: {from: leo}
+action:
+  - {who: ana, do: enter, from: left, to: stop.front}
+  - {who: ana, do: walk, to: bench.front}
+  - {who: ben, do: enter, from: right, to: ana, at: 2}
+  - {who: ana, do: say, text: "Morning!", to: ben}
+  - {who: ben, do: say, text: "Shall we sit?", to: ana, after: prev}
+  - {who: ana, do: wave, to: ben}
+cameras:
+  wide: {preset: master}
+  close: {preset: closeup, who: ana}
+edits:
+  cut: {auto: true, seed: 1}

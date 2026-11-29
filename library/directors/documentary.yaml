@@ -1,0 +1,5 @@
+doc: "Documentary: handheld, unhurried, people framed medium to medium close-up on the thirds"
+min_shot: 2.2
+thirds: true
+shake: 0.6
+sizes: {speaker: MCU, conversation: MLS, arrived: MS, gesture: MS, using: MS}

@@ -1,0 +1,82 @@
+# Labelled frames of miras-letter from the reviewer's examples-r10/miras-letter/review.md (tools/preqa/labels.py; edit by hand to correct a label). faults: what the reviewer flagged, its
+# class and the rule ids that should catch it ([] = no rule plugin judges it); ok: times not flagged.
+film: miras-letter
+source: examples-r10/miras-letter/review.md
+duration_s: 20.04
+faults:
+- t0: 4.5
+  t1: 4.5
+  class: face hidden
+  rules:
+  - face_hidden
+  text: 'main high: Mira walks away from camera, face hidden'
+- t0: 5.5
+  t1: 6.5
+  class: back of head
+  rules:
+  - back_of_head
+  text: 'low shot behind Mira: back of her head centre frame for the whole shot'
+- t0: 5.5
+  t1: 6.5
+  class: cut by the frame edge
+  rules:
+  - edge_crop
+  - cut_by_frame_edge
+  text: the low shot crops the mailbox at the top edge and the house door at the left edge
+- t0: 9.5
+  t1: 9.5
+  class: back of head
+  rules:
+  - back_of_head
+  text: 'high shot at the box: Mira seen from behind as she reaches the box'
+- t0: 11.5
+  t1: 12.5
+  class: back of head
+  rules:
+  - back_of_head
+  - action_seen
+  text: 'at_box: Mira opens the box with her back to camera (face never seen while she opens it)'
+- t0: 15.5
+  t1: 15.5
+  class: pole in front of the scene
+  rules:
+  - back_of_head
+  text: she turns away with the letter, back of head, the mailbox post running up through her body
+- t0: 16.5
+  t1: 19.5
+  class: pole in front of the scene
+  rules: []
+  text: 'Mira stands right in front of the mailbox post: the post runs up behind her and the box sits on her head in every wave frame'
+ok:
+- 0.5
+- 1.5
+- 2.5
+- 3.5
+- 7.5
+- 8.5
+- 10.5
+- 13.5
+- 14.5
+skipped: []
+ok_from: every still outside every fault range
+stills:
+- 0.5
+- 1.5
+- 2.5
+- 3.5
+- 4.5
+- 5.5
+- 6.5
+- 7.5
+- 8.5
+- 9.5
+- 10.5
+- 11.5
+- 12.5
+- 13.5
+- 14.5
+- 15.5
+- 16.5
+- 17.5
+- 18.5
+- 19.5

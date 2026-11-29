@@ -1,0 +1,7 @@
+kind: bird
+doc: "Pip: a little blue bird with a cream breast and a crest"
+size: 1
+color: "#5a82c6"
+belly: "#f3e2c4"
+wing: "#3c5a9a"
+crest: "#3c5a9a"

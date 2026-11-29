@@ -1,0 +1,29 @@
+name: miras-letter
+title: Mira's letter (a garden, a jointed character, seven cameras)
+page: miras-letter.html
+sizes: [16x9]
+license: "private, praisonai-motion"
+use: >-
+  The worked example of a short film on the praisonai-motion engine: a garden world (house, door, tree, bushes, path,
+  mailbox), Mira (a jointed character who walks, reaches, holds and waves), seven cameras and two edits. Copy it to
+  start a new film: change the world, the story(t) and the cameras.
+pick_when: [film, story, character, person, walks, garden, house, mailbox, letter, "several angles", multicam]
+made_for: "praisonai-motion engine research (16 Nov 2026): can the engine carry a world, characters and a film shot from several angles"
+clips:
+  film: "one moving camera: wide, follows her to the mailbox, close-up, pulls back (18 s)"
+  cut: "the same action covered from wide, main, low, top and over-the-shoulder cameras, cut together (18 s)"
+  "cam:main": "coverage: the main moving camera"
+  "cam:wide": "coverage: locked-off wide master"
+  "cam:low": "coverage: low angle (9 deg) following her"
+  "cam:eye": "coverage: eye level (2 deg) following her"
+  "cam:top": "coverage: straight down (80 deg)"
+  "cam:reverse": "coverage: from behind the house"
+  "cam:ots": "coverage: over her shoulder at the mailbox"
+spec: {}
+example: |
+  scenes:
+    miras-letter-cut:
+      template: miras-letter
+      clip: cut
+      sizes: [16x9]
+      fps: 24

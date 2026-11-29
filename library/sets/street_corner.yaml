@@ -1,0 +1,23 @@
+doc: "A street corner: a main road with a zebra crossing and traffic light, a side road, a bakery, a bus stop, lamp posts, a bench, a bin and a car"
+ground: {type: street, pavements: [[0, 0, 96, 200], [160, 94, 240, 200], [160, 0, 240, 30]]}
+bounds: [0, 0, 240, 200]
+base: 3
+props:
+  - {id: main_road, type: road, at: [128, 100], h: 90, length: 200}
+  - {id: side_road, type: road, at: [200, 62], h: 0, length: 80}
+  - {id: crossing, type: zebra_crossing, at: [128, 150], h: 0, length: 64}
+  - {id: bakery, type: shop_front, at: [30, 100], h: 0, sign: BAKERY, z: 1}
+  - {id: stop, type: bus_stop, at: [78, 48], h: 0, z: 1}
+  - {id: lights, type: traffic_light, at: [92, 138], h: 0, z: 1}
+  - {id: lamp1, type: lamp_post, at: [90, 20], h: 0, z: 1}
+  - {id: lamp2, type: lamp_post, at: [166, 180], h: 180, z: 1}
+  - {id: bench, type: bench, at: [62, 160], h: 0, z: 1}
+  - {id: bin, type: bin, at: [88, 104], z: 1}
+  - {id: car, type: car, at: [112, 60], h: 90, color: cobalt}
+  - {id: tree, type: tree, at: [205, 150], scale: .8, z: 1}
+marks:
+  A: {at: bench.front, sit: bench.seat_l, note: "on the bench, left"}
+  B: {at: bench.front, sit: bench.seat_r, note: "on the bench, right"}
+  C: {at: stop.front, sit: stop.seat, capacity: 3, note: "at the bus stop"}
+  D: {at: bakery.front, note: "at the bakery door"}
+  E: {at: lights.front, note: "at the crossing"}

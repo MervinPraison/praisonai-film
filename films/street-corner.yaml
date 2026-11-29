@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../schema/film.schema.json
+# Two friends meet on a street corner; one has a dog. Every place is named by the set (library/sets/street_corner.yaml).
+title: Corner meeting
+name: street-corner
+doc: "Sam comes out of the bakery; Priya and her dog Rex meet him by the bench; they chat, then sit down together, Sam first (street corner, 6 cameras, automatic cut)"
+set: street_corner
+tail: 0.6
+cast:
+  priya: {from: priya}
+  rex: {from: rex}
+  sam: {from: sam}
+action:                                                                   # rsB restage: the pair stands side by side in front of the bench (Sam by its right seat, Priya by its left, on a line across the cameras' view so neither covers the other), both open to the street (the stage cheat: the south-east, clear of the traffic light), and they talk to the front; Rex waits beside Priya; each sits on the seat behind them, Priya first
+  - {who: sam, do: enter, from: bakery.door, to: [86, 152], at: 0.5}
+  - {id: meet, who: priya, do: enter, from: front, to: [70, 168], after: prev}
+  - {who: sam, do: turn, to: [110, 176], with: meet, dur: 0.4}       # he turns to the street as she comes in
+  - {who: rex, do: enter, from: front, to: [56, 188], after: meet}   # in after her, to his own spot beside her, clear of the bench
+  - {who: sam, do: wave, with: prev}                                 # a wave to the front: his face stays toward us
+  - {who: priya, do: turn, to: [94, 192], after: meet, dur: 0.3}    # E16: she opens to the street, square to the cameras that keep the pair apart
+  - {who: sam, do: say, text: "Priya! Is this Rex?", mood: happy, after: prev}   # said to the front: a line to her turned him away from every camera that kept them apart
+  - {who: priya, do: say, text: "Yes! He smelled your bread.", mood: happy}
+  - {who: rex, do: jump, after: prev}
+  - {who: sam, do: say, text: "Ha! Sit with me a minute.", mood: happy}
+  - {who: priya, do: sit, on: bench.seat_l, after: prev}           # she sits first, on the seat behind her
+  - {who: sam, do: sit, on: bench.seat_r, after: prev}
+cameras:
+  wide: {preset: master, yaw: 30}
+  walk: {preset: follow, who: priya}
+  dog: {preset: low, who: rex}
+  pair: {preset: two_shot, who: [priya, sam], pitch: 14}           # lower than the default, so her cap's brim does not cover her face
+  sam_close: {preset: closeup, who: sam}
+  map: {preset: top}
+edits:
+  cut: {auto: true, seed: 1}

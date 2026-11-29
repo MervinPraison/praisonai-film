@@ -1,0 +1,65 @@
+# Mutations for Round 15 robustness fixes (conversation_v separation/bounds, roofed bus_stop draw order,
+# rule_verdicts/empty_frame cam.hide consistency, action_seen 'keys' stem, stagetest scheduling & concurrency).
+- name: R15a conversation_v uses only walker height instead of max(H, partner.H)
+  gaps: R15
+  k: tests/test_r15_robustness.py::test_r15_conversation_v_child_next_to_adult_never_overlaps
+  edits:
+  - file: src/standards/conversation_v.js
+    old: '    const A = ctx.audience, F = PM.film, { o, q, E } = b.v, H = W.actor.H, bigH = Math.max(H, W.actors[o].H);'
+    new: '    const A = ctx.audience, F = PM.film, { o, q, E } = b.v, H = W.actor.H, bigH = H;'
+- name: R15b conversation_v ignores board bounds when picking a side beside partner
+  gaps: R15
+  k: tests/test_r15_robustness.py::test_r15_conversation_v_stays_inside_board_bounds
+  edits:
+  - file: src/standards/conversation_v.js
+    old: '    const free = P => inB(P) && F.freeOfOthers(W, ctx, P, [o]);'
+    new: '    const free = P => F.freeOfOthers(W, ctx, P, [o]);'
+- name: R15c depthOrder forces seated actor in front of roofed shelter prop
+  gaps: R15
+  k: tests/test_film.py::test_a_roof_over_a_face_is_measured_on_the_frame
+  edits:
+  - file: src/stage.js
+    old: '        if (!o && st && q.owner === st.owner && q.box[1][2] <= a.box[1][2]) o = st.front ? 1 : -1;'
+    new: '        if (!o && st && q.owner === st.owner) o = st.front ? 1 : -1;'
+- name: R15d preqa rule_verdicts ignores camera hide list when judging rules
+  gaps: R15
+  k: tests/test_r15_robustness.py::test_r15_rule_verdicts_ignores_hidden_props
+  edits:
+  - file: tools/preqa/rule_verdicts.py
+    old: '  const built = PM.autoEdit.builtAt(t).filter(b => !hd.has(b.inst.id));'
+    new: '  const built = PM.autoEdit.builtAt(t);'
+- name: R15e empty_frame judge counts props hidden by cam.hide
+  gaps: R15
+  k: tests/test_r15_robustness.py::test_r15_empty_frame_judge_ignores_hidden_props
+  edits:
+  - file: src/rules/empty_frame.js
+    old: '      const n = ts.filter(t => { const hd = hidden(t); return share(W, t, builtAt(t).filter(b => !hd.has(b.inst.id)), cam.at(t)) > EMPTY_MAX; }).length;'
+    new: '      const n = ts.filter(t => share(W, t, builtAt(t), cam.at(t)) > EMPTY_MAX).length;'
+- name: R15f action_seen strips s from spoken keys so it never matches do keys
+  gaps: R15
+  k: tests/test_r15_robustness.py::test_r15_action_seen_matches_spoken_keys_action
+  edits:
+  - file: src/rules/action_seen.js
+    old: "      const w = m[1].toLowerCase(), act = w === 'keys' ? 'keys' : w.replace(/s$|ed$|ing$/, '').replace(/^sat$/, 'sit');"
+    new: "      const act = m[1].toLowerCase().replace(/s$|ed$|ing$/, '').replace(/^sat$/, 'sit');"
+- name: R15g stagetest stage 2 ignores measured times and launches films alphabetically
+  gaps: R15
+  k: tests/test_r15_robustness.py::test_r15_stagetest_stage2_orders_slowest_film_first
+  edits:
+  - file: tools/stagetest.py
+    old: '        order = sorted(want, key=lambda f: (-sum(float((times.get(i) or {}).get("s", 0)) for i in by.get(f, ())), f))'
+    new: '        order = list(want)'
+- name: R15h stagetest run_jobs ignores max_parallel cap
+  gaps: R15
+  k: tests/test_r15_robustness.py::test_r15_stagetest_run_jobs_respects_max_parallel
+  edits:
+  - file: tools/stagetest.py
+    old: '    limit = int(max_parallel) if max_parallel and int(max_parallel) > 0 else max(1, len(jobs))'
+    new: '    limit = max(1, len(jobs))'
+- name: R15i walkPlan to actor uses only forward extent ea.F instead of full corner radius
+  gaps: R15
+  k: tests/test_r15_robustness.py::test_r15_walk_to_actor_clears_both_corner_radii
+  edits:
+  - file: src/stage.js
+    old: '      gapTo = Math.max((a.H + o.H) * .22, Math.hypot(Math.max(ea.F, ea.B), ea.W) + Math.hypot(Math.max(eo.F, eo.B), eo.W) + 1); them = end.slice(0, 2);   // stops clear of both oriented footprints at any turn (R15i)'
+    new: '      gapTo = Math.max((a.H + o.H) * .22, ea.F + Math.hypot(Math.max(eo.F, eo.B), eo.W) + 1); them = end.slice(0, 2);   // stops nose to body, never inside it (a dog is long)'

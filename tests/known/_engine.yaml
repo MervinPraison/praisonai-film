@@ -1,0 +1,4 @@
+# Known failures of the engine (not one film): test id -> gap id (docs/gaps.md).
+# Strict xfail (tests/conftest.py): a listed test that passes is an XPASS failure, so its line must go.
+# A bare test id is a test in tests/test_film.py; another file is written FILE.py::test_id.
+"test_a_bubble_s_name_tag_shows_the_speaker_s_display_name": G8  # every on-screen speaker now has a tail: no bubble is named in the films; needs an off-screen line
