@@ -14,6 +14,16 @@ No timeline editor. No cloud uploads. Edit one line — a title, dialogue, weath
 
 ---
 
+## Live Animated Demos
+
+| Style Switching & 60-Second Client Revisions | Twilight Rain & Streetlamps (`env: {time: dusk, weather: rain}`) |
+| :---: | :---: |
+| <img alt="Animated transition across Studio Ink, Realistic 3D, and Client Revision V2" src="./docs/images/demo-revision-compare.gif" width="420" /> | <img alt="Rainy dusk street corner animation" src="./docs/images/demo-rain-dusk.gif" width="420" /> |
+| **Winter Snow & Sculpted Cast (`env: {weather: snow}`)** | **Night Lighting, Speech Bubbles & Moods (`env: {time: night}`)** |
+| <img alt="Snowy garden with robot, human, and fox animation" src="./docs/images/demo-snow-robot.gif" width="420" /> | <img alt="Indoor night lighting, speech bubbles, and facial moods animation" src="./docs/images/demo-movie-night.gif" width="420" /> |
+
+---
+
 ## Step-by-Step Guide (5 Minutes)
 
 > Verified on **macOS** and **Ubuntu / Debian Linux** with Python 3.10+ *(Windows is currently unverified)*.
@@ -71,20 +81,6 @@ aifilm render hello/film.yaml --style realistic --out realistic.mp4
 # Export Full-HD 1920x1080 @ 24 fps with automatic quality checks
 aifilm render hello/film.yaml --final --out hello-hd.mp4
 ```
-
----
-
-## Live Animated Demos
-
-### Style Switching & 60-Second Client Revisions
-
-<img alt="Animated transition across Studio Ink, Realistic 3D, and Client Revision V2" src="./docs/images/demo-revision-compare.gif" width="640" />
-
-### Weather, Time of Day & Sculpted 3D Realistic Cinema
-
-| Twilight Rain & Streetlamps (`env: {time: dusk, weather: rain}`) | Winter Snow & Sculpted Cast (`env: {weather: snow}`) |
-| :---: | :---: |
-| <img alt="Rainy dusk street corner animation" src="./docs/images/demo-rain-dusk.gif" width="420" /> | <img alt="Snowy garden with robot, human, and fox animation" src="./docs/images/demo-snow-robot.gif" width="420" /> |
 
 ---
 

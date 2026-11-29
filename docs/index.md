@@ -18,6 +18,14 @@ flowchart LR
   C --> D["4. Revise Fast<br/>Change 1 line & re-render"]
 ```
 
+## Live Animated Demos
+
+| Style Switching & 60-Second Client Revisions | Twilight Rain & Streetlamps |
+| :---: | :---: |
+| ![Style Switching and Client Revisions](images/demo-revision-compare.gif) | ![Twilight Rain and Streetlamps](images/demo-rain-dusk.gif) |
+| **Winter Snow & Sculpted Cast** | **Night Lighting, Speech Bubbles & Moods** |
+| ![Winter Snow and Sculpted Cast](images/demo-snow-robot.gif) | ![Night Lighting and Facial Moods](images/demo-movie-night.gif) |
+
 ## Make Your First Film in 4 Simple Steps
 
 1. **Install `aifilm`** and its one-time local video tools (`ffmpeg` + Chromium). See [Step-by-Step Setup](getting-started/install.md).
@@ -33,10 +41,6 @@ flowchart LR
    ```bash
    aifilm render hello/film.yaml --out revision.mp4
    ```
-
-### Instant Style Switching & Client Revisions
-
-![Animated comparison switching Studio Ink to Realistic 3D and Client Revision V2](images/demo-revision-compare.gif)
 
 ## Every Single Feature on Its Own Dedicated Page
 
