@@ -1,61 +1,50 @@
 ---
 title: Modular Props & Placement
-description: Use all 39 built-in props, place items atop furniture, override set props by ID, and reference named anchor spots.
+description: Before-and-after visual guide to all 39 built-in props, atop placement, prop overrides, and named anchor spots.
 ---
 
 # Modular Props & Placement
 
-Every built-in set comes ready to film, and you can add new props — or reposition/modify existing set props — under `props:` in `film.yaml`.
+Every built-in set comes furnished, and you can add new props — or place objects directly on top of furniture with **`atop:`** — under `props:` in `film.yaml`.
+
+## Before vs After Adding `props:` & `atop:`
+
+| Before (Default `set: garden`) | After Adding `desk`, `laptop`, `mug` (`atop:`) & `bench` |
+| :---: | :---: |
+| ![Default garden without extra props](../images/showcase/props-before.jpg) | ![Garden after adding desk, laptop, mug atop desk, and bench](../images/showcase/props-after.jpg) |
+
+Exact YAML that produced the **After** frame above:
+
+```yaml
+set: garden
+cast:
+  mira: {from: mira, at: [100, 90], h: 45}
+props:
+  - {id: demo_desk, type: desk, at: [135, 115], h: 180}
+  - {id: demo_laptop, type: laptop, atop: demo_desk}
+  - {id: demo_mug, type: mug, atop: demo_desk}
+  - {id: demo_bench, type: bench, at: [135, 70], h: 180}
+```
 
 ---
 
-## Adding New Props
+## Modifying an Existing Prop in a Set
 
-Give each prop an `id`, a `type`, and a position (`at: [x, y]` or `atop: <other_prop>`):
-
-```yaml
-set: office
-props:
-  - {id: extra_desk, type: desk, at: [90, 20], h: 180}
-  - {id: host_laptop, type: laptop, atop: extra_desk}
-  - {id: coffee_mug, type: mug, atop: extra_desk}
-```
-
-## Modifying a Set's Existing Prop
-
-Write a prop entry with the **same `id`** as a prop already in the set (leaving out `type:`) to adjust it without duplicating it:
+Reuse the **same `id`** as a prop already inside the set (omitting `type:`) to move or tweak it without duplicating it:
 
 ```yaml
 set: garden
 props:
-  - {id: mailbox, at: [140, 60]}
+  - {id: box, at: [140, 60]}
 ```
-
----
 
 ## Complete Built-In Prop Catalog (39 Props)
 
-### Architecture & Streets
-`house` · `room` · `shop_front` · `window` · `fence` · `pavement` · `road` · `zebra_crossing` · `traffic_light` · `bus_stop` · `lamp_post` · `mailbox` · `stepping_stones`
-
-### Nature & Outdoors
-`tree` · `bush` · `flower_bed` · `pond` · `rock` · `swing` · `bin`
-
-### Furniture
-`bench` · `picnic_table` · `table` · `chair` · `office_chair` · `desk` · `counter` · `sofa` · `bed` · `shelf` · `rug`
-
-### Tech & Everyday Objects
-`laptop` · `monitor` · `tv` · `whiteboard` · `lamp` · `kettle` · `stove` · `fridge` · `mug` · `car`
-
----
+- **Architecture & Streets:** `house` · `room` · `shop_front` · `window` · `fence` · `pavement` · `road` · `zebra_crossing` · `traffic_light` · `bus_stop` · `lamp_post` · `mailbox` · `stepping_stones`
+- **Nature & Outdoors:** `tree` · `bush` · `flower_bed` · `pond` · `rock` · `swing` · `bin`
+- **Furniture:** `bench` · `picnic_table` · `table` · `chair` · `office_chair` · `desk` · `counter` · `sofa` · `bed` · `shelf` · `rug`
+- **Tech & Everyday Objects:** `laptop` · `monitor` · `tv` · `whiteboard` · `lamp` · `kettle` · `stove` · `fridge` · `mug` · `car`
 
 ## Named Anchor Spots
 
-Props expose intuitive anchor points so actions read like plain English:
-
-- `bench.front` — stand in front of the bench
-- `mailbox.front` — walk up to the mailbox
-- `counter.top` — place a mug or kettle on the counter
-- `traffic_light.signal` — switch a traffic light between `red`, `amber`, and `green` with `do: set`
-
-Characters automatically walk **around** solid props and stop cleanly without clipping into furniture.
+Reference spots naturally instead of guessing coordinates: `bench.front`, `box.front`, `counter.top`, `chair1.seat`, or `lights.signal` (switched between `red`, `amber`, and `green` with `do: set`).

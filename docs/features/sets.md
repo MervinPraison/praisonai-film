@@ -1,58 +1,51 @@
 ---
 title: Built-in Sets & Environments
-description: Explore all 7 ready-made sets in PraisonAI Film — indoor rooms, outdoor neighborhoods, automatic cutaway walls, and custom sets.
+description: Visual showcase of all 7 ready-made sets in PraisonAI Film — indoor rooms, outdoor neighborhoods, automatic cutaway walls, and custom sets.
 ---
 
 # Built-in Sets & Environments
 
-Pick a complete, pre-furnished world with a single line in `film.yaml`. You never have to build backgrounds by hand.
-
-## Quick Example
+Pick a complete, pre-furnished world with a single line in `film.yaml`:
 
 ```yaml
-set: cafe
+set: cafe    # garden | park | street_corner | cafe | kitchen | living_room | office
 ```
 
-## All 7 Ready-Made Sets
+## Visual Gallery — Every Built-In Set (`set: <name>`)
 
-| Set Name | Environment | Key Props Included | Best For |
-|---|---|---|---|
-| **`garden`** | Sunny front yard | House, front door, mailbox, stepping stones, bush, tree | Starter films, greetings, home explainers |
-| **`park`** | Open green park | Pond, trees, bench, picnic table, bushes | Outdoor conversations, pets, casual stories |
-| **`street_corner`** | City pavement & crossing | Bakery shop front, road, zebra crossing, traffic light, bench, car, lamp post | Meetings, city demos, deliveries |
-| **`cafe`** | Cozy coffee shop interior | Counter, tables, chairs, mugs, window, warm lighting | Interviews, two-person discussions |
-| **`kitchen`** | Home kitchen | Counter, stove, kettle, fridge, table, chairs | Everyday routines, product demos |
-| **`living_room`** | Home lounge | Sofa, rug, lamp, TV, shelf, window | Relaxed explainers, storytelling |
-| **`office`** | Modern workspace | Desks, office chairs, laptops, monitors, whiteboard | Tech explainers, SaaS demos, studio briefs |
+Change `set:` to any of these 7 names and your entire world switches immediately:
+
+| `set: garden` | `set: park` |
+| :---: | :---: |
+| ![set: garden](../images/showcase/set-garden.jpg) | ![set: park](../images/showcase/set-park.jpg) |
+| **`set: street_corner`** | **`set: cafe`** |
+| ![set: street_corner](../images/showcase/set-street-corner.jpg) | ![set: cafe](../images/showcase/set-cafe.jpg) |
+| **`set: kitchen`** | **`set: living_room`** |
+| ![set: kitchen](../images/showcase/set-kitchen.jpg) | ![set: living_room](../images/showcase/set-living-room.jpg) |
+
+### `set: office`
+
+![set: office](../images/showcase/set-office.jpg)
 
 ---
 
 ## Automatic Cutaway Walls
 
-Indoor sets (`cafe`, `kitchen`, `living_room`, `office`) automatically hide whichever wall sits between the active camera and your cast. When the camera orbits or cuts to a reverse angle, the walls swap cleanly so faces and action are never blocked.
+Indoor sets (`cafe`, `kitchen`, `living_room`, `office`) automatically cut away whichever walls sit between the active camera and your cast (notice the front cutaway walls in the `cafe`, `kitchen`, `living_room`, and `office` renders above). When the camera turns or cuts to a reverse angle, the walls swap cleanly so faces and action stay visible.
 
-## Customizing a Built-In Set
+## Extending or Creating a Custom Set
 
-Extend any built-in set with `from:` to change its size or add extra props:
-
-```yaml
-set:
-  from: park
-  props:
-    - {id: sign_bench, type: bench, at: [60, 20], h: 90}
-```
-
-Or define a completely custom ground and bounds:
+Extend any built-in set with `from:` to add props or marks, or build a custom ground and bounds:
 
 ```yaml
 set:
   ground: grass
-  bounds: [-120, -120, 120, 120]
-  base: 0
+  bounds: [0, 0, 220, 140]
+  base: 3
   props:
-    - {id: main_desk, type: desk, at: [0, 0]}
+    - {id: main_desk, type: desk, at: [100, 70]}
 ```
 
 ## Next Step
 
-Customize furniture, tech gear, and outdoor details in **[Modular Props & Placement](props.md)**.
+See what happens when you add and stack props in **[Modular Props & Placement](props.md)**.

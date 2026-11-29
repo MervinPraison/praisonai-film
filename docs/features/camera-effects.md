@@ -1,63 +1,51 @@
 ---
 title: Camera Effects & Shot Sizes
-description: Add dutch-angle roll, handheld camera shake, impact impulse, and classic film shot sizes (ELS to ECU) to any camera.
+description: Before-and-after visual showcase of Dutch roll, animated handheld shake, impact impulse, and cinematography shot sizes (ELS to ECU).
 ---
 
 # Camera Effects & Shot Sizes
 
-Add cinematic camera feel — Dutch tilts, gentle handheld motion, impact jolts, and classic cinematography shot sizes — right inside any camera in `film.yaml`.
+Add cinematic camera feel — Dutch tilts, handheld camera shake, impact jolts, and classic cinematography shot sizes — right inside any camera in `film.yaml`.
 
 ---
 
-## 1. Camera Effects (`roll`, `shake`, `impulse`)
+## 1. Dutch Angle (`roll:`) — Before vs After
 
-Attach any camera effect directly to a named camera under `cameras:`:
+Adding `roll: 12` rotates the frame 12° and automatically zooms slightly so no empty corner ever appears:
+
+| Default (`roll: 0`) | Dutch Tilt (`roll: 12`) |
+| :---: | :---: |
+| ![Normal level camera roll: 0](../images/showcase/camfx-roll-0.jpg) | ![Dutch angle camera tilted 12 degrees](../images/showcase/camfx-roll-12.jpg) |
 
 ```yaml
 cameras:
-  tense_angle:
-    preset: medium
-    who: mira
-    roll: 8          # Dutch angle tilt (-45 to +45 degrees, auto-scaled so corners stay filled)
-
-  handheld_walk:
-    preset: follow
-    who: sam
-    shake: 0.4       # Subtle organic handheld camera motion
-
-  door_slam:
-    preset: closeup
-    who: ada
-    impulse: {at: 2.2, amount: 0.6}   # Brief impact jolt at a specific second
+  tense: {preset: medium, who: mira, roll: 12}   # -45 to +45 degrees
 ```
-
-| Effect | Purpose | Notes |
-|---|---|---|
-| **`roll`** | Dutch angle tilt (`-45` to `45` degrees) | Automatically zooms slightly so no empty corner ever shows |
-| **`shake`** | Continuous subtle handheld camera weave | Great for documentary or action beats |
-| **`impulse`** | Short shock/impact jolt at a timestamp | Emphasizes a jump, landing, or surprise beat |
 
 ---
 
-## 2. Standard Film Shot Sizes (`size:`)
+## 2. Handheld Camera Shake (`shake:`) & Impact Jolt (`impulse:`)
 
-On actor cameras (`medium`, `closeup`, `follow`, etc.), you can also request standard cinematography framing using **`size:`**:
+Adding `shake: 2.0` introduces deterministic, organic handheld weave on yaw, pitch, and framing:
 
-| Code | Shot Name | Framing |
-|---|---|---|
-| **`ELS`** | Extreme Long Shot | Full landscape and tiny figure |
-| **`LS`** | Long Shot | Full body with generous surrounding set |
-| **`FS`** | Full Shot | Head to toe framing |
-| **`MLS`** | Medium Long Shot | Knees up |
-| **`MS`** | Medium Shot | Waist up |
-| **`MCU`** | Medium Close-Up | Chest and head |
-| **`CU`** | Close-Up | Head and shoulders |
-| **`ECU`** | Extreme Close-Up | Tight focus on face and eyes |
+![Animated handheld camera shake example](../images/showcase/gif-camfx-shake.gif)
 
 ```yaml
 cameras:
-  reaction:
-    preset: medium
-    who: mira
-    size: MCU
+  handheld: {preset: medium, who: mira, shake: 2.0}
+  jolt:     {preset: closeup, who: mira, impulse: {at: 2.2, amount: 0.6}}
 ```
+
+---
+
+## 3. Standard Film Shot Sizes (`size:`)
+
+Add `size:` to any actor camera to switch between standard cinematography framing instantly:
+
+| `size: LS` (Long Shot) | `size: MS` (Medium Shot) |
+| :---: | :---: |
+| ![Long Shot LS](../images/showcase/shotsize-ls.jpg) | ![Medium Shot MS](../images/showcase/shotsize-ms.jpg) |
+| **`size: MCU` (Medium Close-Up)** | **`size: CU` (Close-Up)** |
+| ![Medium Close-Up MCU](../images/showcase/shotsize-mcu.jpg) | ![Close-Up CU](../images/showcase/shotsize-cu.jpg) |
+
+All 8 supported shot-size codes: **`ELS`** (Extreme Long) · **`LS`** (Long) · **`FS`** (Full) · **`MLS`** (Medium Long) · **`MS`** (Medium) · **`MCU`** (Medium Close-Up) · **`CU`** (Close-Up) · **`ECU`** (Extreme Close-Up).

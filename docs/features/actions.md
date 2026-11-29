@@ -1,11 +1,24 @@
 ---
 title: Actions, Timing & Obstacle Routing
-description: Direct characters with 26 plain-English actions, automatic prop routing, zebra-crossing awareness, and simple relative timing.
+description: Animated visual guide to all 26 plain-English actions, relative timing (at/after/with/delay), and automatic obstacle routing.
 ---
 
 # Actions, Timing & Obstacle Routing
 
-Tell characters what to do in plain English under `action:`. PraisonAI Film handles pathfinding, turning, limb cycles, and obstacle avoidance automatically.
+Tell characters what to do step by step under `action:`. PraisonAI Film automatically computes walking paths around props, turns characters smoothly, drives limb cycles, and chains steps cleanly.
+
+## Live Animated Example (`walk` → `wave` → `jump`)
+
+![Animated sequence showing walk, wave, and jump chained with after](../images/showcase/gif-actions.gif)
+
+Exact YAML that produced the animation above:
+
+```yaml
+action:
+  - {id: w, who: mira, do: walk, to: [125, 85], at: 0}
+  - {who: mira, do: wave, after: w, dur: 0.9}
+  - {who: mira, do: jump, after: prev, dur: 0.7}
+```
 
 ---
 
@@ -16,34 +29,23 @@ Tell characters what to do in plain English under `action:`. PraisonAI Film hand
 | **Locomotion** | `walk`, `run`, `wander`, `follow`, `jump`, `fly`, `drive`, `enter`, `exit` | `{who: mira, do: walk, to: bench.front}` |
 | **Posture & Gaze** | `sit`, `stand`, `turn`, `face`, `look`, `wait` | `{who: sam, do: sit, on: bench}` |
 | **Speech & Gesture** | `say`, `wave`, `nod`, `point` | `{who: mira, do: wave, dur: 1.2}` |
-| **Props & Objects** | `reach`, `take`, `put`, `give`, `open`, `close`, `set` | `{who: mira, do: open, what: mailbox.door}` |
+| **Props & Objects** | `reach`, `take`, `put`, `give`, `open`, `close`, `set` | `{who: mira, do: open, what: box.door}` |
 | **Custom Keyframes** | `keys` | Fine-grained custom pose animation |
 
 ---
 
-## Simple Timing Without Math
+## Simple Relative Timing (`at`, `after`, `with`, `delay`)
 
-Chain steps cleanly using `at`, `after`, `with`, and `delay`:
+| Timing Key | What Happens |
+|---|---|
+| **`at: 0`** | Starts at an exact timestamp in seconds |
+| **`after: prev`** | Starts the instant the previous step finishes |
+| **`after: <id>`** | Starts when the step with `id: <id>` finishes |
+| **`with: <id>`** | Starts simultaneously with another step |
+| **`delay: 0.4`** | Adds a pause (seconds) before starting |
+| **`dur: 1.2`** | Overrides the duration of the step |
 
-```yaml
-action:
-  - {id: walk_in, who: mira, do: walk, to: bench.front, at: 0}
-  - {who: mira, do: wave, with: walk_in, delay: 0.4, dur: 1.0}
-  - {who: mira, do: say, after: walk_in, text: "Let's walk through this."}
-  - {who: sam,  do: nod, after: prev, dur: 0.8}
-```
+## Automatic Obstacle & Street Routing
 
-- **`at: 0`** — Start at an exact timestamp (seconds).
-- **`after: prev`** — Start immediately when the previous step ends.
-- **`after: <id>`** — Start when a specific named step ends.
-- **`with: <id>`** — Start at the same moment as another step.
-- **`delay: 0.5`** — Wait an extra `0.5` seconds before starting.
-- **`dur: 1.5`** — Override how long the action lasts.
-
----
-
-## Automatic Smart Routing
-
-- **Avoids furniture and people:** `walk` and `run` compute collision-free paths around every solid prop and other cast members.
-- **Yields cleanly:** If two walking paths cross, one character automatically pauses briefly to let the other pass.
-- **Zebra crossings & traffic lights:** On street sets, characters cross roads via the nearest zebra crossing and wait at the curb for a green signal.
+- **Routes around furniture & people:** `walk` and `run` avoid solid props and yield briefly when two actors' paths cross.
+- **Zebra crossings & traffic lights:** On `street_corner`, characters cross at the zebra crossing and pause at the curb until the traffic light is green.

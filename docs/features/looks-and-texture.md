@@ -1,23 +1,29 @@
 ---
 title: Hand-Drawn Looks & Line Boil
-description: Customize frame cadence (animate on twos), hand-drawn ink boil, line wobble, and color tints with look presets in film.yaml.
+description: Side-by-side animated comparison of look storybook (boiling ink on twos) vs look crisp, wobble, and custom ink/shadow palettes.
 ---
 
 # Hand-Drawn Looks & Line Boil (`look:`)
 
-While **`style:`** swaps the entire visual rendering pack (`studio_ink`, `realistic`, `blueprint_ink`, …), **`look:`** adds classic hand-drawn animation craft — like **animating on twos (12 fps feel)**, **boiling ink lines**, **organic wobble**, and **custom ink/shadow palettes**.
+While **`style:`** swaps the visual art pack (`studio_ink`, `realistic`, `blueprint_ink`, …), **`look:`** controls classic hand-drawn animation craft — **animating on twos (`twos: 12`)**, **organic line boil (`boil: 3`)**, **wobble**, and **custom ink/shadow palettes**.
+
+## Animated Side-by-Side Comparison (`look: storybook` vs `look: crisp`)
+
+| `look: storybook` (Warm Brown Ink + Boil on Twos) | `look: crisp` (Clean Steady Linework) |
+| :---: | :---: |
+| ![Animated look: storybook with boiling warm brown ink](../images/showcase/gif-look-storybook.gif) | ![Animated look: crisp with steady clean lines](../images/showcase/gif-look-crisp.gif) |
 
 ---
 
 ## Step-by-Step Usage
 
-Use a built-in look preset in one line:
+Use a preset in one line:
 
 ```yaml
-look: storybook
+look: storybook   # storybook | crisp
 ```
 
-Or customize individual parameters:
+Or tune every hand-drawn parameter individually:
 
 ```yaml
 look:
@@ -31,13 +37,11 @@ look:
     tint: ["#ffe6bf", 0.12]
 ```
 
----
+## What Each `look:` Setting Changes
 
-## Built-In Look Presets
-
-| Preset | Effect | Best For |
-|---|---|---|
-| **`storybook`** | Animates on twos (`12`), boiling warm-brown ink every 3 frames, lilac shadows, cream tint | Cozy illustrated shorts and hand-crafted explainers |
-| **`crisp`** | Clean steady linework with minimal boil and sharp contrast | Technical demos and clear UI/diagram scenes |
-
-> **Combine with Visual Styles:** Use `style:` to choose the overall art direction (e.g., `studio_ink` vs `realistic`) and `look:` when you want extra hand-drawn temporal feel like twos and line boil.
+| Setting | What Happens Visually |
+|---|---|
+| **`twos`** | Steps character motion to 12 drawings/sec for an authentic stop-motion / hand-drawn cadence |
+| **`boil`** | Gently redraws ink wobble every N frames so static lines feel alive on paper |
+| **`wobble`** | Increases or reduces hand-drawn stroke bend |
+| **`palette`** | Overrides `ink` contour color, cast `shadow` hue, and warm/cool paper `tint` |

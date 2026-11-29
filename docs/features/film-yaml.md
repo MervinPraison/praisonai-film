@@ -31,35 +31,35 @@ action:                        # What happens, step by step
   - {who: mira, do: say, after: prev, text: "Ready to film?"}
 
 cameras:                       # Optional named camera setups
-  wide: {preset: wide}
+  overview: {preset: master}
 
 edits:                         # How shots are cut together
   cut: auto                    # Automatic director editing, or manual [[t, cam], ...]
 ```
 
-## Every Top-Level Option Explained
+## Every Top-Level Option (With Visual Examples)
 
-| Key | Default | What It Controls |
-|---|---|---|
-| `title` | `"film"` | Film name shown on the opening title pill. |
-| `card` | Uppercase `title` | Custom text for the title pill, or `false` to hide the title card completely. |
-| `card_seconds` | `2.4` | Number of seconds the opening title card stays on screen. |
-| `size` | `16x9` | Frame aspect ratio: **`16x9`** (1920×1080 HD / 640×360 preview) or **`9x16`** (1080×1920 vertical / 360×640 preview). |
-| `style` | `studio_ink` | One of the 6 built-in styles (`studio_ink`, `realistic`, `clean_vector`, `storybook_watercolor`, `riso_print`, `blueprint_ink`), a local style folder, or an installed style plugin. |
-| `watermark` | `"PraisonAI Film"` | Subtle transparent corner watermark shown on every generated film by default. Licensed commercial projects may set `watermark: false` or custom text. |
-| `duration` | `auto` | Total length in seconds, or `auto` to end automatically after the final action plus `tail`. |
-| `tail` | `1.0` | Seconds of breathing room added at the end when `duration: auto`. |
-| `set` | *(required)* | Built-in location name (`garden`, `park`, `street_corner`, `cafe`, `kitchen`, `living_room`, `office`) or custom set definition. |
-| `props` | `[]` | Extra props added on top of the set (or updates to existing props in the set). |
-| `cast` | `{}` | Characters in the scene: their library preset, body kind, starting spot, outfit, and facing direction. |
-| `action` | `[]` | Ordered list of steps characters and props perform. |
-| `cameras` | `{}` | Optional named camera presets (`wide`, `medium`, `closeup`, `two_shot`, `over_shoulder`, `follow`, etc.). |
-| `edits` | `{cut: auto}` | Named edits to render with `--edit NAME`. Use `auto` for the automatic director or list `[seconds, camera]` cuts manually. |
-| `light` | `{az: 105, world: true}` | Sun angle in degrees (`az`) and whether light stays fixed to the world (`world: true`) when cameras turn. |
-| `life` | `true` | Natural idle animations for all cast members: blinking, breathing, and facial moods. |
-| `bubbles` | `true` | Turn comic speech bubbles on (`true`) or off (`false`). |
-| `captions` | `false` | Set `true` to also show spoken dialogue as bottom captions. |
-| `notes` | *(ignored)* | Free-form notes for your team — ignored by the renderer. |
+Click any setting name below to see real before-and-after visuals and animated GIFs of what changes when you edit it:
+
+| Key | Default | What It Controls | Visual Guide |
+|---|---|---|---|
+| `title` / `card` / `card_seconds` | Uppercase `title`, `2.4s` | Opening title pill text and duration (`card: false` hides it) | [Dialogue & Cards](dialogue.md) |
+| `size` | `16x9` | Landscape `16x9` (1920×1080) or vertical Shorts `9x16` (1080×1920) | [Formats & Lighting](formats-and-lighting.md) |
+| `style` | `studio_ink` | Visual style pack (6 built-in or custom plugin) | [Visual Style Gallery](../styles-guide/index.md) |
+| `look` | *(none)* | Hand-drawn cadence (`twos: 12`), ink `boil`, `wobble`, custom palette | [Looks & Line Boil](looks-and-texture.md) |
+| `watermark` | `"PraisonAI Film"` | Default transparent corner marker (`false` or custom text for commercial licences) | [Watermark](watermark.md) |
+| `env` | `{time: day, weather: clear}` | Time of day (`dawn`..`night`), `rain`/`snow`/`fog`, `season`, `wind` | [Weather & Seasons](weather-and-seasons.md) |
+| `backdrop` | *(none)* | Horizon silhouettes (`hills`, `skyline`, `treeline`, `sea`, `auto`) | [Horizon Backdrops](backdrops.md) |
+| `light` | `{az: 105, world: true}` | Directional sun angle (`az`) and world-locked shadows | [Formats & Lighting](formats-and-lighting.md) |
+| `set` | *(required)* | Any of 7 ready-made sets, custom set, or `marks:` | [Built-in Sets](sets.md) · [Marks](generators-and-marks.md) |
+| `props` | `[]` | Extra props (`at:`, `atop:`) or tweaks to existing set props | [Modular Props](props.md) |
+| `cast` | *(required)* | Characters (`from:`, `kind:`, `wear: [...]`, `style:`, `seed:`) | [Cast & Outfits](cast.md) |
+| `life` | `true` | Automatic blinking, breathing, head-turn blinks, and facial moods | [Life & Moods](life-and-moods.md) |
+| `action` | *(required)* | Ordered actions (`walk`, `wave`, `say`, `sit`, …) with `at`/`after`/`with` | [Actions & Timing](actions.md) |
+| `bubbles` / `captions` | `true` / `false` | Comic speech bubbles vs bottom subtitle captions | [Dialogue & Cards](dialogue.md) |
+| `cameras` | `{}` | 16 camera presets + `roll`, `shake`, `impulse`, and `size` (`LS`–`CU`) | [Cameras](cameras.md) · [Effects](camera-effects.md) |
+| `edits` | `{cut: auto}` | Automatic director (`classic`/`cinematic`/`documentary`) or manual cuts & blends | [Auto-Editing](auto-editing.md) |
+| `duration` / `tail` | `auto` / `1.0` | Total length in seconds, or automatic end after final action + tail | [First Film](../getting-started/first-film.md) |
 
 ## Built-In Editor Autocomplete
 

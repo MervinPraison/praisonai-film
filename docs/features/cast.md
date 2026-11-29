@@ -1,67 +1,72 @@
 ---
 title: Cast, Characters, Outfits & Life
-description: Add any of 11 library characters or build custom casts across 6 body kinds, outfits, palettes, species, proportions, and natural idle life.
+description: Visual guide to all 11 library characters, 6 body kinds, body proportions (chibi/lanky/realistic), and wear outfit presets.
 ---
 
 # Cast, Characters, Outfits & Life
 
-Populate your film with ready-made characters in one line, or design custom characters with outfits, color palettes, body proportions, and natural idle life.
+Populate your scene with any of the **11 library characters** (`from:`) or build custom characters across **6 body kinds**, **3 body proportions**, and **4 ready-made outfits (`wear:`)**.
 
 ---
 
-## 1. Ready-Made Library Characters (11 Cast Members)
+## 1. All 6 Body Kinds (`human`, `robot`, `dog`, `cat`, `bird`, `quad`)
 
-Include any built-in character with `from: <name>`:
+Every body kind works across all illustrated styles **and** has a dedicated sculpted 3D renderer in `realistic` style:
+
+| Illustrated (`style: studio_ink`) | Sculpted 3D (`style: realistic`) |
+| :---: | :---: |
+| ![All 6 body kinds in studio_ink](../images/showcase/cast-kinds-illustrated.jpg) | ![All 6 body kinds in sculpted realistic 3D](../images/showcase/cast-kinds-realistic.jpg) |
 
 ```yaml
 cast:
-  mira: {from: mira, at: [100, 80]}
-  sam:  {from: sam,  at: [40, 80], facing: mira}
-  rex:  {from: rex,  at: [70, 50], facing: mira}
+  a_human: {from: mira, at: [35, 70], h: 45}
+  b_robot: {from: bolt, at: [68, 70], h: 45}
+  c_dog:   {from: rex, at: [100, 70], h: 45}
+  d_cat:   {from: marmalade, at: [130, 70], h: 45}
+  e_bird:  {from: pip, at: [155, 70], h: 45}
+  f_fox:   {kind: quad, species: fox, at: [182, 70], h: 45}
 ```
 
-| Category | Library Names |
-|---|---|
-| **Humans** | `ada`, `leo`, `mira`, `nana-rose`, `priya`, `sam` |
-| **Pets & Animals** | `marmalade` (cat), `pip` (bird), `rex` (dog), `rusty` (dog/animal) |
-| **Robots** | `bolt` (robot) |
+### All 11 Ready-Made Library Characters (`from:`)
+
+- **Humans:** `ada`, `leo`, `mira`, `nana-rose`, `priya`, `sam`
+- **Animals:** `marmalade` (cat), `pip` (bird), `rex` (dog), `rusty` (dog/animal)
+- **Robot:** `bolt`
 
 ---
 
-## 2. Custom Characters & All 6 Body Kinds
+## 2. Changing Character Proportions (`style:` on a Cast Member)
 
-Build new characters by choosing a `kind:` and optional look settings:
+Change `style:` inside a cast entry to reshape character proportions without changing the film's visual style:
+
+| `style: chibi` | `style: lanky` | `style: realistic` |
+| :---: | :---: | :---: |
+| ![chibi proportions](../images/showcase/cast-prop-chibi.jpg) | ![lanky proportions](../images/showcase/cast-prop-lanky.jpg) | ![realistic proportions](../images/showcase/cast-prop-realistic.jpg) |
 
 ```yaml
 cast:
-  presenter:
+  mira: {from: mira, style: chibi, at: [100, 80]}   # chibi | lanky | realistic
+```
+
+---
+
+## 3. Built-In Outfits (`wear: [...]`)
+
+Dress any human character using a list of outfit presets under **`wear:`** (plus `seed:` for deterministic hair/skin/color picks):
+
+| `wear: [office]` | `wear: [winter-coat]` |
+| :---: | :---: |
+| ![office outfit](../images/showcase/cast-outfit-office.jpg) | ![winter-coat outfit](../images/showcase/cast-outfit-winter-coat.jpg) |
+| **`wear: [backpacker]`** | **`wear: [rainy-day]`** |
+| ![backpacker outfit](../images/showcase/cast-outfit-backpacker.jpg) | ![rainy-day outfit](../images/showcase/cast-outfit-rainy-day.jpg) |
+
+```yaml
+cast:
+  host:
     kind: human
-    name: "Jordan"
-    at: [0, 0]
-    outfit: office
-    palette: dusk
-    style: realistic
-    seed: 17
+    wear: [office]       # office | winter-coat | backpacker | rainy-day
+    seed: 7
+    at: [100, 80]
 ```
 
-- **6 Body Kinds:** `human`, `dog`, `quad`, `cat`, `bird`, `robot` — all 6 include dedicated sculpted renderers when rendering in `realistic` style, and full support in all 5 illustrated styles.
-- **Built-in Outfits:** `backpacker`, `office`, `rainy-day`, `winter-coat`
-- **Built-in Color Palettes:** `dusk`, `house`, `monk`, `winter`
-- **Species Presets:** `fox`, `rabbit`
-- **Body Proportions (`style:` on an actor):** `chibi`, `lanky`, `realistic`
-- **Deterministic `seed:`** — pick any number or word to generate a consistent complete look automatically.
-
----
-
-## 3. Natural Life (Blinking, Breathing & Moods)
-
-Characters never look frozen between actions:
-
-- **Enabled by default:** Characters automatically blink, breathe subtly, and show natural brow/mouth expressions.
-- **Customize globally or per character:**
-  ```yaml
-  life:
-    blink: {every: [2, 5]}
-    breathe: 0.3
-  ```
-- Set `life: false` on the film or on a single character to turn idle motion off.
+You can also customize `species:` (`fox`, `rabbit`), `palette:` (`dusk`, `house`, `monk`, `winter`), and idle `life:` (see **[Natural Character Life & Moods](life-and-moods.md)**).

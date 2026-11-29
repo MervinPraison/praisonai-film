@@ -1,53 +1,46 @@
 ---
 title: Speech Bubbles, Captions & Title Cards
-description: Add dialogue with auto-placed speech bubbles, bottom captions, and opening title pill cards in film.yaml.
+description: Before-and-after visual showcase of bubbles, captions, card, and card_seconds settings in film.yaml.
 ---
 
 # Speech Bubbles, Captions & Title Cards
 
-PraisonAI Film formats spoken dialogue and opening titles automatically using bundled offline fonts (`Nunito Sans`, `JetBrains Mono`, `Inter`) so text renders identically on macOS and Linux.
+Control how spoken lines (`do: say`) and opening title cards look with simple top-level switches. All text renders with bundled offline fonts (`Nunito Sans`, `JetBrains Mono`, `Inter`) for identical results across macOS and Linux.
 
 ---
 
-## 1. Spoken Dialogue (`do: say`)
+## 1. Speech Bubbles vs Bottom Captions (`bubbles:` & `captions:`)
 
-Add a spoken line to any character:
+| Default (`bubbles: true`, `captions: false`) | Clean Subtitles (`bubbles: false`, `captions: true`) |
+| :---: | :---: |
+| ![Speech bubble rendered above Mira](../images/showcase/dialogue-bubbles.jpg) | ![Bottom subtitle caption bar with bubbles disabled](../images/showcase/dialogue-captions.jpg) |
 
 ```yaml
+# Default: face-safe comic speech bubbles
+bubbles: true
+captions: false
+
+# Or switch to clean bottom subtitles:
+# bubbles: false
+# captions: true
+
 action:
-  - {who: mira, do: say, at: 0.5, text: "Edit one line and render again."}
+  - {who: mira, do: say, at: 0.2, text: "Edit one line and render again."}
 ```
 
-- **Face-safe speech bubbles:** Bubbles automatically position themselves away from every visible character's face and point cleanly toward the speaker.
-- **Automatic reading duration:** If you omit `dur:`, PraisonAI Film calculates comfortable reading time from the line length automatically.
+- Set **both** `bubbles: true` and `captions: true` to display both simultaneously.
+- Speech bubbles automatically avoid covering any character's face and calculate comfortable reading duration automatically when `dur:` is omitted.
 
 ---
 
-## 2. Captions & Bubble Toggles
+## 2. Opening Title Card (`card:` & `card_seconds:`)
 
-Control how dialogue appears at the top of `film.yaml`:
-
-```yaml
-bubbles: true     # Show comic speech bubbles (default: true)
-captions: true    # Also show bottom subtitle captions (default: false)
-```
-
-| Combination | Result |
-|---|---|
-| `bubbles: true`, `captions: false` *(default)* | Comic speech bubbles above speakers |
-| `bubbles: true`, `captions: true` | Both speech bubbles and bottom captions |
-| `bubbles: false`, `captions: true` | Clean subtitle captions only (great for cinematic/realistic cuts) |
-
----
-
-## 3. Opening Title Card (`card` & `card_seconds`)
-
-By default, your `title:` appears as a styled opening pill card in the top-left corner:
+| Custom Title Card (`card: "EPISODE 01 · HELLO"`) | Hidden Title Card (`card: false`) |
+| :---: | :---: |
+| ![Opening title card pill visible top-left](../images/showcase/dialogue-card-on.jpg) | ![Clean opening frame with card: false](../images/showcase/dialogue-card-off.jpg) |
 
 ```yaml
-title: Second take
-card_seconds: 1.8      # How long the title card stays visible (default: 2.4s)
+title: Opening Title Card
+card: "EPISODE 01 · HELLO"   # Custom text (default: uppercase title; false hides it)
+card_seconds: 2.5            # How long the title card stays visible (default: 2.4s)
 ```
-
-- **Custom card text:** Set `card: "EPISODE 1"` to show different text than `title:`.
-- **Hide the title card:** Set `card: false`.

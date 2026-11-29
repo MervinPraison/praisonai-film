@@ -1,43 +1,38 @@
 ---
 title: Horizon Backdrops
-description: Add world-anchored distant hills, city skylines, treelines, or ocean horizons with automatic parallax as cameras turn.
+description: Visual gallery of all 4 horizon backdrops (hills, skyline, treeline, sea) with world-anchored parallax and dusk/night lit windows.
 ---
 
 # Horizon Backdrops (`backdrop:`)
 
-Give outdoor and low-angle shots real depth with **world-anchored silhouette horizon bands** that shift naturally with parallax as the camera pans or cuts.
+Give outdoor and eye-level shots real distance with **world-anchored silhouette horizon bands** that shift naturally with parallax as cameras pan or cut.
+
+## Visual Gallery — All 4 Built-In Backdrops
+
+Rendered with an eye-level camera (`preset: eye_level, pitch: 4`) so you can see each horizon band clearly:
+
+| `backdrop: {type: hills}` | `backdrop: {type: skyline}` *(dusk: lit windows!)* |
+| :---: | :---: |
+| ![Rolling hills horizon backdrop](../images/showcase/backdrop-hills.jpg) | ![City skyline horizon backdrop with lit dusk windows](../images/showcase/backdrop-skyline.jpg) |
+| **`backdrop: {type: treeline}`** | **`backdrop: {type: sea}`** |
+| ![Layered treeline horizon backdrop](../images/showcase/backdrop-treeline.jpg) | ![Ocean sea horizon backdrop](../images/showcase/backdrop-sea.jpg) |
+
+---
 
 ## Step-by-Step Usage
 
-Add `backdrop:` to your `film.yaml`:
+Let PraisonAI Film pick automatically based on your set's ground, or choose a specific backdrop and tune its height and seed:
 
 ```yaml
-set: street_corner
-backdrop: auto    # Automatically picks skyline for streets, hills for grass, etc.
+backdrop: auto    # street -> skyline, grass -> hills, floor -> treeline, sand -> sea
 ```
 
-Or choose a specific backdrop and tune its shape:
-
 ```yaml
+env: {time: dusk}
 backdrop:
-  type: hills     # auto | hills | skyline | treeline | sea
-  seed: 4         # Deterministic horizon layout
-  height: 1.3     # Scale horizon height
+  type: skyline   # auto | hills | skyline | treeline | sea
+  height: 1.5     # Scale horizon silhouette height
+  seed: 3         # Deterministic shape variation
 ```
 
----
-
-## All 4 Built-In Backdrops
-
-| Backdrop | Shape & Behavior | Auto-Picked For |
-|---|---|---|
-| **`hills`** | Layered rolling hills fading gently into atmospheric haze | `grass`, `plain` sets (`garden`, `park`) |
-| **`skyline`** | City rooftops & towers with **lit windows automatically at dusk and night** | `street` sets (`street_corner`) |
-| **`treeline`** | Distant layered tree crowns along the horizon | `floor` / interior window views |
-| **`sea`** | Clean level ocean band with a bright horizon line | `sand` / coastal sets |
-
----
-
-## World-Anchored Continuity
-
-Backdrops are anchored to world compass directions rather than pinned flat to the screen. When a camera turns or cuts to another angle, the same hills or skyline remain in the right geographic direction behind your set.
+Backdrops are anchored to world compass directions, so cutting or orbiting keeps the same hills or skyline behind the same side of your set.
