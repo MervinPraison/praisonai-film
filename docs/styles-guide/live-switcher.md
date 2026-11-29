@@ -32,10 +32,10 @@ Because automatic camera editing uses a **style-independent cache key**, camera 
 
 ## 2. Interactive Live Browser Switcher
 
-When previewing a compiled scene page from the repository checkout, you can build an interactive side-by-side style switcher HTML page or call `window.__setStyle(name)` live in the browser:
+Build a standalone interactive HTML preview with all 6 styles loaded — or call `window.__setStyle(name)` live in the browser:
 
 ```bash
-python3 bin/film style switcher films/street-corner.yaml --out switcher.html
+aifilm style switcher hello/film.yaml --out switcher.html
 ```
 
 Open `switcher.html` to scrub the timeline and swap live across all 6 built-in styles (`studio_ink`, `realistic`, `clean_vector`, `storybook_watercolor`, `riso_print`, `blueprint_ink`) in real time with zero page reload.

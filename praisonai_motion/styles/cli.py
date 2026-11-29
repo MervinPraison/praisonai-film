@@ -144,6 +144,13 @@ def add_parser(sub, *, creator=False):
     p_val.add_argument("--edit", default="cut", help="edit name to gate (default: cut)")
     p_val.add_argument("--json", action="store_true", help="print full gate report as JSON")
 
+    p_sw = ss.add_parser("switcher", help="build a live interactive HTML page with all styles loaded for instant switching")
+    p_sw.add_argument("film", nargs="?", type=Path, help="film YAML (default: films/tea-time.yaml)")
+    p_sw.add_argument("--styles", help="comma-separated style names/paths (default: all discovered styles)")
+    p_sw.add_argument("--edit", default="cut", help="initial edit or cam:NAME (default: cut)")
+    p_sw.add_argument("--t", type=float, default=4.0, help="initial time in seconds (default: 4.0)")
+    p_sw.add_argument("--out", type=Path, help="output HTML file path")
+
     if creator:
         return
 
@@ -153,13 +160,6 @@ def add_parser(sub, *, creator=False):
     p_prev.add_argument("--edit", default="cut", help="edit or cam:NAME (default: cut)")
     p_prev.add_argument("--times", default="4.0,13.5,16.0", help="comma-separated times in seconds")
     p_prev.add_argument("--out", type=Path, help="output folder for preview stills")
-
-    p_sw = ss.add_parser("switcher", help="build a live interactive HTML page with all styles loaded for instant switching")
-    p_sw.add_argument("film", nargs="?", type=Path, help="film YAML (default: films/tea-time.yaml)")
-    p_sw.add_argument("--styles", help="comma-separated style names/paths (default: all discovered styles)")
-    p_sw.add_argument("--edit", default="cut", help="initial edit or cam:NAME (default: cut)")
-    p_sw.add_argument("--t", type=float, default=4.0, help="initial time in seconds (default: 4.0)")
-    p_sw.add_argument("--out", type=Path, help="output HTML file path")
     return s
 
 
@@ -417,7 +417,8 @@ def _cmd_switcher(fm, a) -> int:
         .replace("__CSS_MAP_JSON__", j(css_map))
     )
     html = html.replace("</body>", hud + "\n</body>")
-    out_path = a.out or (fm.ROOT / "out" / "style-switcher" / f"{film.name}-switcher.html")
+    default_out = (Path.cwd() / f"{film.name}-switcher.html") if getattr(a, "creator", False) else (fm.ROOT / "out" / "style-switcher" / f"{film.name}-switcher.html")
+    out_path = a.out or default_out
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(html)
     print(f"wrote live style switcher ({len(ordered_names)} styles: {', '.join(ordered_names)}): {out_path}")

@@ -58,16 +58,17 @@ def main(argv=None):
     sub.add_parser("doctor", help="check FFmpeg, Chromium, and ready audio providers")
     new = sub.add_parser("new", help="create an editable film in a new directory")
     new.add_argument("directory", type=Path)
+    sub.add_parser("check", help="validate film.yaml syntax, timing, and audio paths without rendering")
+    sub.add_parser("list", help="list all built-in sets, props, characters, actions, cameras, and styles")
+    sub.add_parser("expand", help="print a film with its generated set expanded to plain YAML")
+    sub.add_parser("from-script", help="convert a Fountain (.fountain) screenplay to film.yaml")
     add_render_parser(sub)
-    sub.add_parser("style", help="list, scaffold or validate visual style packs")
+    sub.add_parser("style", help="list, scaffold, validate, or preview interactive visual style packs")
     sub.add_parser("audio", help="list available voice providers or synthesize a test voice clip")
     args_list = list(sys.argv[1:] if argv is None else argv)
     try:
-        if args_list[:1] == ["style"]:
-            worker("style", *args_list[1:])
-            return 0
-        if args_list[:1] == ["audio"]:
-            worker("audio", *args_list[1:])
+        if args_list[:1] in (["style"], ["audio"], ["check"], ["list"], ["expand"], ["from-script"]):
+            worker(*args_list)
             return 0
         args = parser.parse_args(args_list)
         if args.command == "doctor":

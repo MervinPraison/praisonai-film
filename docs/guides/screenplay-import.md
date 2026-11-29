@@ -33,16 +33,17 @@ Good timing — let's grab coffee!
 
 ## Step 2: Convert to `film.yaml`
 
-Run from the repository checkout:
+Run one command:
 
 ```bash
-python3 bin/film from-script story.fountain --out story.yaml
+aifilm from-script story.fountain --out story.yaml
 ```
 
-Then render with `aifilm`:
+Validate and render with `aifilm`:
 
 ```bash
-aifilm render story.yaml --style realistic --out story.mp4
+aifilm check story.yaml
+aifilm render story.yaml --style realistic --out story.mp4 --audio
 ```
 
 ---

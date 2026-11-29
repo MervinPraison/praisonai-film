@@ -1,6 +1,6 @@
 """Multi-provider audio synthesis, timeline synchronization, and FFmpeg muxing for PraisonAI Film."""
 from . import cli
-from .mix import audio_cache_dir, mux_audio, prepare_film_audio, probe_duration, resolve_config
+from .mix import audio_cache_dir, mux_audio, prepare_film_audio, probe_duration, resolve_config, validate_film_audio
 from .providers import (
     AudioError,
     DEFAULT_MODELS,
@@ -29,4 +29,5 @@ __all__ = [
     "probe_duration",
     "resolve_config",
     "synthesize_line",
+    "validate_film_audio",
 ]

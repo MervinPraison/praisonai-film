@@ -249,7 +249,26 @@ def expand_crowd(film, spec, set_, solids=None):
     items = raw if isinstance(raw, list) else [raw]
     cast, action = spec.setdefault("cast", {}), list(spec.get("action") or [])
     b = set_.get("bounds") or [0, 0, 200, 200]
-    taken = [tuple(a["at"][:2]) for a in cast.values() if isinstance(a, dict) and isinstance(a.get("at"), list) and len(a["at"]) >= 2]
+    marks = set_.get("marks") or {}
+    prop_xy = {
+        p.get("id"): (float(p["at"][0]), float(p["at"][1]))
+        for p in (set_.get("props") or [])
+        if isinstance(p, dict) and p.get("id") and isinstance(p.get("at"), list) and len(p["at"]) >= 2
+    }
+
+    def _resolve_xy(val):
+        if isinstance(val, list) and len(val) >= 2:
+            return (float(val[0]), float(val[1]))
+        if isinstance(val, str):
+            if val.startswith("mark."):
+                mk = marks.get(val[5:])
+                return _resolve_xy(mk.get("at") if isinstance(mk, dict) else mk)
+            pid = val.split(".", 1)[0]
+            if pid in prop_xy:
+                return prop_xy[pid]
+        return None
+
+    taken = [xy for a in cast.values() if isinstance(a, dict) for xy in (_resolve_xy(a.get("at")),) if xy is not None]
     for j, cr in enumerate(items):
         path = ("crowd",) + ((j,) if isinstance(raw, list) else ())
         if not isinstance(cr, dict):

@@ -23,12 +23,14 @@ How to use it: [films.md](films.md).
 | `card` | title card text (false: none) |
 | `card_seconds` | how long the title card shows |
 | `captions` | true: lines as captions too |
+| `watermark` | transparent corner watermark text (default: 'PraisonAI Film'; false: none) |
 | `bubbles` | false: no speech bubbles |
 | `notes` | anything (ignored) |
 | `doc` | one line about the film (scene.yaml) |
 | `life` | every cast member's life (blinks, breathing, moods): true, or {blink: {every: [2, 5]}, breathe: .3}; a cast member's own life: wins |
 | `look` | how the whole film is drawn: a look's name (storybook, crisp, ...) or {preset: NAME, twos: 12, boil: 3, wobble: 1, palette: {...}} |
 | `style` | modular visual style pack: a style name (studio_ink, clean_vector, ...), a local path, or {preset: NAME, ...params} |
+| `audio` | automatic spoken dialogue and background music: true, provider name (auto, system, edge, ollama, openai, elevenlabs, kokoro, piper, lmstudio, openai-compatible, file), or {provider, voice, voices, model, base_url, music, ...} |
 | `theme` | remap colour names for the whole film (a palette's theme, or a map) |
 | `crowd` | a seeded crowd (count, seed, area, gap, do: wander | idle) |
 | `backdrop` | silhouettes on the horizon: auto (from the ground), hills, skyline, treeline, sea, or {type, seed, height} (src/backdrops) |
@@ -64,6 +66,9 @@ How to use it: [films.md](films.md).
 | `style` | a director style from library/directors (documentary, classic, ...): its pace, shot sizes, handheld shake and thirds; the edit's own options win |
 | `cut_on_action` | seconds a cut into a sit, open, jump or give lands inside the movement (0.3); never shortens a shot under min_shot |
 | `thirds` | true: in a conversation the first of the pair keeps the left third, the other the right (the shots are composed so) |
+| `reestablish` | number of consecutive tight speaker shots before automatically cutting back to a wider two-shot/wide re-establishing frame (e.g. 2 or 3; off by default) |
+| `max_hold` | maximum seconds a single camera may be held across consecutive beats before forcing a fresh angle cut (e.g. 8; off by default) |
+| `variety` | true: prefer fresh camera angles and varied presets (medium, eye-level, low, wide) instead of repeating the same angle |
 | `cascade` | false: a shot left least bad never re-plans the 1-2 shots before it (on by default: an earlier shot's camera, the side of the line it set or a camera to hold on, can be what left it no clean angle; docs/gaps.md Z5c) |
 
 ## Actions (`do:`)
@@ -255,7 +260,7 @@ run to a place (to:) or along a path prop (along:), through places on the way (v
 
 ### `say`
 
-say a line (text:) in a speech bubble, looking at to: (an actor), with a mood: (happy, neutral, sad, surprised; mood_in: seconds to blend into it, life mood); dur defaults to the reading time
+say a line (text:) in a speech bubble, looking at to: (an actor), with a mood: (happy, neutral, sad, surprised; mood_in: seconds to blend into it, life mood), optional voice: or pre-recorded audio: file; dur defaults to the reading time (or real audio length when audio: is enabled)
 
 | param | default | type |
 |---|---|---|
@@ -264,6 +269,8 @@ say a line (text:) in a speech bubble, looking at to: (an actor), with a mood: (
 | `dur` | `null` | number |
 | `mood` | `null` | mood |
 | `mood_in` | `null` | number |
+| `voice` | `null` | string |
+| `audio` | `null` | string |
 
 ### `set`
 
@@ -1739,5 +1746,6 @@ Variants (`from: NAME/VARIANT`): `mira/sleepy`, `mira/winter`
 
 | name | what it is |
 |---|---|
+| `cinematic` | Cinematic: opens wide, alternates faces and varied angles, cuts back to a wider two-shot/wide every 2 tight shots, caps static holds at 8 s, and cuts on action |
 | `classic` | Classic: a steady camera, cuts on action, close-ups for the lines and full shots for the walks |
 | `documentary` | Documentary: handheld, unhurried, people framed medium to medium close-up on the thirds |

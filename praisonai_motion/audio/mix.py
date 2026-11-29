@@ -6,6 +6,7 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 from typing import Any
@@ -14,6 +15,7 @@ from .providers import (
     AudioError,
     PROVIDERS,
     _to_standard_wav,
+    _validate_http_url,
     default_voice_for_actor,
     pick_auto_provider,
     synthesize_line,
@@ -118,6 +120,65 @@ def _resolve_music(music_val: Any, film_dir: Path) -> dict[str, Any] | None:
         "fade_out": float(cfg.get("fade_out", 1.2)),
         "loop": bool(cfg.get("loop", True)),
     }
+
+
+def validate_film_audio(film_data: dict[str, Any], film_dir: Path) -> list[tuple[tuple, str]]:
+    """Fast static checks on `audio:` and `say.audio:` for `bin/film check` / G0 lint."""
+    problems: list[tuple[tuple, str]] = []
+    raw_audio = film_data.get("audio")
+    action = film_data.get("action") or []
+
+    # Validate any per-step pre-recorded `audio:` file paths even if top-level audio: is omitted
+    for i, st in enumerate(action):
+        if isinstance(st, dict) and st.get("do") == "say" and st.get("audio"):
+            p = Path(str(st["audio"]))
+            resolved = p if p.is_absolute() else (film_dir / p).resolve()
+            if not resolved.is_file():
+                problems.append((("action", i, "audio"), f"audio file not found: {st['audio']} (resolved: {resolved})"))
+
+    if raw_audio in (None, False):
+        return problems
+
+    try:
+        cfg = resolve_config(raw_audio)
+    except AudioError as exc:
+        problems.append((("audio",), str(exc)))
+        return problems
+    if not cfg:
+        return problems
+
+    prov = cfg["provider"]
+    if cfg.get("base_url"):
+        try:
+            _validate_http_url(str(cfg["base_url"]))
+        except AudioError as exc:
+            problems.append((("audio", "base_url"), str(exc)))
+    elif prov == "openai-compatible":
+        problems.append((("audio", "base_url"), "`openai-compatible` requires `base_url:` (e.g. http://localhost:8880/v1)"))
+
+    if cfg.get("speed") is not None:
+        sp = float(cfg["speed"])
+        if not (0.25 <= sp <= 4.0):
+            problems.append((("audio", "speed"), f"speed must be between 0.25 and 4.0 (got {sp})"))
+
+    if cfg.get("volume") is not None and float(cfg["volume"]) < 0:
+        problems.append((("audio", "volume"), f"volume must be >= 0 (got {cfg['volume']})"))
+
+    if cfg.get("music"):
+        m = cfg["music"]
+        raw_file = m if isinstance(m, str) else (m.get("file") if isinstance(m, dict) else None)
+        if raw_file:
+            mp = Path(str(raw_file))
+            resolved_m = mp if mp.is_absolute() else (film_dir / mp).resolve()
+            if not resolved_m.is_file():
+                problems.append((("audio", "music"), f"background music file not found: {raw_file} (resolved: {resolved_m})"))
+
+    if prov == "file":
+        for i, st in enumerate(action):
+            if isinstance(st, dict) and st.get("do") == "say" and st.get("text") and not st.get("audio"):
+                problems.append((("action", i), "`audio.provider` is `file`, so every `say` step needs `audio: ./line.wav`"))
+
+    return problems
 
 
 def _cache_key(provider: str, model: str, voice: str, speed: Any, instructions: Any, text: str) -> str:
@@ -237,6 +298,15 @@ def prepare_film_audio(
             step_durations[idx] = round(max(dur + pad, 1.2), 2)
 
     music = _resolve_music(audio_cfg.get("music"), film_dir)
+    fixed_dur = film_data.get("duration")
+    if isinstance(fixed_dur, (int, float)) and lines:
+        spoken_total = sum(v["duration"] for v in lines.values())
+        if float(fixed_dur) < spoken_total - 0.1:
+            print(
+                f"audio: warning: film duration ({fixed_dur}s) is shorter than total dialogue ({spoken_total:.1f}s); "
+                "set `duration: auto` so spoken lines are not cut off.",
+                file=sys.stderr,
+            )
     return {
         "provider": provider,
         "lines": lines,

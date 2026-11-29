@@ -140,8 +140,9 @@ class Ctx:
     page()          the page with the measured edit at a quarter size; keyframes(), seek(t), still(t), faces(t), solo(t, id)
     """
 
-    def __init__(self, fm, path: Path, edit: str, style: str | None = None):
+    def __init__(self, fm, path: Path, edit: str, style: str | None = None, step_durations: dict | None = None):
         self.fm, self.path, self.edit, self.measure, self.style = fm, Path(path), edit, measure, style
+        self.step_durations = step_durations or {}
         self._pre = self._post = None
         self._pages: dict = {}
         self._stills: dict = {}
@@ -149,10 +150,20 @@ class Ctx:
         self.spec: dict = {}
         self.warnings: list = []                  # ctx.warn(msg): printed and reported, never stops the gate
 
+    def _load_film(self):
+        film = self.fm.Film(self.path, style_override=self.style)
+        if self.step_durations:
+            action = [dict(st) if isinstance(st, dict) else st for st in (film.data.get("action") or [])]
+            for idx, dur in self.step_durations.items():
+                if 0 <= idx < len(action) and isinstance(action[idx], dict):
+                    action[idx]["dur"] = dur
+            film.data["action"] = action
+        return film
+
     # bin/film check
     def pre(self):
         if self._pre is None:
-            film = self.fm.Film(self.path, style_override=self.style)
+            film = self._load_film()
             spec, probs, ex, steps = self.fm.check_film(film, measure=False)
             self._pre = (film, spec, probs)
             self._pre_ex = ex or {}
@@ -170,7 +181,7 @@ class Ctx:
 
     def post(self):
         if self._post is None:
-            film = self.fm.Film(self.path, style_override=self.style)
+            film = self._load_film()
             spec, probs, ex, steps = self.fm.check_film(film, measure=True)
             self._post = (film, spec, probs, ex)
             self.spec = spec
@@ -402,11 +413,12 @@ def require(fm, film, edit: str, skip_reason: str | None):
 
 
 # ---------- the run ----------
-def run(fm, path: Path, edit: str | None = None, stamp: bool = True, out=print, style: str | None = None) -> dict:
+def run(fm, path: Path, edit: str | None = None, stamp: bool = True, out=print, style: str | None = None,
+        step_durations: dict | None = None) -> dict:
     """-> {ok, stopped, edits, tiers: [{tier, name, seconds, problems: {check: [...]}}]}; stops at the first tier with a
     problem. A tier marked per_edit (G2, G3) runs on every edit of the film (edit=None: the automatic cut and every
     hand-written one alike), or on the one edit (or cam:NAME) given; each problem names its edit."""
-    ctx = Ctx(fm, path, edit or "cut", style=style)
+    ctx = Ctx(fm, path, edit or "cut", style=style, step_durations=step_durations)
     report = {"film": str(path), "edits": [edit] if edit else None, "ok": True, "stopped": None, "tiers": []}
     t_all = time.monotonic()
     try:

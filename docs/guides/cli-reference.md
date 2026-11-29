@@ -14,12 +14,17 @@ Every creator workflow is available from one simple command: **`aifilm`**.
 | `aifilm --version` | Show the installed `aifilm` version (`0.1.0`) |
 | `aifilm doctor` | Verify FFmpeg (`libx264`), Playwright Chromium, and ready audio providers |
 | `aifilm new <dir>` | Create a portable starter project (`film.yaml` + `film.schema.json`) |
+| `aifilm check <film> [--style ...]` | Validate `film.yaml` syntax, staging, cameras, and audio file paths without rendering |
+| `aifilm list [--json]` | List every built-in set, prop, character, action, camera, outfit, theme, and style |
+| `aifilm expand <film>` | Expand a film and its generated set into plain editable YAML |
+| `aifilm from-script <story.fountain>` | Convert a Fountain screenplay straight into valid `film.yaml` |
 | `aifilm render <film> --out <mp4>` | Render a fast preview or gated full-HD MP4 (silent or voiced with `--audio`) |
 | `aifilm audio providers` | List all 10 TTS voice providers and show which ones are ready right now |
 | `aifilm audio test [--provider ...]` | Synthesize a quick test voice `.mp3` clip before rendering |
 | `aifilm style list` | List all built-in and installed third-party visual styles |
 | `aifilm style new <name> [--package]` | Scaffold a new custom visual style pack |
 | `aifilm style validate <name> [--film <yaml>]` | Check a style pack against the film quality gates |
+| `aifilm style switcher <film> [--out html]` | Build a standalone interactive HTML page to swap all 6 styles live |
 
 ---
 

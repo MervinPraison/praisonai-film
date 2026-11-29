@@ -54,6 +54,24 @@ def worker(*args: str) -> None:
         print(result.stderr, end="", file=sys.stderr)
 
 
+def check(film: str | Path, *, style: str | None = None) -> None:
+    """Validate film.yaml syntax, staging, cameras, and audio paths without rendering."""
+    film_path = Path(film).resolve(strict=True)
+    options = ["--style", style] if style else []
+    worker("check", str(film_path), *options)
+
+
+def from_script(script: str | Path, output: str | Path | None = None) -> Path | None:
+    """Convert a Fountain (.fountain) screenplay to film.yaml."""
+    script_path = Path(script).resolve(strict=True)
+    if output is not None:
+        out_path = Path(output)
+        worker("from-script", str(script_path), "--out", str(out_path))
+        return out_path
+    worker("from-script", str(script_path))
+    return None
+
+
 def render(film: str | Path, output: str | Path, *, style: str | None = None,
            edit: str = "cut", audio: str | bool | None = None, no_audio: bool = False,
            final: bool = False, overwrite: bool = False) -> Path:

@@ -69,4 +69,24 @@ cast:
     at: [100, 80]
 ```
 
-You can also customize `species:` (`fox`, `rabbit`), `palette:` (`dusk`, `house`, `monk`, `winter`), and idle `life:` (see **[Natural Character Life & Moods](life-and-moods.md)**).
+You can also customize `species:` (`fox`, `rabbit`), per-character `voice:` (see **[Audio, Voices & Music](audio.md)**), and idle `life:` (see **[Natural Character Life & Moods](life-and-moods.md)**).
+
+---
+
+## 4. Colour Themes (`theme:`) & Seeded Background Crowds (`crowd:`)
+
+Remap named colours across the entire film with **`theme:`** (`dusk`, `winter`, or `{from: dusk, blush: '#c58fb8'}`), or populate lively background extras automatically with **`crowd:`** (respecting props, marks, and cast positions):
+
+| `theme: dusk` (Whole-Film Palette Remap) | `crowd: {count: 4, seed: 3, do: wander}` |
+| :---: | :---: |
+| ![Film colour palette remapped with theme: dusk](../images/showcase/theme-dusk.jpg) | ![Four procedural background crowd extras wandering around the garden](../images/showcase/crowd-park.jpg) |
+
+```yaml
+theme: dusk                         # dusk | winter | {from: dusk, blush: '#c58fb8'}
+
+crowd:
+  count: 4                          # Number of extras (1..60)
+  seed: 3                           # Deterministic look & placement
+  gap: 55                           # Minimum spacing from props and cast
+  do: wander                        # wander | idle
+```

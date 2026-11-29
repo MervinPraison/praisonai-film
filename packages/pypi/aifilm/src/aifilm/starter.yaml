@@ -4,7 +4,8 @@
 title: Hello from Film
 card_seconds: 1
 style: studio_ink
-duration: 2
+duration: auto
+tail: 1
 set: garden
 cast:
   mira: {from: mira, at: [100, 80]}

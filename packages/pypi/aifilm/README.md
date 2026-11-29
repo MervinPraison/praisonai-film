@@ -52,12 +52,28 @@ Move the entire `hello/` folder anywhere to share the editable project and its l
 
 Previews render at 640×360 @ 12 fps (landscape). Add `--final` to run the G0–G3 quality checks and export 1920×1080 @ 24 fps (portrait films use vertical dimensions). A failed check reports the failing stage and leaves any previous output intact; replacing an existing file requires `--overwrite`.
 
-## Visual styles and Python SDK
+## Audio, voices, and background music
+
+Add `audio: true` to `film.yaml` (or pass `--audio` on the CLI) to automatically speak every `do: say` line with lip-synced timing and optional ducked background music (`music:`):
+
+```sh
+aifilm audio providers                                  # Check which voice providers are ready
+aifilm audio test --provider system --out test.mp3      # Quick 2-second voice test
+aifilm render hello/film.yaml --out voiced.mp4 --audio  # Auto-synced voiced MP4
+```
+
+Supported providers include **System** (built-in offline OS voices), **Ollama** (`/v1/audio/speech` with `phonon`), **Kokoro**, **Piper**, **LM Studio / OpenAI-compatible servers**, **Edge**, **OpenAI TTS**, **ElevenLabs**, and pre-recorded **`.wav`/`.mp3` files**. See **[Audio, Voices & Music](https://film.praison.ai/docs/features/audio)**.
+
+## Visual styles, CLI tools, and Python SDK
 
 Six built-in visual styles ship with `aifilm` (`studio_ink`, `clean_vector`, `storybook_watercolor`, `riso_print`, `blueprint_ink`, `realistic`), and external style plugins are discovered automatically via the `praisonai_motion.styles` Python entry-point group.
 
 ```sh
+aifilm check hello/film.yaml
+aifilm list
+aifilm from-script story.fountain --out story.yaml
 aifilm style list
+aifilm style switcher hello/film.yaml --out switcher.html
 aifilm render hello/film.yaml --style realistic --out realistic.mp4
 aifilm render hello/film.yaml --style blueprint_ink --out blueprint.mp4
 aifilm style new my_style --package
@@ -69,10 +85,11 @@ aifilm render hello/film.yaml --style my_style --out custom.mp4
 Only load trusted films and style packs; extensions can execute Python and JavaScript.
 
 ```python
-from aifilm import new_project, render
+from aifilm import check, new_project, render
 
 film = new_project("greeting")
-render(film, "greeting.mp4")
+check(film)
+render(film, "greeting.mp4", audio="system")
 ```
 
 Projects and outputs belong to the caller. Reusable caches are stored in `$XDG_CACHE_HOME/aifilm` or `~/.cache/aifilm` (override with `FILM_CACHE_DIR`). The installed package and built-in assets can be read-only.

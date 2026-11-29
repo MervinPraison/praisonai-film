@@ -995,6 +995,8 @@ def check_film(film: Film, cat: dict | None = None, explain=False, keep_page: Pa
     validate(data, sch, sch, (), errs)
     for path, msg in errs:
         film.problem(path, msg)
+    for path, msg in audio_mod.validate_film_audio(data, film.path.parent):
+        film.problem(path, msg, "lint")
     for c in (film.data.get("cameras") or {}).values():         # a camera written as just keys: is the keys preset
         if isinstance(c, dict) and "keys" in c and "preset" not in c:
             c["preset"] = "keys"

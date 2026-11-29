@@ -70,6 +70,8 @@ except FilmError as err:
 |---|---|
 | `__version__` | Installed `aifilm` version string (e.g. `"0.1.0"`) |
 | `new_project(directory)` | Creates `<directory>/film.yaml` and `<directory>/film.schema.json`, returning the path to `film.yaml` |
+| `check(film, *, style=None)` | Validates `film.yaml` syntax, staging, cameras, and audio paths without rendering |
+| `from_script(script, output=None)` | Converts a Fountain (`.fountain`) screenplay to `film.yaml` |
 | `render(film, out, *, edit="cut", style=None, audio=None, no_audio=False, final=False, overwrite=False)` | Renders an H.264 MP4 (with optional synced voices & music) in an isolated worker process and returns the output `Path` |
 | `FilmError` | Exception raised on YAML validation errors, failed `--final` quality checks, or protected existing outputs |
 
