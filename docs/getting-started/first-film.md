@@ -122,4 +122,4 @@ aifilm render hello/film.yaml --final --out hello-hd.mp4
 ## Next Steps
 
 - Learn every key you can write in **[How a Film File Works](../features/film-yaml.md)**.
-- Browse all 6 built-in looks in the **[Visual Style Gallery](../styles-guide/index.md)**.
+- Browse all 6 built-in looks in the **[Visual Style Gallery](../styles/index.md)**.

@@ -104,14 +104,14 @@ aifilm render hello/film.yaml --final --out hello-hd.mp4
 | **Camera Effects & Shot Sizes** | Dutch `roll`, handheld `shake`, impact `impulse`, and classic film shot sizes (`ELS` through `ECU`). | [Camera Effects](docs/features/camera-effects.md) |
 | **Hand-Drawn Looks & Boil** | Animate on twos (`12`), organic ink boil, line wobble, and custom ink/shadow palettes (`look: storybook`). | [Looks & Line Boil](docs/features/looks-and-texture.md) |
 | **16:9, 9:16 & Lighting** | Landscape HD (`1920×1080`), vertical Shorts (`1080×1920`), and world-locked directional sun lighting. | [Formats & Lighting](docs/features/formats-and-lighting.md) |
-| **6 Built-in Visual Styles** | Switch between `studio_ink`, `realistic`, `clean_vector`, `storybook_watercolor`, `riso_print`, and `blueprint_ink`. | [Visual Style Gallery](docs/styles-guide/index.md) |
-| **Live Style Switcher** | Switch styles instantaneously in the browser or CLI with frame-locked edits. | [Live Switcher](docs/styles-guide/live-switcher.md) |
-| **Custom Style Plugins** | Scaffold, inherit (`extends:`), validate, and install your own style packs without affecting older styles. | [Custom Style Packs](docs/styles-guide/custom-styles.md) |
+| **6 Built-in Visual Styles** | Switch between `studio_ink`, `realistic`, `clean_vector`, `storybook_watercolor`, `riso_print`, and `blueprint_ink`. | [Visual Style Gallery](docs/styles/index.md) |
+| **Live Style Switcher** | Switch styles instantaneously in the browser or CLI with frame-locked edits. | [Live Switcher](docs/styles/live-switcher.md) |
+| **Custom Style Plugins** | Scaffold, inherit (`extends:`), validate, and install your own style packs without affecting older styles. | [Custom Style Packs](docs/styles/custom-styles.md) |
 | **Transparent Watermark** | Generated films include a subtle transparent **`PraisonAI Film`** corner marker by default (`watermark: false` for commercial licences). | [Watermark](docs/features/watermark.md) |
-| **Quality Gates (`--final`)** | Automatic G0–G3 checks verify syntax, collisions, framing, and faces before full-HD export. | [Quality Gates](docs/guides/quality-gates.md) |
-| **Screenplay Import** | Convert standard Fountain (`.fountain`) screenplays straight into valid `film.yaml`. | [Fountain Import](docs/guides/screenplay-import.md) |
-| **Offline & Portable** | 100% offline rendering, zero telemetry, movable project folders, and protected `.mp4` outputs. | [Offline & Portability](docs/guides/offline-and-portability.md) |
-| **CLI & Python SDK** | One simple `aifilm` CLI plus a 4-line Python API (`new_project`, `render`) for batch automation. | [CLI](docs/guides/cli-reference.md) · [Python SDK](docs/guides/python-sdk.md) |
+| **Quality Gates (`--final`)** | Automatic G0–G3 checks verify syntax, collisions, framing, and faces before full-HD export. | [Quality Gates](docs/reference/quality-gates.md) |
+| **Screenplay Import** | Convert standard Fountain (`.fountain`) screenplays straight into valid `film.yaml`. | [Fountain Import](docs/reference/screenplay-import.md) |
+| **Offline & Portable** | 100% offline rendering, zero telemetry, movable project folders, and protected `.mp4` outputs. | [Offline & Portability](docs/reference/offline-and-portability.md) |
+| **CLI & Python SDK** | One simple `aifilm` CLI plus a 4-line Python API (`new_project`, `render`) for batch automation. | [CLI](docs/reference/index.md) · [Python SDK](docs/reference/python-sdk.md) |
 
 ---
 
@@ -119,12 +119,12 @@ aifilm render hello/film.yaml --final --out hello-hd.mp4
 
 Switch styles with `--style <name>` or `style: <name>` in `film.yaml`:
 
-| [`studio_ink`](docs/styles-guide/studio-ink.md) *(Default)* | [`realistic`](docs/styles-guide/realistic.md) *(Sculpted 3D)* |
+| [`studio_ink`](docs/styles/studio-ink.md) *(Default)* | [`realistic`](docs/styles/realistic.md) *(Sculpted 3D)* |
 | :---: | :---: |
 | <img alt="studio_ink style" src="./docs/images/style-studio-ink.jpg" width="420" /> | <img alt="realistic style" src="./docs/images/style-realistic.jpg" width="420" /> |
-| **[`clean_vector`](docs/styles-guide/clean-vector.md)** | **[`storybook_watercolor`](docs/styles-guide/storybook-watercolor.md)** |
+| **[`clean_vector`](docs/styles/clean-vector.md)** | **[`storybook_watercolor`](docs/styles/storybook-watercolor.md)** |
 | <img alt="clean_vector style" src="./docs/images/style-clean-vector.jpg" width="420" /> | <img alt="storybook_watercolor style" src="./docs/images/style-storybook-watercolor.jpg" width="420" /> |
-| **[`riso_print`](docs/styles-guide/riso-print.md)** | **[`blueprint_ink`](docs/styles-guide/blueprint-ink.md)** |
+| **[`riso_print`](docs/styles/riso-print.md)** | **[`blueprint_ink`](docs/styles/blueprint-ink.md)** |
 | <img alt="riso_print style" src="./docs/images/style-riso-print.jpg" width="420" /> | <img alt="blueprint_ink style" src="./docs/images/style-blueprint-ink.jpg" width="420" /> |
 
 ---
@@ -142,7 +142,7 @@ render(film, "greeting.mp4", style="realistic")
 
 ## Documentation Website (`PraisonAIUI`)
 
-Visit **[https://film.praison.ai](https://film.praison.ai)** for searchable, step-by-step documentation across four menus (**Get Started**, **Visual Styles**, **Audio**, and **Guides & Reference**), or browse [`docs/`](./docs/) directly.
+Visit **[https://film.praison.ai](https://film.praison.ai)** for searchable, step-by-step documentation across four menus (**Get Started**, **Styles**, **Audio**, and **Reference**), or browse [`docs/`](./docs/) directly.
 
 ---
 

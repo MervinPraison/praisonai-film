@@ -63,9 +63,9 @@ flowchart LR
 | **Craft** | Animate on twos, hand-drawn ink boil, wobble & custom palettes | [Looks & Line Boil](features/looks-and-texture.md) |
 | **Output** | Landscape `16x9`, vertical Shorts `9x16` & world-locked lighting | [Formats & Lighting](features/formats-and-lighting.md) |
 | **Output** | Default transparent **`PraisonAI Film`** corner watermark (`watermark: false`) | [Transparent Watermark](features/watermark.md) |
-| **Styles** | All 6 built-in styles (`studio_ink`, `realistic`, `clean_vector`, `storybook_watercolor`, `riso_print`, `blueprint_ink`) | [Visual Style Gallery](styles-guide/index.md) |
-| **Styles** | Live interactive style switcher & custom Python style plugins | [Live Switcher](styles-guide/live-switcher.md) · [Custom Style Packs](styles-guide/custom-styles.md) |
-| **Workflow** | CLI commands, Python SDK, G0–G3 quality gates, Fountain import & offline portability | [CLI](guides/cli-reference.md) · [SDK](guides/python-sdk.md) · [Quality Gates](guides/quality-gates.md) · [Fountain Import](guides/screenplay-import.md) · [Offline & Portability](guides/offline-and-portability.md) |
+| **Styles** | All 6 built-in styles (`studio_ink`, `realistic`, `clean_vector`, `storybook_watercolor`, `riso_print`, `blueprint_ink`) | [Visual Style Gallery](styles/index.md) |
+| **Styles** | Live interactive style switcher & custom Python style plugins | [Live Switcher](styles/live-switcher.md) · [Custom Style Packs](styles/custom-styles.md) |
+| **Workflow** | CLI commands, Python SDK, G0–G3 quality gates, Fountain import & offline portability | [CLI](reference/index.md) · [SDK](reference/python-sdk.md) · [Quality Gates](reference/quality-gates.md) · [Fountain Import](reference/screenplay-import.md) · [Offline & Portability](reference/offline-and-portability.md) |
 
 ## Licensing at a Glance
 

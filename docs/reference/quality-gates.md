@@ -47,4 +47,4 @@ Commercial licence holders can disable the default watermark (or specify custom 
 watermark: false
 ```
 
-See **[Licensing & Commercial Use](../reference/licensing.md)** for personal vs commercial terms.
+See **[Licensing & Commercial Use](licensing.md)** for personal vs commercial terms.

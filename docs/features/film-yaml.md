@@ -44,9 +44,9 @@ Click any setting name below to see real before-and-after visuals and animated G
 | Key | Default | What It Controls | Visual Guide |
 |---|---|---|---|
 | `title` / `card` / `card_seconds` | Uppercase `title`, `2.4s` | Opening title pill text and duration (`card: false` hides it) | [Dialogue & Cards](dialogue.md) |
-| `name` / `doc` / `notes` | File stem / *(none)* | Built scene folder `name`, one-line `doc` description, and author `notes` (ignored by renderer) | [CLI Reference](../guides/cli-reference.md) |
+| `name` / `doc` / `notes` | File stem / *(none)* | Built scene folder `name`, one-line `doc` description, and author `notes` (ignored by renderer) | [CLI Reference](../reference/index.md) |
 | `size` | `16x9` | Landscape `16x9` (1920×1080) or vertical Shorts `9x16` (1080×1920) | [Formats & Lighting](formats-and-lighting.md) |
-| `style` | `studio_ink` | Visual style pack (6 built-in or custom plugin) | [Visual Style Gallery](../styles-guide/index.md) |
+| `style` | `studio_ink` | Visual style pack (6 built-in or custom plugin) | [Visual Style Gallery](../styles/index.md) |
 | `look` | *(none)* | Hand-drawn cadence (`twos: 12`), ink `boil`, `wobble`, custom palette | [Looks & Line Boil](looks-and-texture.md) |
 | `theme` | *(none)* | Remap named colours across the whole film (`dusk`, `winter`, or custom colour map) | [Cast, Themes & Crowds](cast.md) |
 | `watermark` | `"PraisonAI Film"` | Default transparent corner marker (`false` or custom text for commercial licences) | [Watermark](watermark.md) |
@@ -63,7 +63,7 @@ Click any setting name below to see real before-and-after visuals and animated G
 | `audio` | `false` *(silent)* | Automatic voiceover across 10 providers (ElevenLabs, OpenAI, Ollama, Kokoro, Edge, System, …) + ducked background `music:` | [Audio Guide](../audio/index.md) |
 | `cameras` | `{}` | 16 camera presets + `roll`, `shake`, `impulse`, and `size` (`LS`–`CU`) | [Cameras](cameras.md) · [Effects](camera-effects.md) |
 | `edits` | `{cut: auto}` | Automatic director (`classic`/`cinematic`/`documentary`) or manual cuts & blends | [Auto-Editing](auto-editing.md) |
-| `plugins` | `[]` | Optional custom `.js` / `.py` plugin files loaded relative to `film.yaml` | [Custom Style Packs](../styles-guide/custom-styles.md) |
+| `plugins` | `[]` | Optional custom `.js` / `.py` plugin files loaded relative to `film.yaml` | [Custom Style Packs](../styles/custom-styles.md) |
 | `duration` / `tail` | `auto` / `1.0` | Total length in seconds, or automatic end after final action + tail | [First Film](../getting-started/first-film.md) |
 
 ## Built-In Editor Autocomplete

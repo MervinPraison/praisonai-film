@@ -50,23 +50,23 @@ navigation:
             - features/looks-and-texture
             - features/formats-and-lighting
             - features/watermark
-    - tab: "Visual Styles"
+    - tab: "Styles"
       groups:
         - group: "Built-in Styles"
           icon: palette
           pages:
-            - styles-guide/index
-            - styles-guide/studio-ink
-            - styles-guide/realistic
-            - styles-guide/clean-vector
-            - styles-guide/storybook-watercolor
-            - styles-guide/riso-print
-            - styles-guide/blueprint-ink
+            - styles/index
+            - styles/studio-ink
+            - styles/realistic
+            - styles/clean-vector
+            - styles/storybook-watercolor
+            - styles/riso-print
+            - styles/blueprint-ink
         - group: "Switching & Plugins"
           icon: sparkles
           pages:
-            - styles-guide/live-switcher
-            - styles-guide/custom-styles
+            - styles/live-switcher
+            - styles/custom-styles
     - tab: "Audio"
       groups:
         - group: "Audio Quickstart"
@@ -86,17 +86,17 @@ navigation:
             - audio/piper
             - audio/system
             - audio/prerecorded-files
-    - tab: "Guides & Reference"
+    - tab: "Reference"
       groups:
         - group: "Workflows & SDK"
           icon: code
           pages:
-            - guides/cli-reference
-            - guides/python-sdk
-            - guides/quality-gates
-            - guides/studio-revisions
-            - guides/screenplay-import
-            - guides/offline-and-portability
+            - reference/index
+            - reference/python-sdk
+            - reference/quality-gates
+            - reference/studio-revisions
+            - reference/screenplay-import
+            - reference/offline-and-portability
         - group: "Licensing & Help"
           icon: shield
           pages:
