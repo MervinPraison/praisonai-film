@@ -105,7 +105,7 @@ aifilm audio providers                         # See which voice providers are r
 aifilm render hello/film.yaml --out voiced.mp4 --audio
 ```
 
-See **[Audio, Voices & Music](../features/audio.md)** for **ElevenLabs**, **OpenAI**, **local Ollama (`phonon`)**, **Kokoro**, **Edge**, **LM Studio**, offline **System** voices, and background music ducking.
+See the **[Audio Guide](../audio-guide/index.md)** for **ElevenLabs**, **OpenAI**, **local Ollama (`phonon`)**, **Kokoro**, **Edge**, **LM Studio**, offline **System** voices, and background music ducking.
 
 ---
 

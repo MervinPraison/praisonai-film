@@ -142,7 +142,7 @@ render(film, "greeting.mp4", style="realistic")
 
 ## Documentation Website (`PraisonAIUI`)
 
-Visit **[https://film.praison.ai](https://film.praison.ai)** for searchable, step-by-step documentation across four menus (**Get Started**, **Visual Styles**, **Audio & Voices**, and **Guides & Reference**), or browse [`docs/`](./docs/) directly.
+Visit **[https://film.praison.ai](https://film.praison.ai)** for searchable, step-by-step documentation across four menus (**Get Started**, **Visual Styles**, **Audio**, and **Guides & Reference**), or browse [`docs/`](./docs/) directly.
 
 ---
 

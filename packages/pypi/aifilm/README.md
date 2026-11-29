@@ -62,7 +62,7 @@ aifilm audio test --provider system --out test.mp3      # Quick 2-second voice t
 aifilm render hello/film.yaml --out voiced.mp4 --audio  # Auto-synced voiced MP4
 ```
 
-Supported providers include **System** (built-in offline OS voices), **Ollama** (`/v1/audio/speech` with `phonon`), **Kokoro**, **Piper**, **LM Studio / OpenAI-compatible servers**, **Edge**, **OpenAI TTS**, **ElevenLabs**, and pre-recorded **`.wav`/`.mp3` files**. See **[Audio, Voices & Music](https://film.praison.ai/docs/features/audio)**.
+Supported providers include **System** (built-in offline OS voices), **Ollama** (`/v1/audio/speech` with `phonon`), **Kokoro**, **Piper**, **LM Studio / OpenAI-compatible servers**, **Edge**, **OpenAI TTS**, **ElevenLabs**, and pre-recorded **`.wav`/`.mp3` files**. See the **[Audio Guide](https://film.praison.ai/docs/audio-guide)**.
 
 ## Visual styles, CLI tools, and Python SDK
 

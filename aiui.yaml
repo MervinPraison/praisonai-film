@@ -41,7 +41,6 @@ navigation:
             - features/life-and-moods
             - features/actions
             - features/dialogue
-            - features/audio
         - group: "Camera & Output"
           icon: video
           pages:
@@ -68,25 +67,22 @@ navigation:
           pages:
             - styles-guide/live-switcher
             - styles-guide/custom-styles
-    - tab: "Audio & Voices"
+    - tab: "Audio"
       groups:
-        - group: "Start With Audio"
-          icon: volume-2
+        - group: "Audio Quickstart"
+          icon: rocket
           pages:
             - audio-guide/index
             - audio-guide/music-and-ducking
-        - group: "Cloud Providers"
-          icon: cloud
+        - group: "Providers"
+          icon: volume-2
           pages:
             - audio-guide/elevenlabs
             - audio-guide/openai
-            - audio-guide/edge
-        - group: "Local & Offline Providers"
-          icon: cpu
-          pages:
             - audio-guide/ollama
             - audio-guide/lmstudio
             - audio-guide/kokoro
+            - audio-guide/edge
             - audio-guide/piper
             - audio-guide/system
             - audio-guide/prerecorded-files
