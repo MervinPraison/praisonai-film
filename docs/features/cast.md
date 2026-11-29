@@ -69,7 +69,7 @@ cast:
     at: [100, 80]
 ```
 
-You can also customize `species:` (`fox`, `rabbit`), per-character `voice:` (see the **[Audio Guide](../audio-guide/index.md)**), and idle `life:` (see **[Natural Character Life & Moods](life-and-moods.md)**).
+You can also customize `species:` (`fox`, `rabbit`), per-character `voice:` (see the **[Audio Guide](../audio/index.md)**), and idle `life:` (see **[Natural Character Life & Moods](life-and-moods.md)**).
 
 ---
 

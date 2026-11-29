@@ -72,20 +72,20 @@ navigation:
         - group: "Audio Quickstart"
           icon: rocket
           pages:
-            - audio-guide/index
-            - audio-guide/music-and-ducking
+            - audio/index
+            - audio/music-and-ducking
         - group: "Providers"
           icon: volume-2
           pages:
-            - audio-guide/elevenlabs
-            - audio-guide/openai
-            - audio-guide/ollama
-            - audio-guide/lmstudio
-            - audio-guide/kokoro
-            - audio-guide/edge
-            - audio-guide/piper
-            - audio-guide/system
-            - audio-guide/prerecorded-files
+            - audio/elevenlabs
+            - audio/openai
+            - audio/ollama
+            - audio/lmstudio
+            - audio/kokoro
+            - audio/edge
+            - audio/piper
+            - audio/system
+            - audio/prerecorded-files
     - tab: "Guides & Reference"
       groups:
         - group: "Workflows & SDK"

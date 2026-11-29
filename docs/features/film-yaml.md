@@ -60,7 +60,7 @@ Click any setting name below to see real before-and-after visuals and animated G
 | `life` | `true` | Automatic blinking, breathing, head-turn blinks, and facial moods | [Life & Moods](life-and-moods.md) |
 | `action` | *(required)* | Ordered actions (`walk`, `wave`, `say`, `sit`, …) with `at`/`after`/`with` | [Actions & Timing](actions.md) |
 | `bubbles` / `captions` | `true` / `false` | Comic speech bubbles vs bottom subtitle captions | [Dialogue & Cards](dialogue.md) |
-| `audio` | `false` *(silent)* | Automatic voiceover across 10 providers (ElevenLabs, OpenAI, Ollama, Kokoro, Edge, System, …) + ducked background `music:` | [Audio Guide](../audio-guide/index.md) |
+| `audio` | `false` *(silent)* | Automatic voiceover across 10 providers (ElevenLabs, OpenAI, Ollama, Kokoro, Edge, System, …) + ducked background `music:` | [Audio Guide](../audio/index.md) |
 | `cameras` | `{}` | 16 camera presets + `roll`, `shake`, `impulse`, and `size` (`LS`–`CU`) | [Cameras](cameras.md) · [Effects](camera-effects.md) |
 | `edits` | `{cut: auto}` | Automatic director (`classic`/`cinematic`/`documentary`) or manual cuts & blends | [Auto-Editing](auto-editing.md) |
 | `plugins` | `[]` | Optional custom `.js` / `.py` plugin files loaded relative to `film.yaml` | [Custom Style Packs](../styles-guide/custom-styles.md) |

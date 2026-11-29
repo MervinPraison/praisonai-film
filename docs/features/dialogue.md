@@ -30,7 +30,7 @@ action:
 
 - Set **both** `bubbles: true` and `captions: true` to display both simultaneously.
 - Speech bubbles automatically avoid covering any character's face and calculate comfortable reading duration automatically when `dur:` is omitted.
-- **Want your characters to actually speak these lines aloud?** Add `audio: true` (or choose ElevenLabs, OpenAI, local Ollama, Kokoro, Edge, or offline OS voices) — see the **[Audio Guide](../audio-guide/index.md)** for automatic lip-synced voiceover and background music!
+- **Want your characters to actually speak these lines aloud?** Add `audio: true` (or choose ElevenLabs, OpenAI, local Ollama, Kokoro, Edge, or offline OS voices) — see the **[Audio Guide](../audio/index.md)** for automatic lip-synced voiceover and background music!
 
 ---
 

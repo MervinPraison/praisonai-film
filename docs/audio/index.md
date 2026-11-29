@@ -85,8 +85,8 @@ Click any provider below for its dedicated setup guide, voice list, copy-paste Y
 
 ### Hear Real Sample Clips
 
-- **[Listen: Offline System Voice (`provider: system`, $0, zero install)](/docs/audio/sample-system.mp3)** (`5.4 s`)
-- **[Listen: OpenAI Neural Voice (`provider: openai`, voice `coral`)](/docs/audio/sample-openai.mp3)** (`8.8 s`)
+- **[Listen: Offline System Voice (`provider: system`, $0, zero install)](/docs/samples/sample-system.mp3)** (`5.4 s`)
+- **[Listen: OpenAI Neural Voice (`provider: openai`, voice `coral`)](/docs/samples/sample-openai.mp3)** (`8.8 s`)
 
 ### How `provider: auto` Picks Automatically
 
