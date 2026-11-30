@@ -40,7 +40,7 @@ jobs:
       - name: Install PraisonAIUI
         run: |
           python -m pip install --upgrade pip
-          python -m pip install "git+https://github.com/MervinPraison/PraisonAIUI.git@main"
+          python -m pip install "aiui==0.3.194"
 
       - name: Validate and build docs site
         run: |
