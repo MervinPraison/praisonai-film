@@ -116,8 +116,12 @@ def main():
             text = fm._worlds().from_script(args.script.read_text(), fm.load_library(), args.script.stem)
             if args.out:
                 args.out.parent.mkdir(parents=True, exist_ok=True)
-                args.out.write_text(text)
-                print(f"wrote {os.path.relpath(args.out, Path.cwd())}: run `aifilm check {args.out}` then fix any TODO")
+                args.out.write_text(text, encoding="utf-8")
+                try:
+                    shown = os.path.relpath(args.out, Path.cwd())
+                except ValueError:
+                    shown = str(args.out)
+                print(f"wrote {shown}: run `aifilm check {args.out}` then fix any TODO")
             else:
                 print(text, end="")
             return 0

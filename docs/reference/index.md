@@ -11,7 +11,7 @@ Every creator workflow is available from one simple command: **`aifilm`**.
 
 | Command | Purpose |
 |---|---|
-| `aifilm --version` | Show the installed `aifilm` version (`0.1.0`) |
+| `aifilm --version` | Show the installed `aifilm` version (`0.1.1`) |
 | `aifilm doctor` | Verify FFmpeg (`libx264`), Playwright Chromium, and ready audio providers |
 | `aifilm new <dir>` | Create a portable starter project (`film.yaml` + `film.schema.json`) |
 | `aifilm check <film> [--style ...]` | Validate `film.yaml` syntax, staging, cameras, and audio file paths without rendering |

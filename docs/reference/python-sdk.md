@@ -68,7 +68,7 @@ except FilmError as err:
 
 | Symbol | Signature / Description |
 |---|---|
-| `__version__` | Installed `aifilm` version string (e.g. `"0.1.0"`) |
+| `__version__` | Installed `aifilm` version string (e.g. `"0.1.1"`) |
 | `new_project(directory)` | Creates `<directory>/film.yaml` and `<directory>/film.schema.json`, returning the path to `film.yaml` |
 | `check(film, *, style=None)` | Validates `film.yaml` syntax, staging, cameras, and audio paths without rendering |
 | `from_script(script, output=None)` | Converts a Fountain (`.fountain`) screenplay to `film.yaml` |

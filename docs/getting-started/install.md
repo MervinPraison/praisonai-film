@@ -7,7 +7,7 @@ description: Install PraisonAI Film (aifilm), FFmpeg, and Playwright Chromium on
 
 You only need to do this setup **once**. After that, PraisonAI Film renders completely offline on your computer.
 
-> **Supported Platforms:** Verified on **macOS** (Python 3.10–3.13) and **Ubuntu / Debian Linux** (Python 3.10–3.12). **Windows is currently unverified.**
+> **Supported Platforms:** Verified on **macOS** (Python 3.10–3.13), **Ubuntu / Debian Linux / WSL** (Python 3.10–3.12), and **Windows** (`aifilm >= 0.1.1` includes native Windows file locking and UTF-8 worker support for `--final` and quality gates).
 
 ---
 
@@ -61,6 +61,13 @@ python -m playwright install --only-shell chromium
 sudo apt update
 sudo apt install -y ffmpeg libatomic1
 python -m playwright install --with-deps --only-shell chromium
+```
+
+### On Windows (PowerShell)
+
+```powershell
+winget install Gyan.FFmpeg
+python -m playwright install --only-shell chromium
 ```
 
 *(The headless Chromium shell download is approximately 101 MiB on macOS arm64.)*

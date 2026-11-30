@@ -27,7 +27,7 @@ Install Playwright's lightweight headless Chromium shell:
 
 ## Does PraisonAI Film work on Windows?
 
-**Windows is currently unverified.** PraisonAI Film `0.1.0` is verified locally and in automated CI on **macOS** and **Ubuntu Linux**.
+**Yes (in `aifilm >= 0.1.1`).** Upgrade with `python -m pip install -U aifilm`, install FFmpeg (`winget install Gyan.FFmpeg`), and install the Playwright Chromium shell (`python -m playwright install --only-shell chromium`). `0.1.1` uses cross-platform `msvcrt` file locking and UTF-8 worker mode so `--final` and `aifilm style validate` work natively in PowerShell without needing WSL. *(If you were on `0.1.0`, upgrading to `0.1.1` fixes `ModuleNotFoundError: No module named 'fcntl'`.)*
 
 ---
 

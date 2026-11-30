@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "aifilm"
-version = "0.1.0"
+version = "0.1.1"
 description = "Create and revise editable animated films locally with PraisonAI Film"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -18,6 +18,7 @@ classifiers = [
   "Intended Audience :: Developers",
   "Intended Audience :: End Users/Desktop",
   "Operating System :: MacOS",
+  "Operating System :: Microsoft :: Windows",
   "Operating System :: POSIX :: Linux",
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3 :: Only",

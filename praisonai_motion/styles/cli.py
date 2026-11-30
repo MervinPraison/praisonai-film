@@ -252,12 +252,18 @@ def _cmd_new(fm, a) -> int:
                   f"the pack. For a local pack pass the path to this folder as `--style`.\n")
     (pack_dir / "README.md").write_text(readme)
 
-    rel = os.path.relpath(target_display, Path.cwd())
+    def _rel(p):
+        try:
+            return os.path.relpath(p, Path.cwd())
+        except ValueError:
+            return str(p)
+
+    rel = _rel(target_display)
     command = "aifilm" if getattr(a, "creator", False) else "bin/film"
     if a.package:
         print(f"created installable style plugin package: {rel}")
         print(f"  install locally: pip install -e {rel}")
-        print(f"  validate pack:   {command} style validate {os.path.relpath(pack_dir, Path.cwd())}")
+        print(f"  validate pack:   {command} style validate {_rel(pack_dir)}")
     else:
         print(f"created style pack: {rel}")
         print(f"  validate: {command} style validate {rel}")
@@ -420,7 +426,7 @@ def _cmd_switcher(fm, a) -> int:
     default_out = (Path.cwd() / f"{film.name}-switcher.html") if getattr(a, "creator", False) else (fm.ROOT / "out" / "style-switcher" / f"{film.name}-switcher.html")
     out_path = a.out or default_out
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_text(html)
+    out_path.write_text(html, encoding="utf-8")
     print(f"wrote live style switcher ({len(ordered_names)} styles: {', '.join(ordered_names)}): {out_path}")
     return 0
 

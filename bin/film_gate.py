@@ -380,13 +380,20 @@ def stamp_key(fm, path: Path, style_override: str | None = None) -> tuple:
     return hashlib.sha256((f + e).encode()).hexdigest()[:32], f, e
 
 
+def _safe_relpath(path, start) -> str:
+    try:
+        return os.path.relpath(path, start)
+    except ValueError:
+        return str(path)
+
+
 def write_stamp(fm, path: Path, edits: list, report: dict, style_override: str | None = None):
     key, f, e = stamp_key(fm, path, style_override=style_override)
     STAMPS.mkdir(parents=True, exist_ok=True)
     s = STAMPS / f"{key}.json"
     old = json.loads(s.read_text()) if s.is_file() else {}
     edits = sorted(set(old.get("edits", [])) | set(edits))
-    s.write_text(json.dumps({"film": os.path.relpath(Path(path).resolve(), ROOT), "film_sha": f, "engine_sha": e, "edits": edits,
+    s.write_text(json.dumps({"film": _safe_relpath(Path(path).resolve(), ROOT), "film_sha": f, "engine_sha": e, "edits": edits,
                              "style": style_override,
                              "at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "tiers": report["tiers"]}, indent=1) + "\n")
     return s

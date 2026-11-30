@@ -147,6 +147,13 @@ _INT = re.compile(r"^[-+]?(0|[1-9][0-9]*)$|^0x[0-9a-fA-F]+$|^0o[0-7]+$")
 _FLOAT = re.compile(r"^[-+]?(\.[0-9]+|[0-9]+(\.[0-9]*)?)([eE][-+]?[0-9]+)?$|^[-+]?\.(inf|Inf|INF)$|^\.(nan|NaN|NAN)$")
 
 
+def _safe_relpath(path, start) -> str:
+    try:
+        return os.path.relpath(path, start)
+    except ValueError:
+        return str(path)
+
+
 class FilmError(Exception):
     pass
 
@@ -405,7 +412,7 @@ class Page:
         if self.keep:
             path = self.keep
         else:
-            self._tmp = tempfile.NamedTemporaryFile("w", suffix=".html", delete=False)
+            self._tmp = tempfile.NamedTemporaryFile("w", suffix=".html", delete=False, encoding="utf-8")
             self._tmp.write(self.html)
             self._tmp.close()
             path = Path(self._tmp.name)
@@ -835,7 +842,7 @@ def _parse_style_override(raw: str | None):
 class Film:
     def __init__(self, path: Path, style_override: str | None = None):
         self.path = Path(path).resolve()
-        self.rel = os.path.relpath(self.path, Path.cwd())
+        self.rel = _safe_relpath(self.path, Path.cwd())
         self.style_override = style_override
         self.data, self.lines, self.raw, self.problems = load_strict(self.path.read_text(), self.rel)
         self.tiers: dict = {}                     # problem text -> lint/sim/shot, when its raiser said (bin/film gate; docs/gaps.md M6)

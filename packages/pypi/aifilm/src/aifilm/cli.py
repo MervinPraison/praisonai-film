@@ -16,7 +16,7 @@ def doctor():
         encoders = subprocess.run([ffmpeg, "-hide_banner", "-encoders"], capture_output=True, text=True)
         if "libx264 " not in encoders.stdout:
             ffmpeg = None
-    print("FFmpeg:", ffmpeg or "install FFmpeg with libx264 (macOS: brew install ffmpeg; Ubuntu: sudo apt install ffmpeg libatomic1)")
+    print("FFmpeg:", ffmpeg or "install FFmpeg with libx264 (macOS: brew install ffmpeg; Ubuntu: sudo apt install ffmpeg libatomic1; Windows: winget install Gyan.FFmpeg)")
     try:
         import sys as _sys
         from .project import resources

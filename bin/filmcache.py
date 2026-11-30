@@ -21,7 +21,18 @@ import hashlib
 import json
 import os
 import tempfile
+import time
 from pathlib import Path
+
+try:
+    import fcntl as _fcntl
+except ImportError:
+    _fcntl = None
+
+try:
+    import msvcrt as _msvcrt
+except ImportError:
+    _msvcrt = None
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -116,34 +127,99 @@ def put(kind: str, k: str, data: bytes, ext: str = ".bin"):
 
 
 class locked:
-    """Hold the key's lock (an flock on a file beside the entry) while a value is looked up and, on a miss, computed: a
-    second process asking for the same key waits, then reads what the first stored, instead of computing it again.
-    For values that take minutes (the measured cut: park-day ~740 s on a Linux worker); two pytest-xdist workers of
-    one film job asked for it at once and each computed it, so the film's stage-2 job ran out of time (docs/gaps.md
-    FIN1). The lock dies with its process, so a killed run never leaves a key locked. Off when the cache is off."""
+    """Hold the key's lock (a cross-platform file lock beside the entry) while a value is looked up and, on a miss,
+    computed: a second process asking for the same key waits, then reads what the first stored, instead of computing it
+    again. Uses `fcntl.flock` on POSIX, `msvcrt.locking` on Windows, and an atomic `O_CREAT|O_EXCL` lockfile fallback
+    if neither OS primitive is present. Off when the cache is off."""
 
     def __init__(self, kind: str, k: str):
-        self.kind, self.k, self.fh = kind, k, None
+        self.kind, self.k = kind, k
+        self.fh = None
+        self._mode = None
+        self._lock_path: Path | None = None
 
     def __enter__(self):
         if not enabled():
             return self
-        import fcntl
         p = _path(self.kind, self.k, ".lock")
         try:
             p.parent.mkdir(parents=True, exist_ok=True)
-            self.fh = open(p, "a")
         except OSError:                                # a read-only folder: no lock, each process computes (as before)
             return self
-        fcntl.flock(self.fh, fcntl.LOCK_EX)
-        return self
+        if _fcntl is not None:
+            try:
+                self.fh = open(p, "a")
+            except OSError:
+                return self
+            _fcntl.flock(self.fh, _fcntl.LOCK_EX)
+            self._mode = "fcntl"
+            return self
+        if _msvcrt is not None:
+            try:
+                self.fh = open(p, "a+b")
+                self.fh.seek(0, os.SEEK_END)
+                if self.fh.tell() == 0:
+                    self.fh.write(b"\0")
+                    self.fh.flush()
+            except OSError:
+                if self.fh is not None:
+                    self.fh.close()
+                    self.fh = None
+                return self
+            # LK_LOCK times out after ~10 s with EDEADLK on Windows; poll LK_NBLCK so long renders wait cleanly.
+            while True:
+                try:
+                    self.fh.seek(0)
+                    _msvcrt.locking(self.fh.fileno(), _msvcrt.LK_NBLCK, 1)
+                    break
+                except OSError:
+                    time.sleep(0.05)
+            self._mode = "msvcrt"
+            return self
+        # Pure-Python atomic lockfile fallback when neither fcntl nor msvcrt exists.
+        self._lock_path = p
+        while True:
+            try:
+                fd = os.open(str(p), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+                os.write(fd, f"{os.getpid()}\n".encode())
+                os.close(fd)
+                self._mode = "atomic"
+                return self
+            except FileExistsError:
+                try:
+                    if time.time() - p.stat().st_mtime > 3600:
+                        p.unlink(missing_ok=True)
+                        continue
+                except OSError:
+                    pass
+                time.sleep(0.05)
+            except OSError:
+                self._lock_path = None
+                return self
 
     def __exit__(self, *exc):
-        if self.fh is not None:
-            import fcntl
-            fcntl.flock(self.fh, fcntl.LOCK_UN)
-            self.fh.close()
-            self.fh = None
+        if self._mode == "fcntl" and self.fh is not None:
+            try:
+                _fcntl.flock(self.fh, _fcntl.LOCK_UN)
+            finally:
+                self.fh.close()
+                self.fh = None
+        elif self._mode == "msvcrt" and self.fh is not None:
+            try:
+                self.fh.seek(0)
+                _msvcrt.locking(self.fh.fileno(), _msvcrt.LK_UNLCK, 1)
+            except OSError:
+                pass
+            finally:
+                self.fh.close()
+                self.fh = None
+        elif self._mode == "atomic" and self._lock_path is not None:
+            try:
+                self._lock_path.unlink(missing_ok=True)
+            except OSError:
+                pass
+            self._lock_path = None
+        self._mode = None
         return False
 
 

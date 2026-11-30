@@ -44,10 +44,17 @@ def new_project(directory: str | Path) -> Path:
 
 def worker(*args: str) -> None:
     env = os.environ.copy()
+    env.setdefault("PYTHONUTF8", "1")
     base = Path(env.get("XDG_CACHE_HOME") or Path.home() / ".cache")
     env.setdefault("FILM_CACHE_DIR", str(base / "aifilm"))
-    result = subprocess.run([sys.executable, "-I", "-B", str(PACKAGE / "_worker.py"),
-                             str(resources()), *args], env=env, stderr=subprocess.PIPE, text=True)
+    result = subprocess.run(
+        [sys.executable, "-I", "-B", "-X", "utf8", str(PACKAGE / "_worker.py"), str(resources()), *args],
+        env=env,
+        stderr=subprocess.PIPE,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
     if result.returncode:
         raise FilmError(result.stderr.strip() or f"Film worker exited with status {result.returncode}")
     if result.stderr:
@@ -99,5 +106,12 @@ def render(film: str | Path, output: str | Path, *, style: str | None = None,
         if overwrite:
             os.replace(candidate, output)
         else:
-            os.link(candidate, output)  # atomic create, even when another render finishes first
+            try:
+                os.link(candidate, output)  # atomic create, even when another render finishes first
+            except FileExistsError:
+                raise
+            except OSError:
+                if output.exists():
+                    raise FileExistsError(f"{output} already exists. Choose another path or use --overwrite.") from None
+                os.replace(candidate, output)
     return output

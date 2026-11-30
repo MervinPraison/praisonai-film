@@ -8,10 +8,10 @@ Create a short animated film from editable YAML, change a shot, weather, or visu
 
 ## Install
 
-Use Python 3.10 or newer inside a virtual environment on **macOS** or **Ubuntu/Linux** *(Windows is currently unverified)*.
+Use Python 3.10 or newer inside a virtual environment on **macOS**, **Ubuntu/Linux (including WSL)**, or **Windows**.
 
 ```sh
-python -m pip install aifilm
+python -m pip install -U aifilm
 ```
 
 ### System and browser setup (one-time)
@@ -23,10 +23,15 @@ PraisonAI Film renders locally using FFmpeg (`libx264`) and Playwright's Chromiu
   brew install ffmpeg
   python -m playwright install --only-shell chromium
   ```
-- **Ubuntu / Debian Linux:**
+- **Ubuntu / Debian Linux (or WSL):**
   ```sh
   sudo apt install -y ffmpeg libatomic1
   python -m playwright install --with-deps --only-shell chromium
+  ```
+- **Windows (PowerShell):**
+  ```powershell
+  winget install Gyan.FFmpeg
+  python -m playwright install --only-shell chromium
   ```
 
 *(With Playwright 1.65.2, the macOS arm64 headless shell download measured ~101 MiB.)*
